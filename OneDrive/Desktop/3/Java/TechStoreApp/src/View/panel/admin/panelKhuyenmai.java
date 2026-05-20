@@ -480,7 +480,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
                 java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class
             };
             boolean[] canEdit = new boolean [] {
-                false, false, false, true, true, true
+                false, false, false, true, true, false
             };
 
             public Class getColumnClass(int columnIndex) {
