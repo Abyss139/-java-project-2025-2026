@@ -188,7 +188,7 @@ if (tblDonhang.getParent() instanceof javax.swing.JViewport) {
 
         jScrollPane1.setBorder(null);
 
-        tblDonhang.setFont(new java.awt.Font("SansSerif", 0, 14)); // NOI18N
+        tblDonhang.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblDonhang.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null},
@@ -234,15 +234,15 @@ if (tblDonhang.getParent() instanceof javax.swing.JViewport) {
         cbxThanhtoan.addActionListener(this::cbxThanhtoanActionPerformed);
 
         btnExcel.setBackground(new java.awt.Color(0, 204, 51));
-        btnExcel.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        btnExcel.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnExcel.setForeground(new java.awt.Color(255, 255, 255));
         btnExcel.setText("Xuất Excel");
         btnExcel.addActionListener(this::btnExcelActionPerformed);
 
-        jLabel6.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        jLabel6.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jLabel6.setText("Trạng thái đơn hàng");
 
-        jLabel7.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        jLabel7.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jLabel7.setText("Trạng thái thanh toán");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);

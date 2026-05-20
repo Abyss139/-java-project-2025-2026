@@ -90,7 +90,7 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
         }
     }
 
-    private void executeFilter() {
+private void executeFilter() {
         String search = txtSearch.getText().trim().toLowerCase();
         
         // 1. Dọn dẹp chữ chìm placeholder
@@ -103,73 +103,170 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
 
         if (currentList == null || currentList.isEmpty()) return;
 
+        // 2. THUẬT TOÁN UX: Xếp các sản phẩm CÓ TRONG ĐỢT SALE lên đầu bảng
+        try {
+            currentList.sort((p1, p2) -> {
+                boolean c1 = selectedProductsMap.containsKey(p1.getProductId());
+                boolean c2 = selectedProductsMap.containsKey(p2.getProductId());
+                if (c1 && !c2) return -1; // p1 có trong sale -> đẩy lên
+                if (!c1 && c2) return 1;  // p2 có trong sale -> đẩy lên
+                
+                String name1 = p1.getName() == null ? "" : p1.getName();
+                String name2 = p2.getName() == null ? "" : p2.getName();
+                return name1.compareToIgnoreCase(name2); 
+            });
+        } catch (Exception e) {
+            System.out.println("Lỗi sắp xếp: " + e.getMessage());
+        }
+
         DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
         model.setRowCount(0); 
 
         for (ProductModel p : currentList) {
-            // LĂN XỬ LÝ QUAN TRỌNG: Chỉ xét các sản phẩm CÓ trong chương trình khuyến mãi này
-            // Nếu sản phẩm không nằm trong selectedProductsMap -> Bỏ qua luôn, không hiện lên bảng
-            if (!selectedProductsMap.containsKey(p.getProductId())) {
+            // Chỉ bỏ qua hàng đã ngưng kinh doanh hoặc hết hàng tồn kho
+            if (p.getStatus() == 0 || p.getStockQuantity() <= 0) {
                 continue; 
             }
 
-            // Bộ lọc tìm kiếm theo Tên hoặc Mã sản phẩm
             boolean matchesSearch = search.isEmpty() || 
                                     (p.getName() != null && p.getName().toLowerCase().contains(search)) || 
                                     String.valueOf(p.getProductId()).contains(search);
             
-            // Bộ lọc theo Danh mục hàng hóa
             boolean matchesCategory = category.isEmpty() || 
                                       category.contains("Chọn") || 
                                       category.contains("Lọc") || 
                                       (p.getCategory() != null && p.getCategory().getName().equals(category));
 
-            // Nếu thỏa mãn các điều kiện tìm kiếm/lọc danh mục thì mới đưa lên bảng
             if (matchesSearch && matchesCategory) {
-                // Chắc chắn là có trong Map vì đã check ở trên
-                double discountPrice = selectedProductsMap.get(p.getProductId());
-                String discountValue = String.format("%.0f", discountPrice);
+                boolean isChecked = selectedProductsMap.containsKey(p.getProductId());
+                
+                String originalPriceStr = String.format("%,.0f", p.getPrice());
+                String discountValue = "";
+                String percentStr = "";
+                
+                if (isChecked) {
+                    double discountNum = selectedProductsMap.get(p.getProductId());
+                    discountValue = String.format("%.0f", discountNum);
+                    
+                    double percent = (discountNum / p.getPrice()) * 100;
+                    percentStr = String.format("%.0f%%", percent);
+                }
                 
                 model.addRow(new Object[]{
                     p.getProductId(),
                     p.getName(),
-                    discountValue, 
-                    true // Mặc định luôn là true (đã tích chọn) vì nó thuộc chương trình này
+                    originalPriceStr, // Cột 2
+                    discountValue,    // Cột 3
+                    percentStr,       // Cột 4
+                    isChecked         // Cột 5: Đã tích nếu nằm trong đợt sale
                 });
             }
         }
     }
 
-    private void setupTableListener() {
+private void setupTableListener() {
         jTable1.getModel().addTableModelListener(e -> {
             int row = e.getFirstRow();
             int col = e.getColumn();
             
-            // Lắng nghe cột Mức giảm (2) và cột Thêm (3)
-            if (row >= 0 && (col == 2 || col == 3) && e.getType() == javax.swing.event.TableModelEvent.UPDATE) {
+            if (row >= 0 && (col == 3 || col == 5) && e.getType() == javax.swing.event.TableModelEvent.UPDATE) {
+                
                 int productId = Integer.parseInt(jTable1.getValueAt(row, 0).toString());
                 
-                Object chkObj = jTable1.getValueAt(row, 3);
+                Object chkObj = jTable1.getValueAt(row, 5);
                 boolean isChecked = (chkObj != null && (boolean) chkObj);
                 
-                Object valObj = jTable1.getValueAt(row, 2);
+                Object valObj = jTable1.getValueAt(row, 3);
                 String discountStr = (valObj != null) ? valObj.toString().trim() : "";
                 
-                if (isChecked) {
-                    try {
-                        double val = Double.parseDouble(discountStr);
-                        if (val <= 0) throw new NumberFormatException();
-                        selectedProductsMap.put(productId, val);
-                    } catch (NumberFormatException ex) {
-                        if (col == 3) { 
-                            JOptionPane.showMessageDialog(this, "Vui lòng gõ Mức giảm hợp lệ trước khi tích!", "Lỗi", JOptionPane.WARNING_MESSAGE);
-                            SwingUtilities.invokeLater(() -> jTable1.setValueAt(false, row, 3));
-                        }
-                        selectedProductsMap.remove(productId);
+                // Lấy giá gốc từ RAM để tính toán
+                double originalPrice = 0;
+                for (ProductModel p : currentList) {
+                    if (p.getProductId() == productId) {
+                        originalPrice = p.getPrice();
+                        break;
                     }
-                } else {
-                    selectedProductsMap.remove(productId); // Bỏ tích là tự động loại bỏ
                 }
+
+                // BÍ KÍP Ở ĐÂY: Lưu lại giá trị hợp lệ CŨ đang nằm trong Map (nếu có)
+                Double oldValidValue = selectedProductsMap.get(productId);
+
+                // TRƯỜNG HỢP 1: GÕ SỐ (CỘT 3)
+                if (col == 3) {
+                    if (discountStr.isEmpty()) {
+                        // Người dùng cố tình xóa trắng -> Xóa % và tự động gỡ tích
+                        SwingUtilities.invokeLater(() -> jTable1.setValueAt("", row, 4));
+                        if (isChecked) {
+                            SwingUtilities.invokeLater(() -> jTable1.setValueAt(false, row, 5));
+                            selectedProductsMap.remove(productId);
+                        }
+                        return;
+                    }
+                    
+                    try {
+                        double discountVal = Double.parseDouble(discountStr);
+                        if (discountVal <= 0) throw new NumberFormatException();
+                        
+                        if (discountVal > originalPrice) {
+                            JOptionPane.showMessageDialog(this, "Mức giảm không được vượt quá giá gốc (" + String.format("%,.0f", originalPrice) + ")!", "Lỗi nhập liệu", JOptionPane.WARNING_MESSAGE);
+                            // LỖI: Gõ lố giá -> KHÔI PHỤC GIÁ TRỊ CŨ (Không xóa mất dữ liệu)
+                            revertToOldValue(row, productId, oldValidValue);
+                            return;
+                        }
+                        
+                        // Hợp lệ -> Tính % và lưu lại
+                        double percent = (discountVal / originalPrice) * 100;
+                        String percentStr = String.format("%.0f%%", percent);
+                        SwingUtilities.invokeLater(() -> jTable1.setValueAt(percentStr, row, 4));
+                        
+                        if (!isChecked) {
+                            SwingUtilities.invokeLater(() -> jTable1.setValueAt(true, row, 5));
+                        }
+                        selectedProductsMap.put(productId, discountVal);
+                        
+                    } catch (NumberFormatException ex) {
+                        // LỖI: Gõ chữ cái -> Cảnh báo và KHÔI PHỤC GIÁ TRỊ CŨ
+                        JOptionPane.showMessageDialog(this, "Vui lòng nhập số tiền hợp lệ!", "Lỗi nhập liệu", JOptionPane.WARNING_MESSAGE);
+                        revertToOldValue(row, productId, oldValidValue);
+                    }
+                }
+                
+                // TRƯỜNG HỢP 2: CLICK CHECKBOX (CỘT 5)
+                if (col == 5) {
+                    if (isChecked) {
+                        try {
+                            double discountVal = Double.parseDouble(discountStr);
+                            if (discountVal <= 0 || discountVal > originalPrice) throw new NumberFormatException();
+                            selectedProductsMap.put(productId, discountVal);
+                        } catch (NumberFormatException ex) {
+                            JOptionPane.showMessageDialog(this, "Vui lòng nhập Mức giảm hợp lệ trước khi tích!", "Cảnh báo", JOptionPane.WARNING_MESSAGE);
+                            SwingUtilities.invokeLater(() -> jTable1.setValueAt(false, row, 5));
+                        }
+                    } else {
+                        // Cố tình bỏ tích -> Xóa sạch dữ liệu (Xóa khỏi chương trình KM)
+                        selectedProductsMap.remove(productId);
+                        SwingUtilities.invokeLater(() -> {
+                            jTable1.setValueAt("", row, 3);
+                            jTable1.setValueAt("", row, 4);
+                        });
+                    }
+                }
+            }
+        });
+    }
+
+    // Hàm phụ trợ giúp "Quay xe" (Rollback) lại giao diện khi gõ sai
+    private void revertToOldValue(int row, int productId, Double oldValidValue) {
+        SwingUtilities.invokeLater(() -> {
+            if (oldValidValue != null) {
+                // Nếu trước đó đã có số đúng -> Bơm lại số cũ vào ô
+                jTable1.setValueAt(String.format("%.0f", oldValidValue), row, 3);
+            } else {
+                // Nếu là món mới toanh chưa có gì mà gõ sai -> Xóa trắng
+                jTable1.setValueAt("", row, 3);
+                jTable1.setValueAt("", row, 4);
+                jTable1.setValueAt(false, row, 5);
+                selectedProductsMap.remove(productId);
             }
         });
     }
@@ -215,17 +312,17 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
 
         jPanel3.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblMaKM.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        lblMaKM.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblMaKM.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblMaKM.setText("Tên Chương trình khuyến mãi");
         lblMaKM.setPreferredSize(new java.awt.Dimension(100, 35));
 
-        lvlStartDate.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        lvlStartDate.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lvlStartDate.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lvlStartDate.setText("Ngày Bắt đầu");
         lvlStartDate.setPreferredSize(new java.awt.Dimension(100, 35));
 
-        lvlEndDate.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        lvlEndDate.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lvlEndDate.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lvlEndDate.setText("Ngày Kết thúc");
         lvlEndDate.setPreferredSize(new java.awt.Dimension(100, 35));
@@ -237,12 +334,12 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
         dateStart.setPreferredSize(new java.awt.Dimension(120, 25));
 
         btnAdd.setBackground(new java.awt.Color(0, 51, 204));
-        btnAdd.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        btnAdd.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnAdd.setForeground(new java.awt.Color(255, 255, 255));
         btnAdd.setText("Sửa");
         btnAdd.addActionListener(this::btnAddActionPerformed);
 
-        btnHuy.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        btnHuy.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnHuy.setText("Huỷ");
         btnHuy.addActionListener(this::btnHuyActionPerformed);
 
@@ -251,14 +348,14 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
 
             },
             new String [] {
-                "Mã Sản phẩm", "Tên sản phẩm", "Mức giảm", "Thêm"
+                "Mã Sản phẩm", "Tên sản phẩm", "Giá gốc", "Mức giảm", "Phần trăm giảm", "Thêm"
             }
         ) {
             Class[] types = new Class [] {
-                java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.Boolean.class
+                java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.Boolean.class
             };
             boolean[] canEdit = new boolean [] {
-                false, false, true, true
+                false, false, false, true, false, true
             };
 
             public Class getColumnClass(int columnIndex) {
@@ -275,6 +372,8 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
             jTable1.getColumnModel().getColumn(1).setResizable(false);
             jTable1.getColumnModel().getColumn(2).setResizable(false);
             jTable1.getColumnModel().getColumn(3).setResizable(false);
+            jTable1.getColumnModel().getColumn(4).setResizable(false);
+            jTable1.getColumnModel().getColumn(5).setResizable(false);
         }
 
         txtSearch.addActionListener(this::txtSearchActionPerformed);
