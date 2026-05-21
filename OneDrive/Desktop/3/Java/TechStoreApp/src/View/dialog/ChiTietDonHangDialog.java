@@ -21,21 +21,108 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
     private ProductDAO productDAO = new ProductDAO();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ChiTietDonHangDialog.class.getName());
 
+    private javax.swing.JLabel lblPaymentMethod;
+    private Custom_Component.MyTextField txtPaymentMethod;
+
     /**
      * Creates new form ChiTietSanPhamDialog
      */
     public ChiTietDonHangDialog(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        rebuildCustomerPanel();
         setupTableColumns();
     }
 
-    public void fillData(String tenKhachHang, String email, String soDienThoai, String diaChi, String tongTien, List<Object[]> chiTietSanPham) {
+    private void rebuildCustomerPanel() {
+        pnlCustomer.removeAll();
+        pnlCustomer.setLayout(new java.awt.GridBagLayout());
+        
+        java.awt.GridBagConstraints gbc = new java.awt.GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
+        
+        // Title: THÔNG TIN KHÁCH HÀNG
+        gbc.gridy = 0;
+        gbc.insets = new java.awt.Insets(10, 10, 10, 10);
+        pnlCustomer.add(jLabel2, gbc);
+        
+        // Name label
+        gbc.gridy = 1;
+        gbc.insets = new java.awt.Insets(5, 10, 2, 10);
+        pnlCustomer.add(lblName, gbc);
+        
+        // Name field
+        gbc.gridy = 2;
+        gbc.insets = new java.awt.Insets(0, 10, 10, 10);
+        txtName.setPreferredSize(new java.awt.Dimension(280, 35));
+        pnlCustomer.add(txtName, gbc);
+        
+        // Mail label
+        gbc.gridy = 3;
+        gbc.insets = new java.awt.Insets(5, 10, 2, 10);
+        pnlCustomer.add(lblMail, gbc);
+        
+        // Mail field
+        gbc.gridy = 4;
+        gbc.insets = new java.awt.Insets(0, 10, 10, 10);
+        txtMail.setPreferredSize(new java.awt.Dimension(280, 35));
+        pnlCustomer.add(txtMail, gbc);
+        
+        // Phone label
+        gbc.gridy = 5;
+        gbc.insets = new java.awt.Insets(5, 10, 2, 10);
+        pnlCustomer.add(lblPhone, gbc);
+        
+        // Phone field
+        gbc.gridy = 6;
+        gbc.insets = new java.awt.Insets(0, 10, 10, 10);
+        txtPhone.setPreferredSize(new java.awt.Dimension(280, 35));
+        pnlCustomer.add(txtPhone, gbc);
+        
+        // Address label
+        gbc.gridy = 7;
+        gbc.insets = new java.awt.Insets(5, 10, 2, 10);
+        pnlCustomer.add(lblAddress, gbc);
+        
+        // Address field
+        gbc.gridy = 8;
+        gbc.insets = new java.awt.Insets(0, 10, 10, 10);
+        txtAddress.setPreferredSize(new java.awt.Dimension(280, 35));
+        pnlCustomer.add(txtAddress, gbc);
+        
+        // Payment method label
+        lblPaymentMethod = new javax.swing.JLabel("Phương thức thanh toán");
+        lblPaymentMethod.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 18));
+        gbc.gridy = 9;
+        gbc.insets = new java.awt.Insets(5, 10, 2, 10);
+        pnlCustomer.add(lblPaymentMethod, gbc);
+        
+        // Payment method field
+        txtPaymentMethod = new Custom_Component.MyTextField();
+        txtPaymentMethod.setBackground(new java.awt.Color(204, 204, 204));
+        txtPaymentMethod.setDisabledTextColor(new java.awt.Color(0, 0, 0));
+        txtPaymentMethod.setEnabled(false);
+        txtPaymentMethod.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 14));
+        txtPaymentMethod.setPreferredSize(new java.awt.Dimension(280, 35));
+        gbc.gridy = 10;
+        gbc.insets = new java.awt.Insets(0, 10, 10, 10);
+        pnlCustomer.add(txtPaymentMethod, gbc);
+        
+        pnlCustomer.revalidate();
+        pnlCustomer.repaint();
+    }
+
+    public void fillData(String tenKhachHang, String email, String soDienThoai, String diaChi, String tongTien, String phuongThucTT, List<Object[]> chiTietSanPham) {
         // Đổ dữ liệu thông tin khách hàng và tổng tiền vào các TextField đã được đổi tên
         txtName.setText(tenKhachHang);
         txtMail.setText(email);
         txtPhone.setText(soDienThoai);
         txtAddress.setText(diaChi);
+        if (txtPaymentMethod != null) {
+            txtPaymentMethod.setText(phuongThucTT == null || phuongThucTT.trim().equals("-") ? "" : phuongThucTT);
+        }
         myTextField5.setText(tongTien);
 
         // Đổ dữ liệu danh sách sản phẩm vào bảng tblDetail

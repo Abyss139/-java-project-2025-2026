@@ -24,4 +24,8 @@ public class DonHangService {
     public List<Object[]> getOrderDetails(int orderId) {
         return dao.getOrderDetailProducts(orderId);
     }
+
+    public List<Object[]> getDetailedOrdersForExport(String keyword, String status, String payment) {
+        return dao.getDetailedOrdersForExport(keyword, status, payment);
+    }
 }

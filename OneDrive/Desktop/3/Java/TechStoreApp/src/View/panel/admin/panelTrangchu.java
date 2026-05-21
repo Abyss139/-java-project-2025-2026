@@ -15,7 +15,10 @@ public class panelTrangchu extends javax.swing.JPanel {
     private int totalPagesCanhBao = 1;
     public panelTrangchu() {
         initComponents();
-        loadDashboardData();
+        initCustomCardStyles();
+        initCustomComponents();
+        centerTableColumns(jTable1);
+        new Controller.TrangChuController(this).loadDashboard();
     }
     private void renderPageCanhBao() {
     // 1. Tính toán vị trí cắt dữ liệu
@@ -459,6 +462,152 @@ private void loadDashboardData() {
         }
     }//GEN-LAST:event_btnNext1ActionPerformed
 
+    private Custom_Component.RevenueChartPanel revenueChart;
+
+    private void initCustomCardStyles() {
+        // Set white background for cards
+        card1.setBackground(java.awt.Color.WHITE);
+        card3.setBackground(java.awt.Color.WHITE);
+        card4.setBackground(java.awt.Color.WHITE);
+        card5.setBackground(java.awt.Color.WHITE);
+        
+        // Custom padding & soft thin border for cards
+        javax.swing.border.Border cardBorder = javax.swing.BorderFactory.createCompoundBorder(
+            new javax.swing.border.LineBorder(new java.awt.Color(226, 232, 240), 1, true),
+            javax.swing.BorderFactory.createEmptyBorder(12, 16, 12, 16)
+        );
+        card1.setBorder(cardBorder);
+        card3.setBorder(cardBorder);
+        card4.setBorder(cardBorder);
+        card5.setBorder(cardBorder);
+        
+        // Set modern fonts and colors for titles (Slate-500)
+        java.awt.Font titleFont = new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12);
+        java.awt.Color titleColor = new java.awt.Color(100, 116, 139);
+        
+        jLabel1.setFont(titleFont);
+        jLabel1.setForeground(titleColor);
+        jLabel1.setText("DOANH THU HÔM NAY");
+        
+        // card3 is Doanh thu tháng này
+        jLabel7.setFont(titleFont);
+        jLabel7.setForeground(titleColor);
+        jLabel7.setText("DOANH THU THÁNG NÀY");
+        
+        // card4 is Đơn hàng mới
+        jLabel10.setFont(titleFont);
+        jLabel10.setForeground(titleColor);
+        jLabel10.setText("ĐƠN HÀNG MỚI");
+        
+        jLabel13.setFont(titleFont);
+        jLabel13.setForeground(titleColor);
+        jLabel13.setText("ĐƠN ĐANG CHỜ XỬ LÝ");
+        
+        // Set modern fonts and colors for values
+        java.awt.Font valueFont = new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 22);
+        
+        lblDoanhThu.setFont(valueFont);
+        lblDoanhThu.setForeground(new java.awt.Color(14, 165, 233)); // Sky-500
+        
+        lblDonMoi.setFont(valueFont);
+        lblDonMoi.setForeground(new java.awt.Color(124, 58, 237)); // Violet-600 (used for Month Revenue)
+        
+        lblSpBan.setFont(valueFont);
+        lblSpBan.setForeground(new java.awt.Color(16, 185, 129)); // Emerald-500 (used for New Orders)
+        
+        lblDonCho.setFont(valueFont);
+        
+        // Set fonts for footers
+        java.awt.Font footerFont = new java.awt.Font("Segoe UI", java.awt.Font.ITALIC, 10);
+        java.awt.Color footerColor = new java.awt.Color(148, 163, 184); // Slate-400
+        
+        jLabel3.setFont(footerFont);
+        jLabel3.setForeground(footerColor);
+        jLabel9.setFont(footerFont);
+        jLabel9.setForeground(footerColor);
+        jLabel12.setFont(footerFont);
+        jLabel12.setForeground(footerColor);
+        jLabel15.setFont(footerFont);
+        jLabel15.setForeground(footerColor);
+    }
+
+    private void initCustomComponents() {
+        // Use BorderLayout for pnBieuDo to host our custom RevenueChartPanel cleanly
+        pnBieuDo.setLayout(new java.awt.BorderLayout());
+        
+        // Adjust the header label spacing
+        jLabel2.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 14));
+        jLabel2.setForeground(new java.awt.Color(71, 85, 105)); // Slate-600
+        jLabel2.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        pnBieuDo.add(jLabel2, java.awt.BorderLayout.NORTH);
+        
+        // Add chart
+        revenueChart = new Custom_Component.RevenueChartPanel();
+        pnBieuDo.add(revenueChart, java.awt.BorderLayout.CENTER);
+        
+        pnBieuDo.revalidate();
+        pnBieuDo.repaint();
+    }
+
+    private void centerTableColumns(javax.swing.JTable table) {
+        javax.swing.table.DefaultTableCellRenderer centerRenderer = new javax.swing.table.DefaultTableCellRenderer();
+        centerRenderer.setHorizontalAlignment(javax.swing.JLabel.CENTER);
+        for (int i = 0; i < table.getColumnCount(); i++) {
+            table.getColumnModel().getColumn(i).setCellRenderer(centerRenderer);
+        }
+    }
+
+    private String formatCurrency(double value) {
+        java.text.DecimalFormat formatter = new java.text.DecimalFormat("#,###");
+        return formatter.format(value) + " VNĐ";
+    }
+
+    public void updateCards(double todayRevenue, double thisMonthRevenue, int newOrders, int pendingOrders) {
+        // Today Revenue
+        lblDoanhThu.setText(formatCurrency(todayRevenue));
+        
+        // Month Revenue (card3 / lblDonMoi)
+        lblDonMoi.setText(formatCurrency(thisMonthRevenue));
+        
+        // New Orders (card4 / lblSpBan)
+        lblSpBan.setText(String.valueOf(newOrders));
+        
+        // Pending Orders (card5 / lblDonCho)
+        lblDonCho.setText(String.valueOf(pendingOrders));
+        if (pendingOrders > 10) {
+            lblDonCho.setForeground(new java.awt.Color(239, 68, 68)); // Red-500
+        } else if (pendingOrders > 0) {
+            lblDonCho.setForeground(new java.awt.Color(245, 158, 11)); // Amber-500
+        } else {
+            lblDonCho.setForeground(new java.awt.Color(34, 197, 94)); // Green-500
+        }
+        
+        // Update footers with dynamic current time
+        String timeStr = "Cập nhật: " + java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
+        jLabel3.setText(timeStr);
+        jLabel9.setText(timeStr);
+        jLabel12.setText(timeStr);
+        jLabel15.setText(timeStr);
+    }
+
+    public void updateChart(java.util.Map<String, Double> weeklyRevenue) {
+        if (revenueChart != null) {
+            revenueChart.setData(weeklyRevenue);
+        }
+    }
+
+    public void updateLowStockTable(java.util.List<Object[]> lowStockProducts) {
+        listCanhBao.clear();
+        if (lowStockProducts != null) {
+            listCanhBao.addAll(lowStockProducts);
+        }
+        currentPageCanhBao = 1;
+        totalPagesCanhBao = (int) Math.ceil((double) listCanhBao.size() / rowsPerPageCanhBao);
+        if (totalPagesCanhBao == 0) {
+            totalPagesCanhBao = 1;
+        }
+        renderPageCanhBao();
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel ChuyenPage1;

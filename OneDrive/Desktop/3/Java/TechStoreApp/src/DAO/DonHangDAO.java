@@ -12,7 +12,7 @@ public class DonHangDAO {
     public List<Object[]> selectAll() {
         List<Object[]> list = new ArrayList<>();
         String sql = "SELECT o.ORDER_ID, u.FULL_NAME, o.CREATED_AT, o.TOTAL, o.STATUS, "
-                + "NVL(p.PAYMENT_STATUS, 'PENDING') "
+                + "NVL(p.PAYMENT_STATUS, 'PENDING'), NVL(p.PAYMENT_METHOD, '-') "
                 + "FROM ORDERS o "
                 + "JOIN APP_USER u ON o.USER_ID = u.USER_ID "
                 + "LEFT JOIN PAYMENT p ON o.ORDER_ID = p.ORDER_ID "
@@ -32,7 +32,8 @@ public class DonHangDAO {
                     rs.getDate(3),
                     tongTienStr, // Cột Tổng tiền đã gắn VNĐ
                     rs.getString(5), 
-                    rs.getString(6) 
+                    rs.getString(6), // PAYMENT_STATUS
+                    rs.getString(7)  // PAYMENT_METHOD
                 });
             }
         } catch (Exception e) {
@@ -45,7 +46,7 @@ public class DonHangDAO {
         List<Object[]> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder(
                 "SELECT o.ORDER_ID, u.FULL_NAME, o.CREATED_AT, o.TOTAL, o.STATUS, "
-                + "NVL(p.PAYMENT_STATUS, 'PENDING') "
+                + "NVL(p.PAYMENT_STATUS, 'PENDING'), NVL(p.PAYMENT_METHOD, '-') "
                 + "FROM ORDERS o "
                 + "JOIN APP_USER u ON o.USER_ID = u.USER_ID "
                 + "LEFT JOIN PAYMENT p ON o.ORDER_ID = p.ORDER_ID "
@@ -89,7 +90,8 @@ public class DonHangDAO {
                         rs.getDate(3),
                         tongTienStr, // Đưa chuỗi VNĐ vào
                         rs.getString(5),
-                        rs.getString(6)
+                        rs.getString(6), // PAYMENT_STATUS
+                        rs.getString(7)  // PAYMENT_METHOD
                     });
                 }
             }
@@ -153,11 +155,11 @@ public class DonHangDAO {
     // Lấy thông tin khách hàng và tổng tiền của 1 đơn hàng cụ thể
     public Object[] getOrderInfoForDialog(int orderId) {
         Object[] info = null;
-        // Lấy Email từ APP_USER, các thông tin giao hàng lấy từ bảng ORDERS
-        String sql = "SELECT o.RECEIVER_NAME, u.EMAIL, o.RECEIVER_PHONE, o.SHIPPING_ADDRESS, o.TOTAL " +
+        String sql = "SELECT o.RECEIVER_NAME, u.EMAIL, o.RECEIVER_PHONE, o.SHIPPING_ADDRESS, o.TOTAL, p.PAYMENT_METHOD " +
                      "FROM ORDERS o JOIN APP_USER u ON o.USER_ID = u.USER_ID " +
+                     "LEFT JOIN PAYMENT p ON o.ORDER_ID = p.ORDER_ID " +
                      "WHERE o.ORDER_ID = ?";
-                     
+                      
         try (Connection conn = ConnectionOracle.getOracleConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, orderId);
@@ -168,7 +170,8 @@ public class DonHangDAO {
                     rs.getString(2), // EMAIL
                     rs.getString(3), // RECEIVER_PHONE
                     rs.getString(4), // SHIPPING_ADDRESS
-                    String.format("%,.0f VNĐ", rs.getDouble(5)) // TOTAL đã format
+                    String.format("%,.0f VNĐ", rs.getDouble(5)), // TOTAL đã format
+                    rs.getString(6)  // PAYMENT_METHOD
                 };
             }
         } catch (Exception e) {
@@ -195,6 +198,72 @@ public class DonHangDAO {
                     rs.getInt(3),    // Số lượng
                     String.format("%,.0f", rs.getDouble(4))  // Thành tiền
                 });
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    public List<Object[]> getDetailedOrdersForExport(String keyword, String status, String payment) {
+        List<Object[]> list = new ArrayList<>();
+        StringBuilder sql = new StringBuilder(
+                "SELECT o.ORDER_ID, u.FULL_NAME, o.RECEIVER_NAME, o.RECEIVER_PHONE, o.SHIPPING_ADDRESS, "
+                + "o.CREATED_AT, o.TOTAL, o.STATUS, NVL(p.PAYMENT_STATUS, 'PENDING'), NVL(p.PAYMENT_METHOD, '-'), "
+                + "pr.NAME, od.PRICE, od.QUANTITY, od.LINE_TOTAL "
+                + "FROM ORDERS o "
+                + "JOIN APP_USER u ON o.USER_ID = u.USER_ID "
+                + "LEFT JOIN PAYMENT p ON o.ORDER_ID = p.ORDER_ID "
+                + "LEFT JOIN ORDER_DETAIL od ON o.ORDER_ID = od.ORDER_ID "
+                + "LEFT JOIN PRODUCT pr ON od.PRODUCT_ID = pr.PRODUCT_ID "
+                + "WHERE o.IS_DELETED = 0 ");
+
+        if (keyword != null && !keyword.isEmpty()) {
+            sql.append("AND (LOWER(u.FULL_NAME) LIKE LOWER(?) OR TO_CHAR(o.ORDER_ID) LIKE ?) ");
+        }
+        if (!status.equals("All")) {
+            sql.append("AND o.STATUS = ? ");
+        }
+        if (!payment.equals("All")) {
+            sql.append("AND NVL(p.PAYMENT_STATUS, 'PENDING') = ? ");
+        }
+
+        sql.append("ORDER BY o.CREATED_AT DESC, o.ORDER_ID DESC");
+
+        try (Connection conn = ConnectionOracle.getOracleConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+
+            int idx = 1;
+            if (keyword != null && !keyword.isEmpty()) {
+                ps.setString(idx++, "%" + keyword + "%");
+                ps.setString(idx++, "%" + keyword + "%");
+            }
+            if (!status.equals("All")) {
+                ps.setString(idx++, status);
+            }
+            if (!payment.equals("All")) {
+                ps.setString(idx++, payment);
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new Object[]{
+                        "ORD" + rs.getString(1),    // Mã đơn hàng (ORD123)
+                        rs.getString(2),            // Khách hàng
+                        rs.getString(3),            // Người nhận
+                        rs.getString(4),            // Số điện thoại
+                        rs.getString(5),            // Địa chỉ giao hàng
+                        rs.getTimestamp(6),         // Ngày đặt
+                        rs.getDouble(7),            // Tổng tiền đơn hàng
+                        rs.getString(8),            // Trạng thái đơn hàng
+                        rs.getString(9),            // Trạng thái thanh toán
+                        rs.getString(10),           // Phương thức thanh toán
+                        rs.getString(11),           // Tên sản phẩm
+                        rs.getDouble(12),           // Đơn giá
+                        rs.getInt(13),              // Số lượng
+                        rs.getDouble(14)            // Thành tiền
+                    });
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
