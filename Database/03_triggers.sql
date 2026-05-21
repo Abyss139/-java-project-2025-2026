@@ -1,45 +1,18 @@
---Trigger 1
-CREATE OR REPLACE TRIGGER TRG_PREPARE_ORDER_DETAIL
-BEFORE INSERT OR UPDATE ON ORDER_DETAIL
+--trigger 1
+CREATE OR REPLACE TRIGGER TRG_CHECK_BANKING_AND_CONFIRM
+AFTER UPDATE OF PAYMENT_STATUS ON PAYMENT
 FOR EACH ROW
-DECLARE
-    v_price NUMBER(18,2);
 BEGIN
-    -- Lấy giá hiện tại của sản phẩm để chốt giá mua
-    SELECT PRICE INTO v_price
-    FROM PRODUCT
-    WHERE PRODUCT_ID = :NEW.PRODUCT_ID;
+    -- Nếu trạng thái thanh toán được cập nhật thành 'PAID'
+    IF :NEW.PAYMENT_STATUS = 'PAID' THEN
 
-    :NEW.PRICE := v_price;
-    :NEW.LINE_TOTAL := :NEW.QUANTITY * v_price;
-END;
-/
+        -- Tự động cập nhật trạng thái đơn hàng tương ứng sang CONFIRMED
+        UPDATE ORDERS
+        SET STATUS = 'CONFIRMED',
+            UPDATED_AT = SYSDATE
+        WHERE ORDER_ID = :NEW.ORDER_ID;
 
---Trigger 2
-CREATE OR REPLACE TRIGGER TRG_RECALCULATE_CART_TOTAL
-AFTER INSERT OR UPDATE OR DELETE ON CART_ITEM
-FOR EACH ROW
-DECLARE
-    v_cart_id        NUMBER;
-    v_sum_cart_total NUMBER(18,2);
-BEGIN
-    -- 1. Xác định ID của giỏ hàng đang bị tác động
-    -- Dùng NVL phòng trường hợp xóa sản phẩm khỏi giỏ (khi DELETE thì :NEW sẽ bị rỗng)
-    v_cart_id := NVL(:NEW.CART_ID, :OLD.CART_ID);
-
-    -- 2. Dùng hàm SUM gom toàn bộ tiền của các sản phẩm hiện có trong giỏ hàng đó
-    SELECT SUM(TOTAL) INTO v_sum_cart_total
-    FROM CART_ITEM
-    WHERE CART_ID = v_cart_id;
-
-    -- Nếu giỏ hàng trống (khách xóa sạch đồ), gán tổng tiền bằng 0
-    v_sum_cart_total := NVL(v_sum_cart_total, 0);
-
-    -- 3. Cập nhật con số tổng mới này vào bảng lớn CART kèm theo thời gian chỉnh sửa
-    UPDATE CART
-    SET TOTAL = v_sum_cart_total,
-        UPDATED_AT = SYSDATE
-    WHERE CART_ID = v_cart_id;
+    END IF;
 END;
 /
 
@@ -109,7 +82,7 @@ END;
 /
 
 --Trigger 7
-CREATE OR REPLACE TRIGGER TRG_CHECK_ORDER_BEFORE_BIRTH
+CREATE OR REPLACE TRIGGER TRG_CHECK_ORDER_AFTER_BIRTH
 BEFORE INSERT OR UPDATE ON ORDERS
 FOR EACH ROW
 DECLARE
@@ -120,16 +93,16 @@ BEGIN
     FROM APP_USER
     WHERE USER_ID = :NEW.USER_ID;
 
-    -- 2. Kiểm tra điều kiện: Ngày đặt hàng phải BÉ HƠN ngày sinh
-    -- Trigger BEFORE dùng để CHẶN, nên ta sẽ bắt trường hợp VI PHẠM:
-    -- Nếu Ngày đặt hàng (CREATED_AT) LỚN HƠN HOẶC BẰNG Ngày sinh (BIRTH) thì chặn lại.
-    IF TRUNC(NVL(:NEW.CREATED_AT, SYSDATE)) >= TRUNC(v_birth_date) THEN
-        RAISE_APPLICATION_ERROR(-20015, 'Lỗi nghiệp vụ: Ngày đặt hàng không thể lớn hơn hoặc bằng ngày sinh của khách hàng!');
+    -- 2. Kiểm tra điều kiện logic: Sinh ra rồi mới được đặt hàng!
+    -- Chặn khi: Ngày đặt hàng (CREATED_AT) NHỎ HƠN HOẶC BẰNG Ngày sinh (BIRTH)
+    IF v_birth_date IS NOT NULL THEN
+        IF TRUNC(NVL(:NEW.CREATED_AT, SYSDATE)) <= TRUNC(v_birth_date) THEN
+            RAISE_APPLICATION_ERROR(-20015, 'Lỗi nghiệp vụ: Ngày đặt hàng không thể diễn ra trước hoặc cùng ngày sinh của khách hàng!');
+        END IF;
     END IF;
 
 EXCEPTION
     WHEN NO_DATA_FOUND THEN
-        -- Phòng trường hợp không tìm thấy User hoặc User đó để trống cột BIRTH
         NULL;
 END;
 /
@@ -169,9 +142,7 @@ BEGIN
     END IF;
 END;
 /
-
-
---Trigger 9 (chọn)
+--Trigger 9
 CREATE OR REPLACE TRIGGER TRG_SMART_LOYALTY_POINT_WITH_TIER
 AFTER UPDATE OF STATUS ON ORDERS
 FOR EACH ROW
@@ -231,7 +202,7 @@ END;
 /
 
 
---Trigger 10
+--Trigger 10 (chọn)
 CREATE OR REPLACE TRIGGER TRG_BLOCK_SUSPICIOUS_ORDER_SPIKE
 BEFORE INSERT ON ORDERS
 FOR EACH ROW
@@ -267,7 +238,6 @@ END;
 /
 
 --trigger 12
--- Viết thêm một trigger xử lý hoàn kho khi hủy đơn (Nếu cần)
 CREATE OR REPLACE TRIGGER TRG_RESTORE_STOCK_ON_CANCEL
 AFTER UPDATE OF STATUS ON ORDERS
 FOR EACH ROW
@@ -286,6 +256,27 @@ BEGIN
             SELECT od.PRODUCT_ID FROM ORDER_DETAIL od WHERE od.ORDER_ID = :NEW.ORDER_ID
         );
 
+    END IF;
+END;
+/
+
+CREATE OR REPLACE TRIGGER TRG_CHECK_STOCK_BEFORE_ORDER
+BEFORE INSERT ON ORDER_DETAIL
+FOR EACH ROW
+DECLARE
+    v_stock_quantity NUMBER;
+    v_product_name   VARCHAR2(100);
+BEGIN
+    -- Lấy số lượng tồn kho và tên sản phẩm hiện tại
+    SELECT STOCK_QUANTITY, NAME
+    INTO v_stock_quantity, v_product_name
+    FROM PRODUCT
+    WHERE PRODUCT_ID = :NEW.PRODUCT_ID;
+
+    -- Nếu số lượng khách mua lớn hơn số lượng còn lại trong kho
+    IF :NEW.QUANTITY > NVL(v_stock_quantity, 0) THEN
+        RAISE_APPLICATION_ERROR(-20040,
+            'Thao tác thất bại: Sản phẩm "' || v_product_name || '" hiện tại trong kho đã hết hoặc không đủ số lượng bạn yêu cầu!');
     END IF;
 END;
 /
