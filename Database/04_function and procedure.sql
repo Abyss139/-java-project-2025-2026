@@ -49,56 +49,21 @@ CREATE OR REPLACE FUNCTION fn_get_user_loyalty_tier (
     p_user_id IN NUMBER
 ) RETURN VARCHAR2
 IS
-    v_points        NUMBER(10) := 0;
-    v_tier          VARCHAR2(20);
-    v_next_tier     VARCHAR2(20);
-    v_points_needed NUMBER(10);
-    v_result        VARCHAR2(200);
+    v_points NUMBER(10) := 0;
 BEGIN
-    -- 1. Lấy tổng điểm tích lũy (nếu chưa có bản ghi → 0 điểm)
+    -- 1. Lấy tổng điểm tích lũy của khách hàng
     BEGIN
-        SELECT TOTAL_POINTS
-        INTO   v_points
-        FROM   LOYALTY_POINT
-        WHERE  USER_ID = p_user_id;
+        SELECT TOTAL_POINTS INTO v_points FROM LOYALTY_POINT WHERE USER_ID = p_user_id;
     EXCEPTION
-        WHEN NO_DATA_FOUND THEN
-            v_points := 0;
+        WHEN NO_DATA_FOUND THEN v_points := 0;
     END;
 
-    -- 2. Xác định hạng hiện tại và hạng kế tiếp
-    IF v_points >= 5000 THEN
-        v_tier          := 'KIM CƯƠNG';
-        v_next_tier     := NULL;
-        v_points_needed := 0;
-    ELSIF v_points >= 2000 THEN
-        v_tier          := 'VÀNG';
-        v_next_tier     := 'KIM CƯƠNG';
-        v_points_needed := 5000 - v_points;
-    ELSIF v_points >= 500 THEN
-        v_tier          := 'BẠC';
-        v_next_tier     := 'VÀNG';
-        v_points_needed := 2000 - v_points;
-    ELSE
-        v_tier          := 'ĐỒNG';
-        v_next_tier     := 'BẠC';
-        v_points_needed := 500 - v_points;
+    -- 2. Chỉ trả về đúng tên hạng viết hoa
+    IF v_points >= 5000 THEN RETURN 'KIM CƯƠNG';
+    ELSIF v_points >= 2000 THEN RETURN 'VÀNG';
+    ELSIF v_points >= 500 THEN RETURN 'BẠC';
+    ELSE RETURN 'ĐỒNG';
     END IF;
-
-    -- 3. Tạo chuỗi kết quả
-    IF v_next_tier IS NULL THEN
-        v_result := v_tier || ' | ' || v_points || ' điểm | Hạng cao nhất';
-    ELSE
-        v_result := v_tier || ' | ' || v_points || ' điểm | ' ||
-                    'Cần thêm ' || v_points_needed ||
-                    ' điểm để đạt ' || v_next_tier;
-    END IF;
-
-    RETURN v_result;
-
-EXCEPTION
-    WHEN OTHERS THEN
-        RETURN 'Lỗi truy vấn: ' || SQLERRM;
 END fn_get_user_loyalty_tier;
 /
 
