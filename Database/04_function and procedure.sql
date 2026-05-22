@@ -259,7 +259,6 @@ BEGIN
     SELECT COUNT(*) INTO v_count FROM CART_ITEM WHERE CART_ID = v_cart_id AND PRODUCT_ID = p_product_id;
 
     IF v_count > 0 THEN
-        -- ✅ FIX: Tính số lượng mới trước, rồi mới UPDATE
         SELECT QUANTITY + p_quantity INTO v_new_qty
         FROM CART_ITEM
         WHERE CART_ID = v_cart_id AND PRODUCT_ID = p_product_id;

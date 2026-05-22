@@ -3,15 +3,41 @@ CREATE OR REPLACE TRIGGER TRG_PAYMENT_SUCCESS_UPDATE_ORDER
 AFTER UPDATE OF PAYMENT_STATUS ON PAYMENT
 FOR EACH ROW
 BEGIN
+    -- Khi trạng thái thanh toán chuyển sang 'PAID'
     IF :NEW.PAYMENT_STATUS = 'PAID' AND :OLD.PAYMENT_STATUS <> 'PAID' THEN
-        UPDATE ORDERS
-        SET STATUS = 'CONFIRMED',
-            UPDATED_AT = SYSDATE
-        WHERE ORDER_ID = :NEW.ORDER_ID;
+
+        -- KIỂM TRA: Nếu là thanh toán Online (Banking, Ví điện tử,... không phải COD)
+        -- thì mới chuyển đơn hàng sang CONFIRMED.
+        IF UPPER(:NEW.PAYMENT_METHOD) <> 'COD' THEN
+            UPDATE ORDERS
+            SET STATUS = 'CONFIRMED',
+                UPDATED_AT = SYSDATE
+            WHERE ORDER_ID = :NEW.ORDER_ID;
+        END IF;
+
     END IF;
 END;
 /
 
+CREATE OR REPLACE TRIGGER TRG_ORDER_DELIVERED_UPDATE_COD_PAYMENT
+AFTER UPDATE OF STATUS ON ORDERS
+FOR EACH ROW
+BEGIN
+
+    IF :NEW.STATUS = 'DELIVERED' AND :OLD.STATUS <> 'DELIVERED' THEN
+
+        -- Cập nhật trạng thái thanh toán đối với các đơn hàng sử dụng phương thức COD
+        UPDATE PAYMENT
+        SET PAYMENT_STATUS = 'PAID',
+            PAID_AT        = SYSDATE,
+            UPDATED_AT     = SYSDATE
+        WHERE ORDER_ID       = :NEW.ORDER_ID
+          AND UPPER(PAYMENT_METHOD) = 'COD'
+          AND PAYMENT_STATUS = 'PENDING';
+
+    END IF;
+END;
+/
 --Trigger 2
 CREATE OR REPLACE TRIGGER TRG_PREVENT_PAYMENT_BEFORE_ORDER_DETAIL
 BEFORE INSERT ON PAYMENT
