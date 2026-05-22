@@ -358,7 +358,4 @@ VALUES (
     0                             -- IS_DELETED: 0 = Chưa xóa
 );
 
--- Bắt buộc phải COMMIT để lưu dữ liệu vĩnh viễn vào hệ thống
-COMMIT;
-
 INSERT INTO LOYALTY_POINT (USER_ID, TOTAL_POINTS, UPDATED_AT) VALUES (999,200,SYSDATE);
