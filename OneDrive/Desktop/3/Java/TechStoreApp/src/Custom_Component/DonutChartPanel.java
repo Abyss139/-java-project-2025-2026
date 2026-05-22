@@ -116,7 +116,14 @@ public class DonutChartPanel extends JPanel {
             // Tên danh mục
             g2.setColor(new Color(55, 65, 81));
             String name = keys.get(i);
-            if (name.length() > 12) name = name.substring(0, 11) + "…";
+            FontMetrics fmLocal = g2.getFontMetrics(LEGEND_FONT);
+            int maxTextWidth = w - legendX - 25;
+            if (fmLocal.stringWidth(name) > maxTextWidth) {
+                while (name.length() > 3 && fmLocal.stringWidth(name + "…") > maxTextWidth) {
+                    name = name.substring(0, name.length() - 1);
+                }
+                name = name + "…";
+            }
             g2.drawString(name, legendX + 18, legendY + 11);
 
             // Phần trăm

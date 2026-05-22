@@ -117,6 +117,39 @@ public class RevenueChartPanel extends JPanel {
             labelInterval = 30;
         }
 
+        // Pre-calculate which X-axis labels to draw to prevent overlap and cut-off
+        java.util.List<String> keys = new java.util.ArrayList<>(data.keySet());
+        boolean[] drawLabel = new boolean[numBars];
+        int lastLabelX = Integer.MAX_VALUE;
+        g2.setFont(new Font("SansSerif", Font.BOLD, 10));
+        FontMetrics fm = g2.getFontMetrics();
+
+        if (numBars > 0) {
+            drawLabel[numBars - 1] = true;
+            String lbl = keys.get(numBars - 1);
+            int stringWidth = fm.stringWidth(lbl);
+            int x = paddingLeft + (numBars - 1) * (barWidth + barGap);
+            int labelX = x + (barWidth - stringWidth) / 2;
+            int maxLabelX = width - stringWidth - 5;
+            if (labelX > maxLabelX) {
+                labelX = maxLabelX;
+            }
+            lastLabelX = labelX;
+        }
+
+        for (int i = numBars - 2; i >= 0; i--) {
+            if (i % labelInterval == 0) {
+                String lbl = keys.get(i);
+                int stringWidth = fm.stringWidth(lbl);
+                int x = paddingLeft + i * (barWidth + barGap);
+                int labelX = x + (barWidth - stringWidth) / 2;
+                if (labelX + stringWidth < lastLabelX - 12) { // 12px min gap
+                    drawLabel[i] = true;
+                    lastLabelX = labelX;
+                }
+            }
+        }
+
         int index = 0;
         for (Map.Entry<String, Double> entry : data.entrySet()) {
             String label = entry.getKey();
@@ -147,17 +180,22 @@ public class RevenueChartPanel extends JPanel {
                 g2.setColor(new Color(50, 50, 50));
                 g2.setFont(new Font("SansSerif", Font.BOLD, 10));
                 String valStr = formatShortRevenue(val);
-                FontMetrics fm = g2.getFontMetrics();
                 int valX = x + (barWidth - fm.stringWidth(valStr)) / 2;
                 g2.drawString(valStr, valX, y - 6);
             }
 
             // Draw X-axis label (date dd/MM)
-            if (index % labelInterval == 0 || index == numBars - 1) {
+            if (drawLabel[index]) {
                 g2.setColor(new Color(80, 80, 80));
                 g2.setFont(new Font("SansSerif", Font.BOLD, 10));
-                FontMetrics fm = g2.getFontMetrics();
-                int labelX = x + (barWidth - fm.stringWidth(label)) / 2;
+                int stringWidth = fm.stringWidth(label);
+                int labelX = x + (barWidth - stringWidth) / 2;
+                if (index == numBars - 1) {
+                    int maxLabelX = width - stringWidth - 5;
+                    if (labelX > maxLabelX) {
+                        labelX = maxLabelX;
+                    }
+                }
                 g2.drawString(label, labelX, height - paddingBottom + 20);
             }
 

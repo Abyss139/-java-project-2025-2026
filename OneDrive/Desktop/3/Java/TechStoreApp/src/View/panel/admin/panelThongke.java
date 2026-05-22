@@ -93,7 +93,7 @@ public class panelThongke extends JPanel {
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
         add(scrollPane, BorderLayout.CENTER);
 
-        // Khởi tạo Controller và tải dữ liệu mặc định (30 ngày gần nhất)
+        // Khởi tạo Controller và tải dữ liệu mặc định (7 ngày gần nhất)
         controller = new DoanhSoController(this);
         loadWithCurrentFilter();
     }
@@ -148,8 +148,8 @@ public class panelThongke extends JPanel {
         spinTo = createDateSpinner();
         // Mặc định hôm nay
         spinTo.setValue(Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()));
-        // Mặc định 30 ngày trước
-        spinFrom.setValue(Date.from(LocalDate.now().minusDays(29).atStartOfDay(ZoneId.systemDefault()).toInstant()));
+        // Mặc định 7 ngày trước (khớp với "7 ngày qua")
+        spinFrom.setValue(Date.from(LocalDate.now().minusDays(6).atStartOfDay(ZoneId.systemDefault()).toInstant()));
         card.add(spinTo);
 
         // Nút áp dụng

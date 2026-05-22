@@ -119,7 +119,7 @@ public class SalesTrendChart extends JPanel {
         g2.setStroke(new BasicStroke(2.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.draw(linePath);
 
-        // Quyết định vẽ nhãn và chấm tròn
+        // Pre-calculate which X-axis labels to draw to prevent overlap and cut-off
         boolean drawDots = (n <= 30);
         int labelInterval;
         if (n <= 8) {
@@ -132,8 +132,36 @@ public class SalesTrendChart extends JPanel {
             labelInterval = 30;
         }
 
-        // Vẽ các điểm và nhãn trục X
+        boolean[] drawLabel = new boolean[n];
+        int lastLabelX = Integer.MAX_VALUE;
         g2.setFont(LABEL_FONT);
+        FontMetrics fm = g2.getFontMetrics();
+
+        if (n > 0) {
+            drawLabel[n - 1] = true;
+            String lbl = labels.get(n - 1);
+            int stringWidth = fm.stringWidth(lbl);
+            int labelX = xs[n - 1] - stringWidth / 2;
+            int maxLabelX = w - stringWidth - 5;
+            if (labelX > maxLabelX) {
+                labelX = maxLabelX;
+            }
+            lastLabelX = labelX;
+        }
+
+        for (int i = n - 2; i >= 0; i--) {
+            if (i % labelInterval == 0) {
+                String lbl = labels.get(i);
+                int stringWidth = fm.stringWidth(lbl);
+                int labelX = xs[i] - stringWidth / 2;
+                if (labelX + stringWidth < lastLabelX - 12) { // 12px min gap
+                    drawLabel[i] = true;
+                    lastLabelX = labelX;
+                }
+            }
+        }
+
+        // Vẽ các điểm và nhãn trục X
         for (int i = 0; i < n; i++) {
             // Điểm tròn
             if (drawDots) {
@@ -145,11 +173,18 @@ public class SalesTrendChart extends JPanel {
             }
 
             // Nhãn X
-            if (i % labelInterval == 0 || i == n - 1) {
+            if (drawLabel[i]) {
                 g2.setColor(LABEL_COLOR);
                 String lbl = labels.get(i);
-                int lw = g2.getFontMetrics().stringWidth(lbl);
-                g2.drawString(lbl, xs[i] - lw / 2, h - PADDING_BOTTOM + 16);
+                int lw = fm.stringWidth(lbl);
+                int labelX = xs[i] - lw / 2;
+                if (i == n - 1) {
+                    int maxLabelX = w - lw - 5;
+                    if (labelX > maxLabelX) {
+                        labelX = maxLabelX;
+                    }
+                }
+                g2.drawString(lbl, labelX, h - PADDING_BOTTOM + 16);
             }
         }
     }
