@@ -9,14 +9,15 @@ import java.util.Date;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
-public class panelFormKhuyenMaiChange extends javax.swing.JPanel {
-private final KhuyenMaiController parentController;
-    private final javax.swing.JDialog parentDialog;
-    
-    // Biến lưu trữ Mã giảm giá gốc trước khi bị sửa (Để làm điều kiện WHERE trong SQL)
-    private String originalCode = ""; 
+public class KhuyenMaiChangeDialog extends javax.swing.JPanel {
 
-    public panelFormKhuyenMaiChange(KhuyenMaiController controller, javax.swing.JDialog dialog) {
+    private final KhuyenMaiController parentController;
+    private final javax.swing.JDialog parentDialog;
+
+    // Biến lưu trữ Mã giảm giá gốc trước khi bị sửa (Để làm điều kiện WHERE trong SQL)
+    private String originalCode = "";
+
+    public KhuyenMaiChangeDialog(KhuyenMaiController controller, javax.swing.JDialog dialog) {
         initComponents();
         this.parentController = controller;
         this.parentDialog = dialog;
@@ -24,19 +25,19 @@ private final KhuyenMaiController parentController;
 
     // Hàm nhận dữ liệu từ Controller truyền vào để hiển thị lên Form
     public void setEditData(String code, String name, String type, double value, double min, double max, Date start, Date end) {
-        this.originalCode = code; 
-        
+        this.originalCode = code;
+
         txtPromoCode.setText(code);
         txtPromoName.setText(name);
         cbxType.setSelectedItem(type);
-        
+
         txtDiscountValue.setText(String.format("%.0f", value));
         txtMin.setText(String.format("%.0f", min));
         txtMax.setText(String.format("%.0f", max));
-        
+
         dateStart.setDate(start);
         dateEnd.setDate(end);
-        
+
         handleTypeChange();
     }
 
@@ -74,10 +75,14 @@ private final KhuyenMaiController parentController;
 
         try {
             discountValue = Double.parseDouble(valueStr);
-            if (discountValue <= 0) throw new NumberFormatException();
+            if (discountValue <= 0) {
+                throw new NumberFormatException();
+            }
 
             minOrder = minStr.isEmpty() ? 0 : Double.parseDouble(minStr);
-            if (minOrder < 0) throw new NumberFormatException();
+            if (minOrder < 0) {
+                throw new NumberFormatException();
+            }
 
             String typeStr = cbxType.getSelectedItem().toString();
 
@@ -87,7 +92,9 @@ private final KhuyenMaiController parentController;
                     return;
                 }
                 maxDiscount = maxStr.isEmpty() ? 0 : Double.parseDouble(maxStr);
-                if (maxDiscount < 0) throw new NumberFormatException();
+                if (maxDiscount < 0) {
+                    throw new NumberFormatException();
+                }
             } else {
                 maxDiscount = discountValue;
             }
@@ -102,7 +109,7 @@ private final KhuyenMaiController parentController;
         if (parentController != null) {
             // Gọi lệnh Cập nhật từ Controller, truyền cả Mã gốc và Mã mới
             boolean isSuccess = parentController.processUpdateCoupon(originalCode, newCode, name, typeStr, discountValue, minOrder, maxDiscount, startDate, endDate);
-            
+
             if (isSuccess) {
                 JOptionPane.showMessageDialog(this, "Cập nhật Khuyến mãi thành công!", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
                 closeForm();
@@ -132,6 +139,7 @@ private final KhuyenMaiController parentController;
         this.revalidate();
         this.repaint();
     }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -367,7 +375,7 @@ private final KhuyenMaiController parentController;
     }//GEN-LAST:event_btnHuyActionPerformed
 
     private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
-       handleUpdate();
+        handleUpdate();
     }//GEN-LAST:event_btnAddActionPerformed
 
     private void cbxTypeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cbxTypeActionPerformed

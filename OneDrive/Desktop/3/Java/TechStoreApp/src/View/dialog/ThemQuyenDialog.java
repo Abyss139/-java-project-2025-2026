@@ -16,16 +16,16 @@ import javax.swing.table.DefaultTableModel;
  *
  * @author HUY0406
  */
-public class dialogThemQuyen extends javax.swing.JDialog {
+public class ThemQuyenDialog extends javax.swing.JDialog {
 
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(dialogThemQuyen.class.getName());
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ThemQuyenDialog.class.getName());
     private final Controller.adminPageController adminController = new Controller.adminPageController();
     private JTable tblRole;
 
     /**
      * Creates new form dialogThemQuyen
      */
-    public dialogThemQuyen(java.awt.Frame parent, boolean modal, JTable tblTruyenVao) {
+    public ThemQuyenDialog(java.awt.Frame parent, boolean modal, JTable tblTruyenVao) {
         super(parent, "Thêm quyền", true);
         this.tblRole = tblTruyenVao;
         initComponents();
@@ -247,7 +247,7 @@ public class dialogThemQuyen extends javax.swing.JDialog {
         java.awt.EventQueue.invokeLater(new Runnable() {
             @Override
             public void run() {
-                dialogThemQuyen dialog = new dialogThemQuyen(new javax.swing.JFrame(), true, new javax.swing.JTable());
+                ThemQuyenDialog dialog = new ThemQuyenDialog(new javax.swing.JFrame(), true, new javax.swing.JTable());
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     @Override
                     public void windowClosing(java.awt.event.WindowEvent e) {

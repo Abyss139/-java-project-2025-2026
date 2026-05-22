@@ -4,11 +4,15 @@
  */
 package View.panel.Customer;
 
+import DAO.CartDAO;
 import Model.ProductModel;
 import Util.ImageHelper;
+import Util.UserSession;
+import View.User.CustomerForm;
 import java.awt.Color;
 import java.awt.Font;
 import java.text.DecimalFormat;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -16,15 +20,22 @@ import java.text.DecimalFormat;
  */
 public class ProductCard extends javax.swing.JPanel {
 
-    /**
-     * Creates new form ProductCard
-     */
+    private Model.ProductModel currentProduct;
+    private CustomerForm parentForm;
+    private CartDAO cartDAO = new CartDAO();
+
     public ProductCard() {
         initComponents();
+    }
 
+    // Thay đổi cấu trúc hàm dựng để nhận tham chiếu Form cha
+    public ProductCard(CustomerForm parentForm) {
+        this.parentForm = parentForm;
+        initComponents();
     }
 
     public void setData(ProductModel sp) {
+        this.currentProduct = sp;
         // 1. Gán Tên sản phẩm và Thương hiệu
         lblTenSP.setText(sp.getName());
         if (sp.getBrand() != null) {
@@ -96,8 +107,8 @@ public class ProductCard extends javax.swing.JPanel {
         lblThuongHieu = new javax.swing.JLabel();
         lblTenSP = new javax.swing.JLabel();
         lblGiaGiam = new javax.swing.JLabel();
-        myButton1 = new Custom_Component.MyButton();
-        myButton2 = new Custom_Component.MyButton();
+        btnThemGio = new Custom_Component.MyButton();
+        btnMuaNgay = new Custom_Component.MyButton();
         jLabel1 = new javax.swing.JLabel();
         lblThuongHieu1 = new javax.swing.JLabel();
         lblGiaGoc = new javax.swing.JLabel();
@@ -123,18 +134,20 @@ public class ProductCard extends javax.swing.JPanel {
         lblGiaGiam.setForeground(new java.awt.Color(255, 102, 0));
         lblGiaGiam.setText("28.990.000");
 
-        myButton1.setBackground(new java.awt.Color(0, 0, 0));
-        myButton1.setForeground(new java.awt.Color(255, 255, 255));
-        myButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Resource/icons8-cart-26 (2).png"))); // NOI18N
-        myButton1.setText("Thêm giỏ");
-        myButton1.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnThemGio.setBackground(new java.awt.Color(0, 0, 0));
+        btnThemGio.setForeground(new java.awt.Color(255, 255, 255));
+        btnThemGio.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Resource/icons8-cart-26 (2).png"))); // NOI18N
+        btnThemGio.setText("Thêm giỏ");
+        btnThemGio.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnThemGio.addActionListener(this::btnThemGioActionPerformed);
 
-        myButton2.setBackground(new java.awt.Color(255, 102, 0));
-        myButton2.setForeground(new java.awt.Color(255, 255, 255));
-        myButton2.setText("Mua ngay");
-        myButton2.setColorClick(new java.awt.Color(204, 82, 0));
-        myButton2.setColorHover(new java.awt.Color(255, 128, 51));
-        myButton2.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnMuaNgay.setBackground(new java.awt.Color(255, 102, 0));
+        btnMuaNgay.setForeground(new java.awt.Color(255, 255, 255));
+        btnMuaNgay.setText("Mua ngay");
+        btnMuaNgay.setColorClick(new java.awt.Color(204, 82, 0));
+        btnMuaNgay.setColorHover(new java.awt.Color(255, 128, 51));
+        btnMuaNgay.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnMuaNgay.addActionListener(this::btnMuaNgayActionPerformed);
 
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Resource/icons8-search-16.png"))); // NOI18N
@@ -181,9 +194,9 @@ public class ProductCard extends javax.swing.JPanel {
                         .addComponent(lblTenSP, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGap(46, 46, 46))
                     .addGroup(roundPanel1Layout.createSequentialGroup()
-                        .addComponent(myButton1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnThemGio, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(myButton2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(btnMuaNgay, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(roundPanel1Layout.createSequentialGroup()
                         .addComponent(lblThuongHieu1)
                         .addGap(3, 3, 3)
@@ -221,8 +234,8 @@ public class ProductCard extends javax.swing.JPanel {
                     .addComponent(lblGiaGoc))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(roundPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(myButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(myButton1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnMuaNgay, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnThemGio, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(16, 16, 16))
         );
 
@@ -244,7 +257,60 @@ public class ProductCard extends javax.swing.JPanel {
         );
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnThemGioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnThemGioActionPerformed
+        if (currentProduct == null) {
+            return;
+        }
+
+        int activeUserId = Util.UserSession.getCurrentUserId();
+
+        if (activeUserId == -1) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Vui lòng đăng nhập hệ thống trước khi mua hàng!", "Thông báo", javax.swing.JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        boolean success = cartDAO.addToCart(activeUserId, currentProduct.getProductId(), 1);
+
+        if (success) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Đã thêm sản phẩm " + currentProduct.getName() + " vào giỏ hàng thành công!");
+
+            // SỬA TẠI ĐÂY: Gọi thông qua instance parentForm (Kiểm tra thêm điều kiện null để tránh crash nếu chạy ở chế độ design)
+            if (parentForm != null) {
+                parentForm.updateCartBadge();
+            }
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(this, "Có lỗi xảy ra khi thêm vào giỏ hàng!", "Lỗi hệ thống", javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnThemGioActionPerformed
+
+    private void btnMuaNgayActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMuaNgayActionPerformed
+        if (currentProduct == null) {
+            return;
+        }
+
+        int activeUserId = Util.UserSession.currentUserId;
+        if (activeUserId == -1) {
+            JOptionPane.showMessageDialog(this, "Vui lòng đăng nhập hệ thống trước khi mua hàng!");
+            return;
+        }
+
+        // 1. Thêm sản phẩm vào giỏ hàng dưới Database Oracle
+        boolean success = cartDAO.addToCart(activeUserId, currentProduct.getProductId(), 1);
+
+        if (success) {
+            // 2. Cập nhật lại số lượng badge trên thanh menu Form cha
+            parentForm.updateCartBadge();
+
+            // 3. Kích hoạt mở luôn cửa sổ nhỏ Giỏ hàng lên bằng hàm public vừa tạo ở Bước 2
+            parentForm.openGioHangPopup();
+        } else {
+            JOptionPane.showMessageDialog(this, "Có lỗi xảy ra, vui lòng thử lại!");
+        }
+    }//GEN-LAST:event_btnMuaNgayActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private Custom_Component.MyButton btnMuaNgay;
+    private Custom_Component.MyButton btnThemGio;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel lblGiaGiam;
     private javax.swing.JLabel lblGiaGoc;
@@ -253,8 +319,6 @@ public class ProductCard extends javax.swing.JPanel {
     private javax.swing.JLabel lblTenSP;
     private javax.swing.JLabel lblThuongHieu;
     private javax.swing.JLabel lblThuongHieu1;
-    private Custom_Component.MyButton myButton1;
-    private Custom_Component.MyButton myButton2;
     private Custom_Component.RoundPanel pnlPhanTramGiam;
     private Custom_Component.RoundPanel roundPanel1;
     // End of variables declaration//GEN-END:variables

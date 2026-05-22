@@ -62,9 +62,9 @@
                           <EmptySpace min="-2" pref="46" max="-2" attributes="0"/>
                       </Group>
                       <Group type="102" alignment="0" attributes="0">
-                          <Component id="myButton1" min="-2" max="-2" attributes="0"/>
+                          <Component id="btnThemGio" min="-2" max="-2" attributes="0"/>
                           <EmptySpace max="32767" attributes="0"/>
-                          <Component id="myButton2" min="-2" max="-2" attributes="0"/>
+                          <Component id="btnMuaNgay" min="-2" max="-2" attributes="0"/>
                       </Group>
                       <Group type="102" alignment="0" attributes="0">
                           <Component id="lblThuongHieu1" min="-2" max="-2" attributes="0"/>
@@ -113,8 +113,8 @@
                   </Group>
                   <EmptySpace type="unrelated" max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="0" attributes="0">
-                      <Component id="myButton2" min="-2" pref="46" max="-2" attributes="0"/>
-                      <Component id="myButton1" alignment="0" min="-2" max="-2" attributes="0"/>
+                      <Component id="btnMuaNgay" min="-2" pref="46" max="-2" attributes="0"/>
+                      <Component id="btnThemGio" alignment="0" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
               </Group>
@@ -157,7 +157,7 @@
             <Property name="text" type="java.lang.String" value="28.990.000"/>
           </Properties>
         </Component>
-        <Component class="Custom_Component.MyButton" name="myButton1">
+        <Component class="Custom_Component.MyButton" name="btnThemGio">
           <Properties>
             <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="0" green="0" red="0" type="rgb"/>
@@ -173,8 +173,11 @@
               <Font name="Segoe UI" size="14" style="1"/>
             </Property>
           </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnThemGioActionPerformed"/>
+          </Events>
         </Component>
-        <Component class="Custom_Component.MyButton" name="myButton2">
+        <Component class="Custom_Component.MyButton" name="btnMuaNgay">
           <Properties>
             <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="0" green="66" red="ff" type="rgb"/>
@@ -193,6 +196,9 @@
               <Font name="Segoe UI" size="14" style="1"/>
             </Property>
           </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnMuaNgayActionPerformed"/>
+          </Events>
         </Component>
         <Component class="javax.swing.JLabel" name="jLabel1">
           <Properties>

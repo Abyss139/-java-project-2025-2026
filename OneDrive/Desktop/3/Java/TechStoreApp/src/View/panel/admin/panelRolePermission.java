@@ -14,7 +14,7 @@ import Model.RoleGroupModel;
 import Model.RoleModel;
 import Util.StringUtils;
 import View.User.AdminForm;
-import View.dialog.dialogThemQuyen;
+import View.dialog.ThemQuyenDialog;
 import config.ConnectionUtils;
 import java.awt.event.ItemEvent;
 import javax.swing.*;
@@ -826,7 +826,7 @@ public class panelRolePermission extends javax.swing.JPanel {
     private void btnAddRoleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddRoleActionPerformed
         AdminForm parent = (AdminForm) javax.swing.SwingUtilities.getWindowAncestor(this);
         
-        dialogThemQuyen dialog = new dialogThemQuyen(parent, true, this.tblRole);
+        ThemQuyenDialog dialog = new ThemQuyenDialog(parent, true, this.tblRole);
         dialog.setVisible(true);
         
     }//GEN-LAST:event_btnAddRoleActionPerformed

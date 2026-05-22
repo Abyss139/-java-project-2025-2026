@@ -17,29 +17,28 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
-
-
 public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
+
     private final KhuyenMaiController parentController;
     private final javax.swing.JDialog parentDialog;
-    
+
     private ProductController productController = new ProductController();
     private ProductDAO productDAO = new ProductDAO();
     private List<ProductModel> currentList;
     private Map<Integer, Double> selectedProductsMap = new HashMap<>();
-    
+
     private int editPromoId = -1; // Biến lưu trữ ID của chương trình đang sửa
 
     public panelFormKhuyenMaiProChange(KhuyenMaiController controller, javax.swing.JDialog dialog) {
         initComponents();
         this.parentController = controller;
         this.parentDialog = dialog;
-        
+
         lblMaKM.setText("Tên Chương trình:");
         productController.updateDataCategoryCbx(cbxCategory);
         currentList = productDAO.getAllProducts();
-        
-        setupTableListener(); 
+
+        setupTableListener();
     }
 
     // Hàm nhận dữ liệu từ Controller bơm vào Form
@@ -48,7 +47,7 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
         txtPromoCode.setText(name);
         dateStart.setDate(start);
         dateEnd.setDate(end);
-        
+
         if (currentProducts != null) {
             this.selectedProductsMap.putAll(currentProducts);
         }
@@ -65,7 +64,7 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
 
     private void handleSave() {
         String promoName = txtPromoCode.getText().trim();
-        
+
         if (promoName.isEmpty() || dateStart.getDate() == null || dateEnd.getDate() == null) {
             JOptionPane.showMessageDialog(this, "Vui lòng nhập Tên chương trình và Ngày tháng!", "Lỗi nhập liệu", JOptionPane.ERROR_MESSAGE);
             return;
@@ -92,48 +91,50 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
 
     private void executeFilter() {
         String search = txtSearch.getText().trim().toLowerCase();
-        
+
         // 1. Dọn dẹp chữ chìm placeholder
         if (search.contains("tìm kiếm") || search.contains("search") || search.contains("...")) {
             search = "";
         }
-        
+
         Object selectedCat = cbxCategory.getSelectedItem();
         String category = (selectedCat == null) ? "" : selectedCat.toString();
 
-        if (currentList == null || currentList.isEmpty()) return;
+        if (currentList == null || currentList.isEmpty()) {
+            return;
+        }
 
         DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
-        model.setRowCount(0); 
+        model.setRowCount(0);
 
         for (ProductModel p : currentList) {
             // LĂN XỬ LÝ QUAN TRỌNG: Chỉ xét các sản phẩm CÓ trong chương trình khuyến mãi này
             // Nếu sản phẩm không nằm trong selectedProductsMap -> Bỏ qua luôn, không hiện lên bảng
             if (!selectedProductsMap.containsKey(p.getProductId())) {
-                continue; 
+                continue;
             }
 
             // Bộ lọc tìm kiếm theo Tên hoặc Mã sản phẩm
-            boolean matchesSearch = search.isEmpty() || 
-                                    (p.getName() != null && p.getName().toLowerCase().contains(search)) || 
-                                    String.valueOf(p.getProductId()).contains(search);
-            
+            boolean matchesSearch = search.isEmpty()
+                    || (p.getName() != null && p.getName().toLowerCase().contains(search))
+                    || String.valueOf(p.getProductId()).contains(search);
+
             // Bộ lọc theo Danh mục hàng hóa
-            boolean matchesCategory = category.isEmpty() || 
-                                      category.contains("Chọn") || 
-                                      category.contains("Lọc") || 
-                                      (p.getCategory() != null && p.getCategory().getName().equals(category));
+            boolean matchesCategory = category.isEmpty()
+                    || category.contains("Chọn")
+                    || category.contains("Lọc")
+                    || (p.getCategory() != null && p.getCategory().getName().equals(category));
 
             // Nếu thỏa mãn các điều kiện tìm kiếm/lọc danh mục thì mới đưa lên bảng
             if (matchesSearch && matchesCategory) {
                 // Chắc chắn là có trong Map vì đã check ở trên
                 double discountPrice = selectedProductsMap.get(p.getProductId());
                 String discountValue = String.format("%.0f", discountPrice);
-                
+
                 model.addRow(new Object[]{
                     p.getProductId(),
                     p.getName(),
-                    discountValue, 
+                    discountValue,
                     true // Mặc định luôn là true (đã tích chọn) vì nó thuộc chương trình này
                 });
             }
@@ -144,24 +145,26 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
         jTable1.getModel().addTableModelListener(e -> {
             int row = e.getFirstRow();
             int col = e.getColumn();
-            
+
             // Lắng nghe cột Mức giảm (2) và cột Thêm (3)
             if (row >= 0 && (col == 2 || col == 3) && e.getType() == javax.swing.event.TableModelEvent.UPDATE) {
                 int productId = Integer.parseInt(jTable1.getValueAt(row, 0).toString());
-                
+
                 Object chkObj = jTable1.getValueAt(row, 3);
                 boolean isChecked = (chkObj != null && (boolean) chkObj);
-                
+
                 Object valObj = jTable1.getValueAt(row, 2);
                 String discountStr = (valObj != null) ? valObj.toString().trim() : "";
-                
+
                 if (isChecked) {
                     try {
                         double val = Double.parseDouble(discountStr);
-                        if (val <= 0) throw new NumberFormatException();
+                        if (val <= 0) {
+                            throw new NumberFormatException();
+                        }
                         selectedProductsMap.put(productId, val);
                     } catch (NumberFormatException ex) {
-                        if (col == 3) { 
+                        if (col == 3) {
                             JOptionPane.showMessageDialog(this, "Vui lòng gõ Mức giảm hợp lệ trước khi tích!", "Lỗi", JOptionPane.WARNING_MESSAGE);
                             SwingUtilities.invokeLater(() -> jTable1.setValueAt(false, row, 3));
                         }
@@ -173,6 +176,7 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
             }
         });
     }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -215,7 +219,7 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
 
         jPanel3.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblMaKM.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        lblMaKM.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         lblMaKM.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblMaKM.setText("Tên Chương trình khuyến mãi");
         lblMaKM.setPreferredSize(new java.awt.Dimension(100, 35));
@@ -293,16 +297,13 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
                 .addContainerGap()
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(txtPromoCode, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addComponent(lblMaKM, javax.swing.GroupLayout.PREFERRED_SIZE, 184, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 606, Short.MAX_VALUE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                             .addGroup(jPanel3Layout.createSequentialGroup()
                                 .addComponent(lvlStartDate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                 .addComponent(dateStart, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 15, Short.MAX_VALUE)
                                 .addComponent(lvlEndDate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                 .addComponent(dateEnd, javax.swing.GroupLayout.PREFERRED_SIZE, 117, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -313,7 +314,10 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
                                 .addComponent(txtSearch, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addGap(18, 18, 18)))
                         .addComponent(cbxCategory, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(21, 21, 21)))
+                        .addGap(21, 21, 21))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addComponent(lblMaKM, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE)))
                 .addContainerGap())
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -325,11 +329,11 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(4, 4, 4)
                 .addComponent(lblMaKM, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtPromoCode, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(txtPromoCode, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
                     .addComponent(lvlStartDate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(dateStart, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -392,7 +396,6 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
     private void cbxCategoryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cbxCategoryActionPerformed
         executeFilter();
     }//GEN-LAST:event_cbxCategoryActionPerformed
-
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAdd;

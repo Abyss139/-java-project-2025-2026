@@ -5,19 +5,23 @@
 package View.User;
 
 import Custom_Component.WrapLayout;
+import DAO.CartDAO;
 import DAO.ProductDAO;
 import Model.ProductModel;
+import Util.AbandonedCartScheduler;
 import Util.TokenMonitorManager;
 import Util.UserSession;
 import View.auth.LoginForm;
+import View.panel.Customer.DonHangCuaToiDialog;
+import View.panel.Customer.GioHangDialog;
+import View.panel.Customer.HangThanhVienDialog;
+import View.panel.Customer.ThongTinKhDialog;
 import View.panel.Customer.ProductCard;
 import java.awt.Color;
 import java.awt.FlowLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.List;
 import javax.swing.JLabel;
-import javax.swing.Timer;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -27,6 +31,7 @@ public class CustomerForm extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(CustomerForm.class.getName());
     private int currentCategoryId = 0;
+    private CartDAO cartDAO = new CartDAO();
 
     private JLabel currentSelectedLabel = null;
     private final Color COLOR_NORMAL = Color.WHITE;
@@ -37,12 +42,17 @@ public class CustomerForm extends javax.swing.JFrame {
      */
     public CustomerForm() {
         initComponents();
+        //chạy abandon cart
+        AbandonedCartScheduler scheduler = new Util.AbandonedCartScheduler();
+        scheduler.startAutoReminder();
+        //set full màn hình
         this.setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
+        //lăn chuột nhanh
         scrollPaneMain.getVerticalScrollBar().setUnitIncrement(20);
         scrollPaneMain.getHorizontalScrollBar().setUnitIncrement(20);
-
+        //cập nhật giỏ hàng + sản phẩm
+        updateCartBadge();
         loadDanhSachSanPham(0);
-        startAutoRefresh(5);
 
     }
 
@@ -63,7 +73,7 @@ public class CustomerForm extends javax.swing.JFrame {
 
         // 3. Đúc thẻ, bơm dữ liệu và ném vào lưới
         for (ProductModel sp : dsSanPham) {
-            ProductCard card = new ProductCard();
+            ProductCard card = new ProductCard(this);
 
             // Gọi hàm setData để đổ tên, giá, ảnh và xử lý tag lửa tàng hình
             card.setData(sp);
@@ -71,22 +81,8 @@ public class CustomerForm extends javax.swing.JFrame {
             pnlGrid.add(card);
         }
 
-        // 4. Ép giao diện load lại để hiển thị chính xác tăm tắp
         pnlGrid.revalidate();
         pnlGrid.repaint();
-    }
-
-    public void startAutoRefresh(int seconds) {
-        // Đổi số giây nhập vào thành mili-giây (1 giây = 1000ms)
-        int delay = seconds * 1000;
-
-        Timer refreshTimer = new Timer(delay, new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                loadDanhSachSanPham(0);
-            }
-        });
-        refreshTimer.start();
     }
 
     public void setActiveCategoryLabel(JLabel clickedLabel) {
@@ -98,6 +94,27 @@ public class CustomerForm extends javax.swing.JFrame {
         currentSelectedLabel.setBackground(COLOR_ACTIVE);
 
         currentSelectedLabel.repaint();
+    }
+
+    public void openGioHangPopup() {
+
+        GioHangDialog gioHang = new GioHangDialog(this, true);
+
+        gioHang.pack(); // Tự động co giãn kích thước vừa vặn với linh kiện bên trong
+        gioHang.setLocationRelativeTo(this); // Hiển thị Dialog ra chính giữa màn hình chính
+        gioHang.setVisible(true); // Bật hiển thị Popup lên màn hình
+    }
+
+    public void updateCartBadge() {
+        // Lấy đúng ID người đang online từ AuthService/UserSession
+        int currentUserId = UserSession.getCurrentUserId();
+
+        if (currentUserId != -1) {
+            int totalItems = cartDAO.countItemsInCart(currentUserId);
+            lblCartCount.setText("" + totalItems);
+        } else {
+            lblCartCount.setText("0");
+        }
     }
 
     /**
@@ -112,7 +129,7 @@ public class CustomerForm extends javax.swing.JFrame {
         popMenuAvatar = new javax.swing.JPopupMenu();
         menuAccountInf = new javax.swing.JMenuItem();
         menuDonHang = new javax.swing.JMenuItem();
-        menuLoyaltyPoint = new javax.swing.JMenuItem();
+        menuRank = new javax.swing.JMenuItem();
         pnlHeader = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         txtSearch = new Custom_Component.MyTextField();
@@ -123,7 +140,7 @@ public class CustomerForm extends javax.swing.JFrame {
         jLabel4 = new javax.swing.JLabel();
         btnSearch = new Custom_Component.MyButton();
         roundPanel2 = new Custom_Component.RoundPanel();
-        lblSoLuongGioHang = new javax.swing.JLabel();
+        lblCartCount = new javax.swing.JLabel();
         BtnLogout = new Custom_Component.MyButton();
         scrollPaneMain = new javax.swing.JScrollPane();
         pnlWrapper = new javax.swing.JPanel();
@@ -205,11 +222,13 @@ public class CustomerForm extends javax.swing.JFrame {
 
         menuDonHang.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Resource/icons8-cart-16.png"))); // NOI18N
         menuDonHang.setText("Đơn hàng của tôi");
+        menuDonHang.addActionListener(this::menuDonHangActionPerformed);
         popMenuAvatar.add(menuDonHang);
 
-        menuLoyaltyPoint.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Resource/7.png"))); // NOI18N
-        menuLoyaltyPoint.setText("Đổi điểm thưởng");
-        popMenuAvatar.add(menuLoyaltyPoint);
+        menuRank.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Resource/7.png"))); // NOI18N
+        menuRank.setText("Hạng thành viên");
+        menuRank.addActionListener(this::menuRankActionPerformed);
+        popMenuAvatar.add(menuRank);
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Cửa Hàng Công Nghệ TechStore");
@@ -262,10 +281,10 @@ public class CustomerForm extends javax.swing.JFrame {
 
         roundPanel2.setBackground(new java.awt.Color(255, 102, 0));
 
-        lblSoLuongGioHang.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        lblSoLuongGioHang.setForeground(new java.awt.Color(255, 255, 255));
-        lblSoLuongGioHang.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblSoLuongGioHang.setText("0");
+        lblCartCount.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblCartCount.setForeground(new java.awt.Color(255, 255, 255));
+        lblCartCount.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblCartCount.setText("0");
 
         javax.swing.GroupLayout roundPanel2Layout = new javax.swing.GroupLayout(roundPanel2);
         roundPanel2.setLayout(roundPanel2Layout);
@@ -273,14 +292,14 @@ public class CustomerForm extends javax.swing.JFrame {
             roundPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(roundPanel2Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(lblSoLuongGioHang, javax.swing.GroupLayout.DEFAULT_SIZE, 19, Short.MAX_VALUE)
+                .addComponent(lblCartCount, javax.swing.GroupLayout.DEFAULT_SIZE, 19, Short.MAX_VALUE)
                 .addContainerGap())
         );
         roundPanel2Layout.setVerticalGroup(
             roundPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, roundPanel2Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(lblSoLuongGioHang, javax.swing.GroupLayout.PREFERRED_SIZE, 11, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblCartCount, javax.swing.GroupLayout.PREFERRED_SIZE, 11, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
 
@@ -454,7 +473,7 @@ public class CustomerForm extends javax.swing.JFrame {
                         .addComponent(jLabel8))
                     .addComponent(jLabel6)
                     .addComponent(roundPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 79, Short.MAX_VALUE)
+                .addGap(73, 73, 73)
                 .addComponent(imagePanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(36, 36, 36))
         );
@@ -1098,11 +1117,22 @@ public class CustomerForm extends javax.swing.JFrame {
     }//GEN-LAST:event_MyAccountActionPerformed
 
     private void CartActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CartActionPerformed
-        // TODO add your handling code here:
+        cartDAO.getCartIdAndActivate(UserSession.getCurrentUserId());
+        openGioHangPopup();
     }//GEN-LAST:event_CartActionPerformed
 
     private void menuAccountInfActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_menuAccountInfActionPerformed
+        // Kiểm tra xem đã có ai đăng nhập chưa bằng ID người dùng trong Session
+        if (Util.UserSession.currentUserId != -1) {
 
+            // Khởi tạo Dialog 
+            ThongTinKhDialog dialog = new ThongTinKhDialog(this, true);
+            dialog.setLocationRelativeTo(this);
+            dialog.setVisible(true);
+
+        } else {
+            JOptionPane.showMessageDialog(this, "Không tìm thấy thông tin phiên đăng nhập!");
+        }
     }//GEN-LAST:event_menuAccountInfActionPerformed
 
     private void AllCatMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_AllCatMouseClicked
@@ -1112,37 +1142,37 @@ public class CustomerForm extends javax.swing.JFrame {
     }//GEN-LAST:event_AllCatMouseClicked
 
     private void LaptopCatMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_LaptopCatMouseClicked
-        loadDanhSachSanPham(1);
+        loadDanhSachSanPham(8);
         setActiveCategoryLabel(LaptopCat);
     }//GEN-LAST:event_LaptopCatMouseClicked
 
     private void SmartPhoneCatMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_SmartPhoneCatMouseClicked
-        loadDanhSachSanPham(2);
+        loadDanhSachSanPham(1);
         setActiveCategoryLabel(SmartPhoneCat);
     }//GEN-LAST:event_SmartPhoneCatMouseClicked
 
     private void HeadphoneCatMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_HeadphoneCatMouseClicked
-        loadDanhSachSanPham(3);
+        loadDanhSachSanPham(2);
         setActiveCategoryLabel(HeadphoneCat);
     }//GEN-LAST:event_HeadphoneCatMouseClicked
 
     private void ScreenCatMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_ScreenCatMouseClicked
-        loadDanhSachSanPham(4);
+        loadDanhSachSanPham(3);
         setActiveCategoryLabel(ScreenCat);
     }//GEN-LAST:event_ScreenCatMouseClicked
 
     private void SmartWatchCatMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_SmartWatchCatMouseClicked
-        loadDanhSachSanPham(5);
+        loadDanhSachSanPham(4);
         setActiveCategoryLabel(SmartWatchCat);
     }//GEN-LAST:event_SmartWatchCatMouseClicked
 
     private void GamingCatMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_GamingCatMouseClicked
-        loadDanhSachSanPham(6);
+        loadDanhSachSanPham(5);
         setActiveCategoryLabel(GamingCat);
     }//GEN-LAST:event_GamingCatMouseClicked
 
     private void PhuKienCatMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_PhuKienCatMouseClicked
-        loadDanhSachSanPham(7);
+        loadDanhSachSanPham(6);
         setActiveCategoryLabel(PhuKienCat);
     }//GEN-LAST:event_PhuKienCatMouseClicked
 
@@ -1166,11 +1196,29 @@ public class CustomerForm extends javax.swing.JFrame {
 
     }//GEN-LAST:event_BtnLogoutActionPerformed
 
+    private void menuDonHangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_menuDonHangActionPerformed
+        // Kiểm tra xem đã có ai đăng nhập chưa bằng ID người dùng trong Session
+        if (Util.UserSession.currentUserId != -1) {
+
+            // Khởi tạo Dialog
+            DonHangCuaToiDialog dialog = new DonHangCuaToiDialog(this, true);
+            dialog.setLocationRelativeTo(this);
+            dialog.setVisible(true);
+
+        } else {
+            JOptionPane.showMessageDialog(this, "Không tìm thấy thông tin phiên đăng nhập!");
+        }
+    }//GEN-LAST:event_menuDonHangActionPerformed
+
+    private void menuRankActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_menuRankActionPerformed
+        HangThanhVienDialog tierDialog = new HangThanhVienDialog(this, true);
+        tierDialog.setVisible(true);
+    }//GEN-LAST:event_menuRankActionPerformed
+
     /**
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        // 2. Khởi tạo FlatLaf (Giao diện phẳng hiện đại)
         try {
             com.formdev.flatlaf.FlatLightLaf.setup();
             javax.swing.UIManager.put("Table.alternateRowColor", new java.awt.Color(242, 242, 242));
@@ -1181,7 +1229,7 @@ public class CustomerForm extends javax.swing.JFrame {
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
                 // Đổi AdminForm thành LoginForm ở đây nhé
-                new CustomerForm().setVisible(true);
+                new LoginForm().setVisible(true);
             }
         });
     }
@@ -1239,10 +1287,10 @@ public class CustomerForm extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
-    public static javax.swing.JLabel lblSoLuongGioHang;
+    public static javax.swing.JLabel lblCartCount;
     private javax.swing.JMenuItem menuAccountInf;
     private javax.swing.JMenuItem menuDonHang;
-    private javax.swing.JMenuItem menuLoyaltyPoint;
+    private javax.swing.JMenuItem menuRank;
     private Custom_Component.MyButton myButton4;
     private Custom_Component.MyButton myButton5;
     private javax.swing.JPanel pnlBanner;

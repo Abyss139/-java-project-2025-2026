@@ -41,13 +41,14 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
         // Đổ dữ liệu danh sách sản phẩm vào bảng tblDetail
         DefaultTableModel model = (DefaultTableModel) tblDetail.getModel();
         model.setRowCount(0); // Xóa sạch dữ liệu cũ trên bảng
-        
+
         if (chiTietSanPham != null) {
             for (Object[] row : chiTietSanPham) {
                 model.addRow(row);
             }
         }
     }
+
     private void setupTableColumns() {
         // 1. Dùng Controller chung của bạn để set format cơ bản (Font, RowHeight, Căn giữa toàn bộ)
         Controller.adminPageController adminCtrl = new Controller.adminPageController();
@@ -55,18 +56,18 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
 
         // 2. Chỉnh lại độ rộng cột theo ý muốn
         javax.swing.table.TableColumnModel columnModel = tblDetail.getColumnModel();
-        columnModel.getColumn(0).setPreferredWidth(250); 
-        columnModel.getColumn(1).setPreferredWidth(100); 
-        columnModel.getColumn(2).setPreferredWidth(50);  
-        columnModel.getColumn(3).setPreferredWidth(120); 
+        columnModel.getColumn(0).setPreferredWidth(250);
+        columnModel.getColumn(1).setPreferredWidth(100);
+        columnModel.getColumn(2).setPreferredWidth(50);
+        columnModel.getColumn(3).setPreferredWidth(120);
 
         // 3. GHI ĐÈ căn phải cho 2 cột Tiền tệ (Bóp chết lệnh căn giữa của setUpTable tại 2 cột này)
         javax.swing.table.DefaultTableCellRenderer rightRenderer = new javax.swing.table.DefaultTableCellRenderer();
         rightRenderer.setHorizontalAlignment(javax.swing.JLabel.RIGHT);
-        
+
         columnModel.getColumn(1).setCellRenderer(rightRenderer); // Cột Đơn giá
         columnModel.getColumn(3).setCellRenderer(rightRenderer); // Cột Thành tiền
-        
+
         tblDetail.getTableHeader().setReorderingAllowed(false);
     }
 
@@ -155,7 +156,7 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
                             .addComponent(lblMail)
                             .addComponent(lblPhone)
                             .addComponent(lblAddress))
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addGap(150, 152, Short.MAX_VALUE))
                     .addGroup(pnlCustomerLayout.createSequentialGroup()
                         .addGroup(pnlCustomerLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(txtAddress, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)

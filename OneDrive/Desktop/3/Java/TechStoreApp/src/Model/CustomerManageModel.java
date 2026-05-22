@@ -13,6 +13,7 @@ import java.util.Date;
 public class CustomerManageModel {
 
     private int accountId;
+    private int userId;
     private String username;
     private String fullName;
     private String email;
@@ -115,4 +116,18 @@ public class CustomerManageModel {
         this.status = status;
     }
 
+    public int getUserId() {
+        return userId;
+    }
+
+    public void setUserId(int userId) {
+        this.userId = userId;
+    }
+
+    public String toString() {
+        if (this.phoneNumber == null || this.phoneNumber.trim().isEmpty() || this.phoneNumber.equals("0000000000")) {
+            return this.fullName;
+        }
+        return this.fullName + " (" + this.phoneNumber + ")";
+    }
 }

@@ -4,17 +4,51 @@
  */
 package View.panel.admin;
 
+import Controller.CustomerController;
+import DAO.ProductDAO;
+import Model.ProductModel;
+import java.text.DecimalFormat;
+import javax.swing.table.DefaultTableModel;
+
+import com.github.sarxos.webcam.Webcam;
+import com.github.sarxos.webcam.WebcamPanel;
+import com.github.sarxos.webcam.WebcamResolution;
+import com.google.zxing.BinaryBitmap;
+import com.google.zxing.LuminanceSource;
+import com.google.zxing.MultiFormatReader;
+import com.google.zxing.Result;
+import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
+import com.google.zxing.common.HybridBinarizer;
+import java.awt.Dimension;
+import java.awt.image.BufferedImage;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadFactory;
+
 /**
  *
  * @author phamd
  */
-public class panelBanhang extends javax.swing.JPanel {
+public class panelBanhang extends javax.swing.JPanel implements Runnable, ThreadFactory {
 
-    /**
-     * Creates new form panelBanhang
-     */
+    private CustomerController customerController = new CustomerController();
+    private ProductDAO productDAO = new ProductDAO();
+    private double tongTienHang = 0;
+    private double tienGiamGia = 0;
+    private double tongThanhToan = 0;
+    private double tienGiamGia_Diem = 0;
+    private double tienGiamGia_Voucher = 0;
+
+    // --- Khai báo các biến quản lý Webcam và luồng chạy ngầm ---
+    private com.github.sarxos.webcam.Webcam webcam = null;
+    private com.github.sarxos.webcam.WebcamPanel khungChuaCamera = null; // Biến code tay mới ở đây
+    private java.util.concurrent.Executor executor = null;
+    private boolean isScanningAllowed = true;
+
     public panelBanhang() {
         initComponents();
+        customerController.updateCustomerToComboBox(cbxCustomer);
+
     }
 
     /**
@@ -26,18 +60,741 @@ public class panelBanhang extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jPanel1 = new javax.swing.JPanel();
+        panelHienThi = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        txtMaVach = new Custom_Component.MyTextField();
+        jLabel2 = new javax.swing.JLabel();
+        txtTenSP = new Custom_Component.MyTextField();
+        jLabel3 = new javax.swing.JLabel();
+        txtThuongHieu = new Custom_Component.MyTextField();
+        jLabel4 = new javax.swing.JLabel();
+        txtGia = new Custom_Component.MyTextField();
+        panelCam = new Custom_Component.MyButton();
+        txtCategory = new Custom_Component.MyTextField();
+        jLabel7 = new javax.swing.JLabel();
+        jPanel3 = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblCart = new javax.swing.JTable();
+        btnRemove1 = new Custom_Component.MyButton();
+        btnRemove2 = new Custom_Component.MyButton();
+        btnRemove3 = new Custom_Component.MyButton();
+        jPanel4 = new javax.swing.JPanel();
+        jLabel5 = new javax.swing.JLabel();
+        cbxCustomer = new javax.swing.JComboBox<>();
+        jSeparator1 = new javax.swing.JSeparator();
+        jLabel6 = new javax.swing.JLabel();
+        lblTongTienHang = new javax.swing.JLabel();
+        jLabel8 = new javax.swing.JLabel();
+        btnApDungVoucher = new Custom_Component.MyButton();
+        txtMaGiamGia = new Custom_Component.MyTextField();
+        jLabel11 = new javax.swing.JLabel();
+        lblDiemThuong = new javax.swing.JLabel();
+        chkSuDungDiem = new javax.swing.JCheckBox();
+        jLabel9 = new javax.swing.JLabel();
+        lblGiamGia = new javax.swing.JLabel();
+        jSeparator2 = new javax.swing.JSeparator();
+        jLabel12 = new javax.swing.JLabel();
+        lblTongThanhToan = new javax.swing.JLabel();
+        lblTrangThaiVoucher = new javax.swing.JLabel();
+        jButton1 = new javax.swing.JButton();
+
+        jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "QUÉT MÃ SẢN PHẨM / WEBCAM", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 18))); // NOI18N
+
+        panelHienThi.setBackground(new java.awt.Color(255, 255, 255));
+
+        javax.swing.GroupLayout panelHienThiLayout = new javax.swing.GroupLayout(panelHienThi);
+        panelHienThi.setLayout(panelHienThiLayout);
+        panelHienThiLayout.setHorizontalGroup(
+            panelHienThiLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 0, Short.MAX_VALUE)
+        );
+        panelHienThiLayout.setVerticalGroup(
+            panelHienThiLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 485, Short.MAX_VALUE)
+        );
+
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        jLabel1.setText("Mã vạch: ");
+
+        txtMaVach.setBackground(new java.awt.Color(204, 204, 204));
+        txtMaVach.setEnabled(false);
+
+        jLabel2.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        jLabel2.setText("Tên sản phẩm:");
+
+        txtTenSP.setBackground(new java.awt.Color(204, 204, 204));
+        txtTenSP.setEnabled(false);
+
+        jLabel3.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        jLabel3.setText("Thương hiệu: ");
+
+        txtThuongHieu.setBackground(new java.awt.Color(204, 204, 204));
+        txtThuongHieu.setEnabled(false);
+
+        jLabel4.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        jLabel4.setText("Giá:");
+
+        txtGia.setBackground(new java.awt.Color(204, 204, 204));
+        txtGia.setEnabled(false);
+
+        panelCam.setBackground(new java.awt.Color(255, 102, 0));
+        panelCam.setForeground(new java.awt.Color(255, 255, 255));
+        panelCam.setText("Quét mã sản phẩm");
+        panelCam.setColorClick(new java.awt.Color(192, 57, 43));
+        panelCam.setColorHover(new java.awt.Color(236, 112, 99));
+        panelCam.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        panelCam.addActionListener(this::panelCamActionPerformed);
+
+        txtCategory.setBackground(new java.awt.Color(204, 204, 204));
+        txtCategory.setEnabled(false);
+
+        jLabel7.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        jLabel7.setText("Danh mục: ");
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(18, 18, 18)
+                .addComponent(panelHienThi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txtGia, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(txtThuongHieu, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(txtMaVach, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(txtTenSP, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(panelCam, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(txtCategory, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel3)
+                            .addComponent(jLabel1)
+                            .addComponent(jLabel2)
+                            .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(0, 0, Short.MAX_VALUE)))
+                .addContainerGap())
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(panelHienThi, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(jLabel1)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(txtMaVach, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel2)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtTenSP, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel3)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtThuongHieu, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel7)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtCategory, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jLabel4)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtGia, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(panelCam, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(20, Short.MAX_VALUE))
+        );
+
+        jPanel3.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "GIỎ HÀNG HIỆN TẠI", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 18))); // NOI18N
+
+        tblCart.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null}
+            },
+            new String [] {
+                "Mã SP", "Tên SP", "Đơn giá", "Số lượng", "Thành tiền"
+            }
+        ));
+        jScrollPane1.setViewportView(tblCart);
+
+        btnRemove1.setBackground(new java.awt.Color(255, 102, 0));
+        btnRemove1.setForeground(new java.awt.Color(255, 255, 255));
+        btnRemove1.setText("Thêm số lượng (+)");
+        btnRemove1.setColorClick(new java.awt.Color(192, 57, 43));
+        btnRemove1.setColorHover(new java.awt.Color(236, 112, 99));
+        btnRemove1.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnRemove1.addActionListener(this::btnRemove1ActionPerformed);
+
+        btnRemove2.setBackground(new java.awt.Color(231, 76, 60));
+        btnRemove2.setForeground(new java.awt.Color(255, 255, 255));
+        btnRemove2.setText("- Xóa khỏi danh sách");
+        btnRemove2.setColorClick(new java.awt.Color(192, 57, 43));
+        btnRemove2.setColorHover(new java.awt.Color(236, 112, 99));
+        btnRemove2.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnRemove2.addActionListener(this::btnRemove2ActionPerformed);
+
+        btnRemove3.setBackground(new java.awt.Color(255, 102, 0));
+        btnRemove3.setForeground(new java.awt.Color(255, 255, 255));
+        btnRemove3.setText("Giảm số lượng (-)");
+        btnRemove3.setColorClick(new java.awt.Color(192, 57, 43));
+        btnRemove3.setColorHover(new java.awt.Color(236, 112, 99));
+        btnRemove3.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnRemove3.addActionListener(this::btnRemove3ActionPerformed);
+
+        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
+        jPanel3.setLayout(jPanel3Layout);
+        jPanel3Layout.setHorizontalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 850, Short.MAX_VALUE)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                        .addComponent(btnRemove2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnRemove1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnRemove3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap())
+        );
+        jPanel3Layout.setVerticalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnRemove1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnRemove2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnRemove3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(14, 14, 14))
+        );
+
+        jPanel4.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "HÓA ĐƠN & THANH TOÁN", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 18))); // NOI18N
+
+        jLabel5.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
+        jLabel5.setText("Khách hàng");
+
+        cbxCustomer.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cbxCustomer.addActionListener(this::cbxCustomerActionPerformed);
+
+        jLabel6.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        jLabel6.setText("Tổng tiền hàng: ");
+
+        lblTongTienHang.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        lblTongTienHang.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblTongTienHang.setText("36.200.000 VND");
+
+        jLabel8.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        jLabel8.setText("Nhập voucher:");
+
+        btnApDungVoucher.setBackground(new java.awt.Color(255, 102, 0));
+        btnApDungVoucher.setForeground(new java.awt.Color(255, 255, 255));
+        btnApDungVoucher.setText("Áp dụng");
+        btnApDungVoucher.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnApDungVoucher.addActionListener(this::btnApDungVoucherActionPerformed);
+
+        jLabel11.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        jLabel11.setText("Điểm thưởng hiện tại:");
+
+        lblDiemThuong.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblDiemThuong.setText("xxx điểm");
+
+        chkSuDungDiem.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        chkSuDungDiem.setText("Sử dụng điểm?");
+        chkSuDungDiem.addItemListener(this::chkSuDungDiemItemStateChanged);
+        chkSuDungDiem.addChangeListener(this::chkSuDungDiemStateChanged);
+        chkSuDungDiem.addActionListener(this::chkSuDungDiemActionPerformed);
+
+        jLabel9.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        jLabel9.setText("Tổng tiền giảm giá: ");
+
+        lblGiamGia.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        lblGiamGia.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblGiamGia.setText("0 VND");
+
+        jLabel12.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        jLabel12.setText("Số tiền cần thu: ");
+
+        lblTongThanhToan.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        lblTongThanhToan.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblTongThanhToan.setText("36.200.000 VND");
+
+        lblTrangThaiVoucher.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblTrangThaiVoucher.setForeground(new java.awt.Color(255, 51, 0));
+        lblTrangThaiVoucher.setText("Vui lòng áp voucher (nếu có)");
+
+        jButton1.setBackground(new java.awt.Color(0, 0, 102));
+        jButton1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        jButton1.setForeground(new java.awt.Color(255, 255, 255));
+        jButton1.setText("XÁC NHẬN THANH TOÁN");
+
+        javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
+        jPanel4.setLayout(jPanel4Layout);
+        jPanel4Layout.setHorizontalGroup(
+            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jSeparator1)
+            .addComponent(jSeparator2)
+            .addGroup(jPanel4Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTongTienHang, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(lblGiamGia, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(lblTongThanhToan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jButton1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(jPanel4Layout.createSequentialGroup()
+                        .addComponent(txtMaGiamGia, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnApDungVoucher, javax.swing.GroupLayout.PREFERRED_SIZE, 112, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel4Layout.createSequentialGroup()
+                        .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel5)
+                            .addComponent(jLabel8)
+                            .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 183, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel12, javax.swing.GroupLayout.PREFERRED_SIZE, 183, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(jPanel4Layout.createSequentialGroup()
+                                .addComponent(jLabel11)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(lblDiemThuong)
+                                .addGap(27, 27, 27)
+                                .addComponent(chkSuDungDiem))
+                            .addComponent(cbxCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, 386, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblTrangThaiVoucher))
+                        .addGap(0, 0, Short.MAX_VALUE)))
+                .addContainerGap())
+        );
+        jPanel4Layout.setVerticalGroup(
+            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel4Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel5)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(cbxCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel8)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtMaGiamGia, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnApDungVoucher, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblTrangThaiVoucher)
+                .addGap(14, 14, 14)
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel11)
+                    .addComponent(lblDiemThuong)
+                    .addComponent(chkSuDungDiem))
+                .addGap(18, 18, 18)
+                .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel6)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblTongTienHang)
+                .addGap(18, 18, 18)
+                .addComponent(jLabel9)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblGiamGia, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jSeparator2, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel12)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblTongThanhToan)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 220, Short.MAX_VALUE)
+                .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 148, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(28, 28, 28)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jPanel3, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jPanel1, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(10, 10, 10)
+                .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(14, 14, 14)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(21, 21, 21))
         );
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnApDungVoucherActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnApDungVoucherActionPerformed
+        String voucherCode = txtMaGiamGia.getText().trim();
+        java.text.DecimalFormat formatter = new java.text.DecimalFormat("###,###,###");
+
+        if (voucherCode.isEmpty()) {
+            lblTrangThaiVoucher.setText("Vui lòng nhập mã voucher!");
+            lblTrangThaiVoucher.setForeground(java.awt.Color.RED);
+            return;
+        }
+
+        DAO.CouponDAO couponDAO = new DAO.CouponDAO();
+        double tienGiam = couponDAO.getVoucherDiscount(voucherCode, tongTienHang);
+
+        if (tienGiam <= 0) {
+            lblTrangThaiVoucher.setText("Mã không hợp lệ hoặc đơn chưa đủ điều kiện!");
+            lblTrangThaiVoucher.setForeground(java.awt.Color.RED);
+            tienGiamGia_Voucher = 0;
+        } else {
+            // Áp dụng số tiền tính toán được từ Oracle Function thành công
+            tienGiamGia_Voucher = tienGiam;
+            lblTrangThaiVoucher.setText("Áp dụng thành công! Bạn được giảm " + formatter.format(tienGiamGia_Voucher) + " đ");
+            lblTrangThaiVoucher.setForeground(new java.awt.Color(0, 153, 51)); // Màu xanh lá
+        }
+
+        // Tính toán lại tổng tiền tổng thanh toán hiển thị công khai lên giao diện
+        tinhToanLaiTongTien();
+    }//GEN-LAST:event_btnApDungVoucherActionPerformed
+
+    private void chkSuDungDiemItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_chkSuDungDiemItemStateChanged
+        if (chkSuDungDiem.isSelected()) {
+            // ĐỔI TẠI ĐÂY: Lấy ID khách hàng đang được chọn tại quầy thay vì lấy từ Session mua Online
+            int idKhachHang = getIdKhachHangDangChon();
+
+            if (idKhachHang <= 0) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Vui lòng chọn khách hàng để kiểm tra điểm tích lũy!");
+                chkSuDungDiem.setSelected(false); // Trả trạng thái checkbox về chưa chọn
+                return;
+            }
+
+            DAO.UserDAO userDAO = new DAO.UserDAO();
+            int currentPoints = userDAO.getUserPoints(idKhachHang);
+
+            // 1. Quy đổi điểm ra tiền mặt tạm tính (1 điểm = 1,000 đ)
+            tienGiamGia_Diem = currentPoints * 1000;
+
+            // 2. Tính số tiền còn lại sau khi đã áp mã giảm giá voucher
+            double soTienConLai = tongTienHang - this.tienGiamGia_Voucher;
+            if (soTienConLai < 0) {
+                soTienConLai = 0;
+            }
+
+            // 3. Khống chế bảo vệ: Tiền giảm từ điểm không được vượt quá số tiền còn lại phải trả
+            if (tienGiamGia_Diem > soTienConLai) {
+                tienGiamGia_Diem = soTienConLai;
+            }
+        } else {
+            // Nếu bỏ tích chọn, reset số tiền giảm từ điểm về 0
+            tienGiamGia_Diem = 0;
+        }
+
+        // 4. Gọi hàm cập nhật lại các ô Label hiển thị trên màn hình bán hàng tại quầy
+        tinhToanLaiTongTien();
+    }//GEN-LAST:event_chkSuDungDiemItemStateChanged
+
+    private void chkSuDungDiemStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_chkSuDungDiemStateChanged
+
+    }//GEN-LAST:event_chkSuDungDiemStateChanged
+
+    private void chkSuDungDiemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_chkSuDungDiemActionPerformed
+
+    }//GEN-LAST:event_chkSuDungDiemActionPerformed
+
+    private void btnRemove1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRemove1ActionPerformed
+
+    }//GEN-LAST:event_btnRemove1ActionPerformed
+
+    private void btnRemove2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRemove2ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnRemove2ActionPerformed
+
+    private void btnRemove3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRemove3ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnRemove3ActionPerformed
+
+    private void cbxCustomerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cbxCustomerActionPerformed
+        Object selectedItem = cbxCustomer.getSelectedItem();
+        if (selectedItem instanceof Model.CustomerManageModel) {
+            Model.CustomerManageModel khachHang = (Model.CustomerManageModel) selectedItem;
+
+            // Gọi hàm load lại giỏ hàng của người vừa được chọn!
+            loadCartToTable();
+        }
+    }//GEN-LAST:event_cbxCustomerActionPerformed
+
+    private void panelCamActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_panelCamActionPerformed
+        kichHoatWebcamTaiQuay();
+    }//GEN-LAST:event_panelCamActionPerformed
+
+    // Hàm phụ tiện ích: Lấy nhanh ID của khách hàng đang chọn trên ComboBox tại quầy
+    private int getIdKhachHangDangChon() {
+        Object selectedItem = cbxCustomer.getSelectedItem();
+        if (selectedItem instanceof Model.CustomerManageModel) {
+            return ((Model.CustomerManageModel) selectedItem).getUserId();
+        }
+        return 0; // Trả về 0 hoặc ID khách vãng lai mặc định của bạn nếu không chọn ai
+    }
+
+    private void tinhToanLaiTongTien() {
+        java.text.DecimalFormat formatter = new java.text.DecimalFormat("###,###,###");
+
+        // Tổng số tiền giảm trừ tại quầy bằng cả 2 cộng lại (Voucher + Điểm)
+        tienGiamGia = tienGiamGia_Diem + tienGiamGia_Voucher;
+
+        // Khóa chặn bảo vệ không cho giảm vượt quá tổng tiền hóa đơn gốc
+        if (tienGiamGia > tongTienHang) {
+            tienGiamGia = tongTienHang;
+        }
+
+        // Tính tiền cuối cùng khách phải trả tại quầy
+        tongThanhToan = tongTienHang - tienGiamGia;
+        if (tongThanhToan < 0) {
+            tongThanhToan = 0;
+        }
+
+        // Đẩy số liệu sạch lên các ô hiển thị bên góc phải Panel
+        lblGiamGia.setText(formatter.format(tienGiamGia) + " đ");
+        lblTongThanhToan.setText(formatter.format(tongThanhToan) + " đ");
+    }
+
+    public void loadCartToTable() {
+        DefaultTableModel model = (DefaultTableModel) tblCart.getModel();
+        model.setRowCount(0);
+
+        // ĐỔI TẠI ĐÂY: Lấy ID khách hàng đang chọn trực tiếp tại quầy bán
+        int idKhachHang = getIdKhachHangDangChon();
+        if (idKhachHang <= 0) {
+            return; // Nếu chưa chọn khách hàng thì chưa load giỏ
+        }
+
+        DAO.CartDAO cartDAO = new DAO.CartDAO();
+        java.util.List<Model.CartItemModel> listItems = cartDAO.getCartItems(idKhachHang);
+
+        tongTienHang = 0;
+        DecimalFormat formatter = new java.text.DecimalFormat("###,###,###");
+
+        for (Model.CartItemModel item : listItems) {
+            // donGia lúc này đã là giá KHUYẾN MÃI món lấy từ DB lên
+            double donGia = item.getProduct().getPrice();
+
+            // Tính lại thành tiền chi tiết mặt hàng thời gian thực
+            double thanhTienThucTe = donGia * item.getQuantity();
+
+            Object[] row = {
+                item.getProductId(),
+                item.getProduct().getName(),
+                formatter.format(donGia) + "đ",
+                item.getQuantity(),
+                formatter.format(thanhTienThucTe) + "đ"
+            };
+            model.addRow(row);
+
+            // Cộng dồn tổng tiền hàng thô sau giảm món
+            tongTienHang += thanhTienThucTe;
+        }
+
+        // Cập nhật ví điểm của khách hàng vừa chọn lên panel banhang
+        DAO.UserDAO userDAO = new DAO.UserDAO();
+        int currentPoints = userDAO.getUserPoints(idKhachHang);
+        lblDiemThuong.setText(currentPoints + " điểm");
+
+        // Hiển thị tổng tiền hàng thô lên ô tổng tiền bên phải
+        lblTongTienHang.setText(formatter.format(tongTienHang) + " đ");
+
+        // Kích hoạt hàm tính toán khấu trừ Coupon + Điểm tại quầy
+        tinhToanLaiTongTien();
+    }
+
+    public void xuLyQuetBarcodeBanHang(String barcode) {
+        // 1. Gán ngay mã vạch vừa quét lên ô nhập hiển thị của Panel
+        txtMaVach.setText(barcode);
+
+        DAO.CartDAO cartDAO = new DAO.CartDAO();
+
+        // 2. Tìm thông tin sản phẩm từ Database bằng Barcode
+        ProductModel prod = productDAO.findProductByBarcode(barcode);
+
+        if (prod != null) {
+            java.text.DecimalFormat df = new java.text.DecimalFormat("#,###");
+
+            txtTenSP.setText(prod.getName());
+            txtCategory.setText(prod.getCategory().getName());
+            if (prod.getBrand() != null && prod.getBrand().getName() != null) {
+                txtThuongHieu.setText(prod.getBrand().getName());
+            } else {
+                txtThuongHieu.setText("Không rõ");
+            }
+            txtGia.setText(df.format(prod.getPrice()) + " VND");
+
+            // 3. Lấy USER_ID của khách hàng đang đứng mua tại quầy bằng hàm phụ
+            int idUserDuocChon = getIdKhachHangDangChon();
+
+            // 4. Tự động thêm vào giỏ hàng dưới Database thông qua procedure
+            cartDAO.themSanPhamVaoGioHangBangBarcode(barcode, idUserDuocChon);
+            System.out.println("✅ Đã tự động thêm tại quầy: " + prod.getName() + " cho User ID: " + idUserDuocChon);
+
+            // 5. Nạp lại bảng JTable giỏ hàng của panelBanHang lập tức
+            loadCartToTable();
+
+        } else {
+            txtTenSP.setText("❌ Sản phẩm không tồn tại!");
+            txtThuongHieu.setText("");
+            txtGia.setText("");
+        }
+    }
+
+    private void kichHoatWebcamTaiQuay() {
+        // 1. Kiểm tra nếu camera ĐANG MỞ SẴN RỒI thì bỏ qua hoàn toàn, không chạy lại code bên dưới
+        if (webcam != null && webcam.isOpen()) {
+            System.out.println("⚠️ Webcam đang mở sẵn rồi, không cần kích hoạt lại!");
+            return;
+        }
+
+        try {
+            java.awt.Dimension size = com.github.sarxos.webcam.WebcamResolution.VGA.getSize();
+
+            if (com.github.sarxos.webcam.Webcam.getWebcams().isEmpty()) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Không tìm thấy thiết bị Webcam nào!");
+                return;
+            }
+
+            // Lấy thiết bị camera mặc định
+            webcam = com.github.sarxos.webcam.Webcam.getDefault();
+
+            // 🌟 SỬA LỖI TẠI ĐÂY: Chỉ thiết lập độ phân giải NẾU camera chưa được mở ngầm từ trước
+            if (!webcam.isOpen()) {
+                webcam.setViewSize(size);
+            }
+
+            // Khởi tạo Panel hiển thị video của thư viện
+            khungChuaCamera = new com.github.sarxos.webcam.WebcamPanel(webcam);
+            khungChuaCamera.setPreferredSize(size);
+            khungChuaCamera.setFillArea(true);
+            khungChuaCamera.setDrawMode(com.github.sarxos.webcam.WebcamPanel.DrawMode.FILL);
+
+            // Xóa sạch khung trắng cũ và nhét camera tràn viền vào
+            panelHienThi.setLayout(new java.awt.BorderLayout());
+            panelHienThi.removeAll();
+            panelHienThi.add(khungChuaCamera, java.awt.BorderLayout.CENTER);
+            panelHienThi.revalidate();
+            panelHienThi.repaint();
+
+            // Quản lý luồng chạy ngầm an toàn
+            if (executor == null || ((java.util.concurrent.ExecutorService) executor).isShutdown()) {
+                executor = java.util.concurrent.Executors.newSingleThreadExecutor(this);
+            }
+            executor.execute(this);
+
+            System.out.println("✅ Đã kích hoạt Webcam tràn viền thành công!");
+
+        } catch (Exception e) {
+            System.out.println("❌ Lỗi mở Webcam: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    // Hàm quản lý tạo luồng chạy ngầm bắt buộc
+    @Override
+    public Thread newThread(Runnable r) {
+        Thread t = new Thread(r, "Webcam-Live-Scanner");
+        t.setDaemon(true);
+        return t;
+    }
+
+    // Hàm chạy ngầm quét mã vạch liên tục
+    @Override
+    public void run() {
+        do {
+            try {
+                Thread.sleep(100);
+            } catch (Exception e) {
+            }
+
+            java.awt.image.BufferedImage image = null;
+            if (webcam != null && webcam.isOpen()) {
+                image = webcam.getImage();
+            }
+
+            if (image == null) {
+                continue;
+            }
+
+            try {
+                com.google.zxing.LuminanceSource source = new com.google.zxing.client.j2se.BufferedImageLuminanceSource(image);
+                com.google.zxing.BinaryBitmap bitmap = new com.google.zxing.BinaryBitmap(new com.google.zxing.common.HybridBinarizer(source));
+                com.google.zxing.Result result = new com.google.zxing.MultiFormatReader().decode(bitmap);
+
+                if (result != null && isScanningAllowed) {
+                    isScanningAllowed = false;
+
+                    String barcodeQuetDuoc = result.getText();
+                    java.awt.Toolkit.getDefaultToolkit().beep(); // Kêu tít tít
+
+                    // Gọi hàm đổ dữ liệu lên giao diện quầy của bạn
+                    xuLyQuetBarcodeBanHang(barcodeQuetDuoc);
+
+                    // Chờ 2.5 giây sau mới cho quét tiếp món tiếp theo
+                    new Thread(() -> {
+                        try {
+                            Thread.sleep(2500);
+                            isScanningAllowed = true;
+                        } catch (Exception e) {
+                            isScanningAllowed = true;
+                        }
+                    }).start();
+                }
+            } catch (Exception e) {
+                // Quét trượt hình ảnh, bỏ qua để quét vòng tiếp theo
+            }
+        } while (webcam != null && webcam.isOpen());
+    }
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private Custom_Component.MyButton btnApDungVoucher;
+    private Custom_Component.MyButton btnRemove1;
+    private Custom_Component.MyButton btnRemove2;
+    private Custom_Component.MyButton btnRemove3;
+    private javax.swing.JComboBox<String> cbxCustomer;
+    private javax.swing.JCheckBox chkSuDungDiem;
+    private javax.swing.JButton jButton1;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel11;
+    private javax.swing.JLabel jLabel12;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JSeparator jSeparator1;
+    private javax.swing.JSeparator jSeparator2;
+    private javax.swing.JLabel lblDiemThuong;
+    private javax.swing.JLabel lblGiamGia;
+    private javax.swing.JLabel lblTongThanhToan;
+    private javax.swing.JLabel lblTongTienHang;
+    private javax.swing.JLabel lblTrangThaiVoucher;
+    private Custom_Component.MyButton panelCam;
+    private javax.swing.JPanel panelHienThi;
+    private javax.swing.JTable tblCart;
+    private Custom_Component.MyTextField txtCategory;
+    private Custom_Component.MyTextField txtGia;
+    private Custom_Component.MyTextField txtMaGiamGia;
+    private Custom_Component.MyTextField txtMaVach;
+    private Custom_Component.MyTextField txtTenSP;
+    private Custom_Component.MyTextField txtThuongHieu;
     // End of variables declaration//GEN-END:variables
 }

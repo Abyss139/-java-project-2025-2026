@@ -155,7 +155,6 @@ public class ProductDAO {
                 }
             } else {
                 // TRƯỜNG HỢP 2: CHƯA CÓ TRONG DATABASE -> INSERT MỚI
-                // Gọi lại cái hàm insertProduct cũ mà ba đã viết
                 return insertProduct(pm);
             }
         } catch (Exception e) {
@@ -286,18 +285,105 @@ public class ProductDAO {
         return list;
     }
 
+    public ProductModel getProductById(int id) {
+        // ĐƯA ĐIỀU KIỆN LỌC KHUYẾN MÃI LÊN TRÊN 'ON' ĐỂ KHÔNG BỊ MẤT SẢN PHẨM
+        String sql = "SELECT p.*, pp.DISCOUNT_VALUE "
+                + "FROM PRODUCT p "
+                + "LEFT JOIN PROMOTION_PRODUCT pp ON p.PRODUCT_ID = pp.PRODUCT_ID "
+                + "LEFT JOIN PROMOTION pr ON pp.PROMOTION_ID = pr.PROMOTION_ID "
+                + "  AND pr.IS_ACTIVE = 1 "
+                + "  AND pr.IS_DELETED = 0 "
+                + "  AND SYSDATE BETWEEN pr.START_AT AND pr.END_AT "
+                + "WHERE p.PRODUCT_ID = ? AND p.IS_DELETED = 0";
+
+        try (Connection conn = ConnectionUtils.getMyConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    ProductModel sp = new ProductModel();
+
+                    // Đổ dữ liệu sản phẩm bình thường
+                    sp.setProductId(rs.getInt("PRODUCT_ID"));
+                    sp.setName(rs.getString("NAME"));
+                    sp.setDescription(rs.getString("DESCRIPTION"));
+                    sp.setPrice(rs.getDouble("PRICE"));
+                    sp.setStockQuantity(rs.getInt("STOCK_QUANTITY"));
+                    sp.setStatus(rs.getInt("STATUS"));
+                    sp.setWarrantyMonth(rs.getInt("WARRANTY_MONTH"));
+                    sp.setImage(rs.getString("IMAGE_NAME"));
+
+                    // Nếu có khuyến mãi chạy thì lấy giá trị, nếu không (null) Java tự gán là 0.0
+                    sp.setDiscountAmount(rs.getDouble("DISCOUNT_VALUE"));
+
+                    sp.setSoldQuantity(0);
+                    sp.getCategory().setCategoryId(rs.getInt("CATEGORY_ID"));
+                    sp.getBrand().setBrandId(rs.getInt("BRAND_ID"));
+
+                    return sp;
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Lỗi khi lấy sản phẩm theo ID: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return null;
+    }
+
     //ChiTietSanPhamdialog
     public boolean updateStatus(int productId, int statusValue) {
         String sql = "UPDATE PRODUCT SET STATUS = ? WHERE PRODUCT_ID = ?";
         try (Connection conn = ConnectionUtils.getMyConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setInt(1, statusValue); // Số 1 hoặc 0
-            pstmt.setInt(2, productId);   // ID sản phẩm
+            pstmt.setInt(1, statusValue);
+            pstmt.setInt(2, productId);
 
             return pstmt.executeUpdate() > 0;
         } catch (Exception e) {
             e.printStackTrace();
             return false;
         }
+    }
+
+    //barcode
+    public Model.ProductModel findProductByBarcode(String barcode) {
+        String sql = "SELECT p.PRODUCT_ID, p.NAME, p.PRICE, "
+                + "b.NAME AS BRAND_NAME, "
+                + "c.CATEGORY_ID, c.NAME AS CATEGORY_NAME "
+                + "FROM PRODUCT p "
+                + "LEFT JOIN BRAND b ON p.BRAND_ID = b.BRAND_ID "
+                + "LEFT JOIN CATEGORY c ON p.CATEGORY_ID = c.CATEGORY_ID "
+                + "WHERE p.BARCODE = ? AND p.IS_DELETED = 0";
+
+        try (Connection conn = config.ConnectionUtils.getMyConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, barcode);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    Model.ProductModel product = new Model.ProductModel();
+                    product.setProductId(rs.getInt("PRODUCT_ID"));
+                    product.setName(rs.getString("NAME"));
+                    product.setPrice(rs.getDouble("PRICE"));
+
+                    // 1. Đổ dữ liệu Thương hiệu (Brand)
+                    Model.BrandModel brand = new Model.BrandModel();
+                    brand.setName(rs.getString("BRAND_NAME"));
+                    product.setBrand(brand);
+
+                    // 2. THÊM: Đổ dữ liệu Danh mục (Category)
+                    Model.CategoryModel category = new Model.CategoryModel();
+                    category.setCategoryId(rs.getInt("CATEGORY_ID"));
+                    category.setName(rs.getString("CATEGORY_NAME"));
+                    product.setCategory(category);
+
+                    return product;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 
 }

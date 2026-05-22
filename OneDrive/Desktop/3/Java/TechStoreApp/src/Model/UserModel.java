@@ -21,6 +21,7 @@ public class UserModel {
     private String gioiTinh;
     private String address;
     private String userType;
+    private int points;
 
     public UserModel() {
     }
@@ -117,5 +118,13 @@ public class UserModel {
 
     public void setEmail(String Email) {
         this.Email = Email;
+    }
+
+    public int getPoints() {
+        return points;
+    }
+
+    public void setPoints(int points) {
+        this.points = points;
     }
 }

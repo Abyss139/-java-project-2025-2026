@@ -6,7 +6,9 @@ package View.auth;
 
 import Controller.RegisterController;
 import Service.AuthService;
+import Util.EmailService;
 import Util.HashUtil;
+import View.dialog.OTPDialog;
 import java.awt.Color;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
@@ -19,6 +21,8 @@ import org.jdesktop.swingx.autocomplete.AutoCompleteDecorator;
 public class RegisterForm extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(RegisterForm.class.getName());
+    private String currentOTP = "";
+    private boolean isEmailVerified = false;
 
     /**
      * Creates new form LoginForm
@@ -118,8 +122,10 @@ public class RegisterForm extends javax.swing.JFrame {
         rbNam = new javax.swing.JRadioButton();
         jLabel11 = new javax.swing.JLabel();
         jLabel12 = new javax.swing.JLabel();
-        jLabel13 = new javax.swing.JLabel();
+        lblStatusEmail = new javax.swing.JLabel();
         txtEmail = new Custom_Component.MyTextField();
+        btnVerifyEmail = new Custom_Component.MyButton();
+        jLabel14 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setBackground(new java.awt.Color(255, 153, 153));
@@ -167,7 +173,7 @@ public class RegisterForm extends javax.swing.JFrame {
         passwordField.addActionListener(this::passwordFieldActionPerformed);
         roundPanel1.add(passwordField, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 230, -1, -1));
 
-        btnSignUp.setBackground(new java.awt.Color(255, 107, 53));
+        btnSignUp.setBackground(new java.awt.Color(255, 102, 0));
         btnSignUp.setForeground(new java.awt.Color(255, 255, 255));
         btnSignUp.setText("ĐĂNG KÝ");
         btnSignUp.setColorClick(new java.awt.Color(227, 85, 32));
@@ -204,7 +210,7 @@ public class RegisterForm extends javax.swing.JFrame {
                 phoneNumberFieldKeyTyped(evt);
             }
         });
-        roundPanel1.add(phoneNumberField, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 370, 130, -1));
+        roundPanel1.add(phoneNumberField, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 370, 120, -1));
 
         jLabel5.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         jLabel5.setText("Nhập lại mật khẩu");
@@ -218,13 +224,13 @@ public class RegisterForm extends javax.swing.JFrame {
         jLabel9.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         jLabel9.setText("Số điện thoại");
         roundPanel1.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 350, 120, 20));
-        roundPanel1.add(cboNam, new org.netbeans.lib.awtextra.AbsoluteConstraints(810, 440, 110, 40));
+        roundPanel1.add(cboNam, new org.netbeans.lib.awtextra.AbsoluteConstraints(790, 440, 110, 40));
 
         cboNgay.setToolTipText("");
         roundPanel1.add(cboNgay, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 440, 90, 40));
         cboNgay.getAccessibleContext().setAccessibleName("");
 
-        roundPanel1.add(cboThang, new org.netbeans.lib.awtextra.AbsoluteConstraints(680, 440, 90, 40));
+        roundPanel1.add(cboThang, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 440, 90, 40));
 
         rbNu.setBackground(new java.awt.Color(255, 255, 255));
         buttonGroup1.add(rbNu);
@@ -234,7 +240,7 @@ public class RegisterForm extends javax.swing.JFrame {
 
         jLabel10.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         jLabel10.setText("Năm sinh");
-        roundPanel1.add(jLabel10, new org.netbeans.lib.awtextra.AbsoluteConstraints(810, 420, 90, 20));
+        roundPanel1.add(jLabel10, new org.netbeans.lib.awtextra.AbsoluteConstraints(790, 420, 90, 20));
 
         rbNam.setBackground(new java.awt.Color(255, 255, 255));
         buttonGroup1.add(rbNam);
@@ -248,11 +254,12 @@ public class RegisterForm extends javax.swing.JFrame {
 
         jLabel12.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         jLabel12.setText("Tháng sinh");
-        roundPanel1.add(jLabel12, new org.netbeans.lib.awtextra.AbsoluteConstraints(680, 420, 90, 20));
+        roundPanel1.add(jLabel12, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 420, 90, 20));
 
-        jLabel13.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
-        jLabel13.setText("Email");
-        roundPanel1.add(jLabel13, new org.netbeans.lib.awtextra.AbsoluteConstraints(680, 350, 120, 20));
+        lblStatusEmail.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblStatusEmail.setForeground(new java.awt.Color(255, 51, 0));
+        lblStatusEmail.setText("*Chưa được xác thực");
+        roundPanel1.add(lblStatusEmail, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 350, 140, 20));
 
         txtEmail.setPreferredSize(new java.awt.Dimension(400, 40));
         txtEmail.addKeyListener(new java.awt.event.KeyAdapter() {
@@ -260,7 +267,17 @@ public class RegisterForm extends javax.swing.JFrame {
                 txtEmailKeyTyped(evt);
             }
         });
-        roundPanel1.add(txtEmail, new org.netbeans.lib.awtextra.AbsoluteConstraints(680, 370, 250, -1));
+        roundPanel1.add(txtEmail, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 370, 270, -1));
+
+        btnVerifyEmail.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Resource/icons8-shield-32.png"))); // NOI18N
+        btnVerifyEmail.setColorClick(new java.awt.Color(255, 255, 255));
+        btnVerifyEmail.setColorHover(new java.awt.Color(255, 255, 255));
+        btnVerifyEmail.addActionListener(this::btnVerifyEmailActionPerformed);
+        roundPanel1.add(btnVerifyEmail, new org.netbeans.lib.awtextra.AbsoluteConstraints(930, 370, 60, 40));
+
+        jLabel14.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        jLabel14.setText("Email");
+        roundPanel1.add(jLabel14, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 350, 40, 20));
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -276,6 +293,10 @@ public class RegisterForm extends javax.swing.JFrame {
     }//GEN-LAST:event_passwordFieldActionPerformed
 
     private void btnSignUpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSignUpActionPerformed
+        if (!isEmailVerified) {
+            JOptionPane.showMessageDialog(this, "Bạn phải bấm vào nút bảo mật bên cạnh để xác thực Email trước khi đăng ký!");
+            return;
+        }
         RegisterController controller = new RegisterController(this);
         controller.handleRegister();
     }//GEN-LAST:event_btnSignUpActionPerformed
@@ -328,26 +349,71 @@ public class RegisterForm extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_txtEmailKeyTyped
 
+    private void btnVerifyEmailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVerifyEmailActionPerformed
+        String email = txtEmail.getText().trim();
+
+        // Kiểm tra định dạng email cơ bản
+        if (email.isEmpty() || !email.matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
+            JOptionPane.showMessageDialog(this, "Vui lòng nhập đúng định dạng Email trước khi xác thực!");
+            return;
+        }
+
+        // Thông báo cho người dùng chờ trong giây lát 
+        lblStatusEmail.setText("Đang gửi mã OTP...");
+        lblStatusEmail.setForeground(java.awt.Color.BLUE);
+
+        // Sử dụng Thread riêng để tránh việc giao diện Swing bị đơ (freeze) khi đang gửi mail
+        new Thread(() -> {
+            // Sinh mã OTP mới
+            currentOTP = EmailService.generateOTP();
+
+            // Gọi hàm gửi mail
+            boolean isSent = EmailService.sendOTPEmail(email, currentOTP);
+
+            if (isSent) {
+                OTPDialog otpWin = new OTPDialog(this, currentOTP);
+
+                // Bật cửa sổ đếm ngược lên
+                otpWin.setVisible(true);
+
+                // Kiểm tra xem kết quả người dùng nhập trong Dialog có khớp không
+                if (otpWin.isVerified()) {
+                    // Trường hợp nhập ĐÚNG mã OTP và còn trong thời gian hiệu lực
+                    isEmailVerified = true;
+                    lblStatusEmail.setText("*Đã xác thực thành công");
+                    lblStatusEmail.setForeground(new java.awt.Color(0, 153, 51)); // Màu xanh lá
+                    txtEmail.setEditable(false); // Khóa ô nhập email lại không cho sửa nữa
+                    JOptionPane.showMessageDialog(this, "Xác thực Email thành công!");
+                } else {
+                    // Trường hợp nhập SAI, bấm Hủy hoặc để thời gian đếm ngược về 00:00
+                    isEmailVerified = false;
+                    lblStatusEmail.setText("*Chưa được xác thực");
+                    lblStatusEmail.setForeground(java.awt.Color.RED);
+                }
+            } else {
+                // Trường hợp lỗi kết nối mạng hoặc sai cấu hình Gmail gửi tiền tố
+                lblStatusEmail.setText("*Chưa được xác thực");
+                lblStatusEmail.setForeground(java.awt.Color.RED);
+                JOptionPane.showMessageDialog(this, "Gửi Email thất bại! Vui lòng kiểm tra lại kết nối mạng hoặc địa chỉ email.");
+            }
+        }).start();
+    }//GEN-LAST:event_btnVerifyEmailActionPerformed
+
     /**
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
         try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
+            // 2. Kích hoạt giao diện FlatLaf
+            // Không có dòng này thì mọi cài đặt font của bạn nhìn vẫn sẽ rất "cổ"
+            com.formdev.flatlaf.FlatLightLaf.setup();
+
+            // (Tùy chọn) Chỉ chỉnh màu nền bảng cho chuyên nghiệp, không đụng đến font
+            javax.swing.UIManager.put("Table.alternateRowColor", new java.awt.Color(242, 242, 242));
+
+        } catch (Exception ex) {
+            System.err.println("Lỗi khởi tạo giao diện");
         }
-        //</editor-fold>
 
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> new RegisterForm().setVisible(true));
@@ -355,6 +421,7 @@ public class RegisterForm extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private Custom_Component.MyButton btnSignUp;
+    private Custom_Component.MyButton btnVerifyEmail;
     private javax.swing.ButtonGroup buttonGroup1;
     public Custom_Component.MyComboBox cboNam;
     public Custom_Component.MyComboBox cboNgay;
@@ -364,13 +431,14 @@ public class RegisterForm extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
-    private javax.swing.JLabel jLabel13;
+    private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
+    private javax.swing.JLabel lblStatusEmail;
     public Custom_Component.MyTextField nameField;
     public Custom_Component.MyPasswordField password2Field;
     public Custom_Component.MyPasswordField passwordField;

@@ -186,10 +186,6 @@ public class LoginForm extends javax.swing.JFrame {
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        // 1. PHẢI CÓ: Làm mượt font Segoe UI (khử răng cưa)
-        // Đặt dòng này đầu tiên để các chữ bạn đã cài không bị đứt nét
-//        System.setProperty("awt.useSystemAAFontSettings", "on");
-//        System.setProperty("swing.aatext", "true");
 
         try {
             // 2. Kích hoạt giao diện FlatLaf

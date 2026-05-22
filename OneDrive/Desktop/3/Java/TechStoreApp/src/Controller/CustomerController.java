@@ -11,6 +11,7 @@ import javax.swing.table.DefaultTableModel;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.List;
+import javax.swing.JComboBox;
 
 /**
  *
@@ -86,6 +87,17 @@ public class CustomerController {
                     c.getLoyaltyPoints(),
                     c.getStatus()
                 });
+            }
+        }
+    }
+
+    public void updateCustomerToComboBox(JComboBox comboBox) {
+        List<CustomerManageModel> list = customerDAO.getAllCustomers();
+        comboBox.removeAllItems();
+
+        if (list != null) {
+            for (CustomerManageModel c : list) {
+                comboBox.addItem(c);
             }
         }
     }

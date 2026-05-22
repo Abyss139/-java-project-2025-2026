@@ -25,7 +25,7 @@ public class ConnectionOracle {
         //SID Oralce
         String sid = "orcl";
         //Username
-        String userName = "USER_MNG2";
+        String userName = "ADMINMARATHON";
         //Password
         String password = "Admin123";
 

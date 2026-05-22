@@ -13,7 +13,7 @@ import Model.UserModel;
 import View.User.AdminForm;
 import View.dialog.AccountDialog;
 import View.dialog.TaiKhoanAdminDialog;
-import View.dialog.dialogThemQuyen;
+import View.dialog.ThemQuyenDialog;
 import java.awt.Frame;
 import java.util.List;
 import javax.swing.JOptionPane;

@@ -9,12 +9,12 @@ import java.util.Date;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
-public class panelFormKhuyenMai extends javax.swing.JPanel {
+public class KhuyenMaiDialog extends javax.swing.JPanel {
 
     private final KhuyenMaiController parentController;
     private final javax.swing.JDialog parentDialog;
 
-    public panelFormKhuyenMai(KhuyenMaiController controller, javax.swing.JDialog dialog) {
+    public KhuyenMaiDialog(KhuyenMaiController controller, javax.swing.JDialog dialog) {
         initComponents();
         this.parentController = controller;
         this.parentDialog = dialog;

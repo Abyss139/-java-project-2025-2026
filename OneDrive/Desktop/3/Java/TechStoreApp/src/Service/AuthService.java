@@ -33,6 +33,7 @@ public class AuthService {
         AccountModel acc = authDAO.checkLogin(user, pass);
 
         if (acc != null && 1 == acc.getStatus()) {
+
             String token = java.util.UUID.randomUUID().toString().replace("-", "");
             tokenDAO.createToken(acc.getAccountId(), token);
             List<RoleModel> perms = roleDAO.getPermissionsByAccountId(acc.getAccountId());

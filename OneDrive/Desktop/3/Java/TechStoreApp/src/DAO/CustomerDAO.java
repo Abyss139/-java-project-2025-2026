@@ -25,23 +25,26 @@ public class CustomerDAO {
     public List<CustomerManageModel> getAllCustomers() {
         List<CustomerManageModel> list = new ArrayList<>();
         String sql = "SELECT "
-                + "    a.ACCOUNT_ID, a.USERNAME, u.FULL_NAME, u.EMAIL, u.PHONE_NUMBER, u.BIRTH, u.GENDER, "
+                + "    u.USER_ID, a.ACCOUNT_ID, a.USERNAME, u.FULL_NAME, u.EMAIL, u.PHONE_NUMBER, u.BIRTH, u.GENDER, "
                 + "    COUNT(o.ORDER_ID) AS ORDER_COUNT, "
                 + "    NVL(SUM(o.TOTAL), 0) AS TOTAL_SPENT, "
                 + "    NVL(lp.TOTAL_POINTS, 0) AS LOYALTY_POINTS, "
-                + "    DECODE(a.STATUS, 1, 'Hoạt động', 0, 'Đã khóa') AS STATUS_TEXT " // Dịch số thành chữ
+                + "    DECODE(a.STATUS, 1, 'Hoạt động', 0, 'Đã khóa') AS STATUS_TEXT "
                 + "FROM ACCOUNT a "
                 + "JOIN APP_USER u ON a.USER_ID = u.USER_ID "
                 + "LEFT JOIN ORDERS o ON u.USER_ID = o.USER_ID AND o.STATUS = 'DELIVERED' AND o.IS_DELETED = 0 "
                 + "LEFT JOIN LOYALTY_POINT lp ON u.USER_ID = lp.USER_ID "
                 + "WHERE a.IS_DELETED = 0 AND u.IS_DELETED = 0 AND u.USER_TYPE = 'CUSTOMER' "
-                + "GROUP BY a.ACCOUNT_ID, a.USERNAME, u.FULL_NAME, u.EMAIL, u.PHONE_NUMBER, u.BIRTH, u.GENDER, a.STATUS, lp.TOTAL_POINTS "
+                + "GROUP BY u.USER_ID, a.ACCOUNT_ID, a.USERNAME, u.FULL_NAME, u.EMAIL, u.PHONE_NUMBER, u.BIRTH, u.GENDER, a.STATUS, lp.TOTAL_POINTS "
                 + "ORDER BY a.ACCOUNT_ID DESC";
 
-        try (Connection con = ConnectionUtils.getMyConnection(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+        try (Connection con = config.ConnectionUtils.getMyConnection(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 CustomerManageModel cus = new CustomerManageModel();
+
+                cus.setUserId(rs.getInt("USER_ID"));
+
                 cus.setAccountId(rs.getInt("ACCOUNT_ID"));
                 cus.setUsername(rs.getString("USERNAME"));
                 cus.setFullName(rs.getString("FULL_NAME"));
@@ -52,7 +55,7 @@ public class CustomerDAO {
                 cus.setOrderCount(rs.getInt("ORDER_COUNT"));
                 cus.setTotalSpent(rs.getDouble("TOTAL_SPENT"));
                 cus.setLoyaltyPoints(rs.getInt("LOYALTY_POINTS"));
-                cus.setStatus(rs.getString("STATUS_TEXT")); // Lưu chữ "Hoạt động" để hiện lên bảng
+                cus.setStatus(rs.getString("STATUS_TEXT"));
 
                 list.add(cus);
             }

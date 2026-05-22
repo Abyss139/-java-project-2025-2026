@@ -87,7 +87,7 @@ public class KhuyenMaiController {
 
     public void handleAdd() {
         javax.swing.JDialog dialog = new javax.swing.JDialog((java.awt.Frame) null, "Tạo Khuyến Mãi Mới", true);
-        View.dialog.panelFormKhuyenMai form = new View.dialog.panelFormKhuyenMai(this, dialog);
+        View.dialog.KhuyenMaiDialog form = new View.dialog.KhuyenMaiDialog(this, dialog);
         dialog.add(form);
         dialog.pack();
         dialog.setLocationRelativeTo(null);
@@ -238,7 +238,7 @@ public class KhuyenMaiController {
 
     public void handleAddPro() {
         javax.swing.JDialog dialog = new javax.swing.JDialog((java.awt.Frame) null, "Tạo Chương Trình Khuyến Mãi", true);
-        View.dialog.panelFormKhuyenMaiPro form = new View.dialog.panelFormKhuyenMaiPro(this, dialog);
+        View.dialog.KhuyenMaiPromotionDialog form = new View.dialog.KhuyenMaiPromotionDialog(this, dialog);
         dialog.add(form);
         dialog.pack();
         dialog.setLocationRelativeTo(view);
@@ -271,7 +271,7 @@ public class KhuyenMaiController {
 
         // Khởi tạo Dialog và Form Sửa chuyên biệt
         javax.swing.JDialog dialog = new javax.swing.JDialog((java.awt.Frame) null, "Cập Nhật Khuyến Mãi", true);
-        View.dialog.panelFormKhuyenMaiChange form = new View.dialog.panelFormKhuyenMaiChange(this, dialog);
+        View.dialog.KhuyenMaiChangeDialog form = new View.dialog.KhuyenMaiChangeDialog(this, dialog);
         
         form.setEditData(code, desc, type, value, min, max, start, end); 
         
