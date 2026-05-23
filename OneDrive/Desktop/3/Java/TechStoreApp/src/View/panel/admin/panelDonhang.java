@@ -192,9 +192,9 @@ if (tblDonhang.getParent() instanceof javax.swing.JViewport) {
     isRendering = false;
 }
     private void setupStatusCellEditor() {
-    // 1. Tạo ComboBox chứa các trạng thái chuẩn
+    // 1. Tạo ComboBox chứa các trạng thái chuẩn bằng tiếng Việt
     javax.swing.JComboBox<String> cbxStatusEditor = new javax.swing.JComboBox<>(
-        new String[]{"PENDING", "CONFIRMED", "PROCESSING", "SHIPPING", "DELIVERED", "CANCELLED"}
+        new String[]{"Chờ xử lý", "Đã xác nhận", "Đang chuẩn bị", "Đang giao hàng", "Đã giao", "Đã hủy"}
     );
     cbxStatusEditor.setFont(tblDonhang.getFont());
     
@@ -213,13 +213,24 @@ if (tblDonhang.getParent() instanceof javax.swing.JViewport) {
             String orderIdStr = model.getValueAt(row, 0).toString().replace("ORD", "");
             String newStatus = model.getValueAt(row, 4).toString();
             
+            // Ánh xạ ngược trạng thái tiếng Việt về mã tiếng Anh để cập nhật vào Database
+            String newStatusEn = newStatus;
+            switch (newStatus) {
+                case "Chờ xử lý": newStatusEn = "PENDING"; break;
+                case "Đã xác nhận": newStatusEn = "CONFIRMED"; break;
+                case "Đang chuẩn bị": newStatusEn = "PROCESSING"; break;
+                case "Đang giao hàng": newStatusEn = "SHIPPING"; break;
+                case "Đã giao": newStatusEn = "DELIVERED"; break;
+                case "Đã hủy": newStatusEn = "CANCELLED"; break;
+            }
+            
             // Lấy Trạng thái CŨ (Trạng thái gốc lưu trong biến allData trước khi bị sửa)
             int start = (currentPage - 1) * rowsPerPage;
             String oldStatus = allData.get(start + row)[4].toString();
             
-            // Gửi qua Controller gồm: ID, Trạng thái Mới, và Trạng thái Cũ
+            // Gửi qua Controller gồm: ID, Trạng thái Mới (English), và Trạng thái Cũ (English)
             if(controller != null) {
-                controller.updateOrderStatus(Integer.parseInt(orderIdStr), newStatus, oldStatus);
+                controller.updateOrderStatus(Integer.parseInt(orderIdStr), newStatusEn, oldStatus);
             }
         }
     });
@@ -333,11 +344,11 @@ if (tblDonhang.getParent() instanceof javax.swing.JViewport) {
         }
 
         cbxDonhang.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
-        cbxDonhang.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "PENDING", "CONFIRMED", "PROCESSING", "SHIPPING", "DELIVERED", "CANCELLED" }));
+        cbxDonhang.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Tất cả", "Chờ xử lý", "Đã xác nhận", "Đang chuẩn bị", "Đang giao hàng", "Đã giao", "Đã hủy" }));
         cbxDonhang.addActionListener(this::cbxDonhangActionPerformed);
 
         cbxThanhtoan.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
-        cbxThanhtoan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "SUCCESS", "FAILED", "PENDING", "REFUNDED" }));
+        cbxThanhtoan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Tất cả", "Thành công", "Thất bại", "Chờ thanh toán", "Đã hoàn tiền" }));
         cbxThanhtoan.addActionListener(this::cbxThanhtoanActionPerformed);
 
         btnExcel.setBackground(new java.awt.Color(0, 204, 51));
@@ -478,40 +489,65 @@ if (tblDonhang.getParent() instanceof javax.swing.JViewport) {
             java.awt.Color bg = java.awt.Color.WHITE;
             java.awt.Color fg = java.awt.Color.BLACK;
             
-            switch (text.toUpperCase()) {
-                case "DELIVERED":
-                case "SUCCESS":
-                case "ACTIVE":
+            String labelText = text;
+            String textUpper = text.toUpperCase();
+            
+            // Việt hóa text dựa vào cột hiển thị
+            if (column == 4) { // Cột Trạng thái Đơn hàng
+                switch (textUpper) {
+                    case "PENDING": labelText = "Chờ xử lý"; break;
+                    case "CONFIRMED": labelText = "Đã xác nhận"; break;
+                    case "PROCESSING": labelText = "Đang chuẩn bị"; break;
+                    case "SHIPPING": labelText = "Đang giao hàng"; break;
+                    case "DELIVERED": labelText = "Đã giao"; break;
+                    case "CANCELLED": labelText = "Đã hủy"; break;
+                }
+            } else if (column == 5) { // Cột Trạng thái Thanh toán
+                switch (textUpper) {
+                    case "PENDING": labelText = "Chờ thanh toán"; break;
+                    case "SUCCESS": 
+                    case "PAID": labelText = "Thành công"; break;
+                    case "FAILED": labelText = "Thất bại"; break;
+                    case "REFUNDED": labelText = "Đã hoàn tiền"; break;
+                }
+            }
+            
+            // Thiết lập màu sắc dựa trên văn bản tiếng Việt
+            switch (labelText) {
+                case "Đã giao":
+                case "Thành công":
+                case "Đang hoạt động":
                     bg = new java.awt.Color(220, 252, 231); // Light Green
                     fg = new java.awt.Color(21, 128, 61);    // Dark Green
                     break;
-                case "CANCELLED":
-                case "FAILED":
-                case "EXPIRED":
+                case "Đã hủy":
+                case "Thất bại":
+                case "Đã hết hạn":
                     bg = new java.awt.Color(254, 226, 226); // Light Red
                     fg = new java.awt.Color(185, 28, 28);    // Dark Red
                     break;
-                case "PENDING":
+                case "Chờ xử lý":
+                case "Chờ thanh toán":
                     bg = new java.awt.Color(239, 246, 255); // Light Blue
                     fg = new java.awt.Color(29, 78, 216);    // Dark Blue
                     break;
-                case "CONFIRMED":
+                case "Đã xác nhận":
                     bg = new java.awt.Color(237, 233, 254); // Light Purple/Indigo
                     fg = new java.awt.Color(109, 40, 217);   // Dark Purple/Indigo
                     break;
-                case "PROCESSING":
+                case "Đang chuẩn bị":
                     bg = new java.awt.Color(255, 237, 213); // Light Orange
                     fg = new java.awt.Color(194, 65, 12);    // Dark Orange
                     break;
-                case "SHIPPING":
+                case "Đang giao hàng":
                     bg = new java.awt.Color(254, 249, 195); // Light Yellow
                     fg = new java.awt.Color(133, 77, 14);    // Dark Yellow
                     break;
-                case "REFUNDED":
+                case "Đã hoàn tiền":
                     bg = new java.awt.Color(243, 232, 255); // Light Purple
                     fg = new java.awt.Color(109, 40, 217);   // Dark Purple
                     break;
-                case "UPCOMING":
+                case "Sắp diễn ra":
                     bg = new java.awt.Color(204, 251, 241); // Light Teal
                     fg = new java.awt.Color(15, 118, 110);   // Dark Teal
                     break;
@@ -523,8 +559,9 @@ if (tblDonhang.getParent() instanceof javax.swing.JViewport) {
             
             final boolean isSel = isSelected;
             final javax.swing.JTable tbl = table;
+            final String finalLabelText = labelText;
             
-            javax.swing.JLabel lbl = new javax.swing.JLabel(text) {
+            javax.swing.JLabel lbl = new javax.swing.JLabel(finalLabelText) {
                 @Override
                 protected void paintComponent(java.awt.Graphics g) {
                     java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();

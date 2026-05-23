@@ -121,7 +121,7 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
         txtPhone.setText(soDienThoai);
         txtAddress.setText(diaChi);
         if (txtPaymentMethod != null) {
-            txtPaymentMethod.setText(phuongThucTT == null || phuongThucTT.trim().equals("-") ? "" : phuongThucTT);
+            txtPaymentMethod.setText(translatePaymentMethod(phuongThucTT));
         }
         myTextField5.setText(tongTien);
 
@@ -425,6 +425,16 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
                 dialog.setVisible(true);
             }
         });
+    }
+
+    private String translatePaymentMethod(String method) {
+        if (method == null || "-".equals(method)) return "";
+        switch (method.toUpperCase()) {
+            case "CASH": return "Tiền mặt";
+            case "BANKING": return "Chuyển khoản";
+            case "MOMO": return "Ví Momo";
+            default: return method;
+        }
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

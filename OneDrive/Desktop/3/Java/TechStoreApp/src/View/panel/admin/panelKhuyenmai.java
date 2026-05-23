@@ -155,7 +155,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
     }
 
     private void setupStatusCellEditor() {
-        javax.swing.JComboBox<String> cbxStatusEditor = new javax.swing.JComboBox<>(new String[]{"ACTIVE", "CANCELLED", "EXPIRED", "UPCOMING"});
+        javax.swing.JComboBox<String> cbxStatusEditor = new javax.swing.JComboBox<>(new String[]{"Đang hoạt động", "Đã hủy", "Đã hết hạn", "Sắp diễn ra"});
         cbxStatusEditor.setFont(tblCoupon.getFont());
         javax.swing.table.TableColumn statusColumn = tblCoupon.getColumnModel().getColumn(8);
         statusColumn.setCellEditor(new javax.swing.DefaultCellEditor(cbxStatusEditor));
@@ -166,15 +166,24 @@ public class panelKhuyenmai extends javax.swing.JPanel {
                 javax.swing.table.TableModel model = (javax.swing.table.TableModel) e.getSource();
                 String promoCode = model.getValueAt(row, 0).toString();
                 String newStatus = model.getValueAt(row, 8).toString();
+                
+                String newStatusEn = newStatus;
+                switch (newStatus) {
+                    case "Đang hoạt động": newStatusEn = "ACTIVE"; break;
+                    case "Đã hủy": newStatusEn = "CANCELLED"; break;
+                    case "Đã hết hạn": newStatusEn = "EXPIRED"; break;
+                    case "Sắp diễn ra": newStatusEn = "UPCOMING"; break;
+                }
+                
                 if (controller != null) {
-                    controller.updatePromotionStatus(promoCode, newStatus);
+                    controller.updatePromotionStatus(promoCode, newStatusEn);
                 }
             }
         });
     }
 
     private void setupStatusCellEditorPro() {
-        javax.swing.JComboBox<String> cbxStatusEditor = new javax.swing.JComboBox<>(new String[]{"ACTIVE", "CANCELLED", "EXPIRED", "UPCOMING"});
+        javax.swing.JComboBox<String> cbxStatusEditor = new javax.swing.JComboBox<>(new String[]{"Đang hoạt động", "Đã hủy", "Đã hết hạn", "Sắp diễn ra"});
         cbxStatusEditor.setFont(tblPromotion.getFont());
 
         // Chú ý: Cột trạng thái bây giờ là số 4 (nếu đếm từ 0, sau khi bạn đã xóa cột Mô tả)
@@ -187,8 +196,17 @@ public class panelKhuyenmai extends javax.swing.JPanel {
                 javax.swing.table.TableModel model = (javax.swing.table.TableModel) e.getSource();
                 String proID = model.getValueAt(row, 0).toString();
                 String newStatus = model.getValueAt(row, 4).toString();
+                
+                String newStatusEn = newStatus;
+                switch (newStatus) {
+                    case "Đang hoạt động": newStatusEn = "ACTIVE"; break;
+                    case "Đã hủy": newStatusEn = "CANCELLED"; break;
+                    case "Đã hết hạn": newStatusEn = "EXPIRED"; break;
+                    case "Sắp diễn ra": newStatusEn = "UPCOMING"; break;
+                }
+                
                 if (controller != null) {
-                    controller.updateProStatus(proID, newStatus);
+                    controller.updateProStatus(proID, newStatusEn);
                 }
             }
         });
@@ -392,7 +410,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         }
 
         cbxKhuyenmai.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        cbxKhuyenmai.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "ACTIVE", "CANCELLED", "EXPIRED", "UPCOMING" }));
+        cbxKhuyenmai.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Tất cả", "Đang hoạt động", "Đã hủy", "Đã hết hạn", "Sắp diễn ra" }));
         cbxKhuyenmai.addActionListener(this::cbxKhuyenmaiActionPerformed);
 
         btnAdd.setBackground(new java.awt.Color(0, 51, 204));
@@ -551,7 +569,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         }
 
         cbxKhuyenmai1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        cbxKhuyenmai1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "ACTIVE", "CANCELLED", "EXPIRED", "UPCOMING" }));
+        cbxKhuyenmai1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Tất cả", "Đang hoạt động", "Đã hủy", "Đã hết hạn", "Sắp diễn ra" }));
         cbxKhuyenmai1.addActionListener(this::cbxKhuyenmai1ActionPerformed);
 
         btnAddPro.setBackground(new java.awt.Color(0, 51, 204));
@@ -779,40 +797,53 @@ public class panelKhuyenmai extends javax.swing.JPanel {
             java.awt.Color bg = java.awt.Color.WHITE;
             java.awt.Color fg = java.awt.Color.BLACK;
             
-            switch (text.toUpperCase()) {
-                case "DELIVERED":
-                case "SUCCESS":
-                case "ACTIVE":
+            String labelText = text;
+            String textUpper = text.toUpperCase();
+            
+            // Việt hóa text dựa trên trạng thái khuyến mãi
+            switch (textUpper) {
+                case "ACTIVE": labelText = "Đang hoạt động"; break;
+                case "CANCELLED": labelText = "Đã hủy"; break;
+                case "EXPIRED": labelText = "Đã hết hạn"; break;
+                case "UPCOMING": labelText = "Sắp diễn ra"; break;
+            }
+            
+            // Thiết lập màu sắc dựa trên văn bản tiếng Việt
+            switch (labelText) {
+                case "Đã giao":
+                case "Thành công":
+                case "Đang hoạt động":
                     bg = new java.awt.Color(220, 252, 231); // Light Green
                     fg = new java.awt.Color(21, 128, 61);    // Dark Green
                     break;
-                case "CANCELLED":
-                case "FAILED":
-                case "EXPIRED":
+                case "Đã hủy":
+                case "Thất bại":
+                case "Đã hết hạn":
                     bg = new java.awt.Color(254, 226, 226); // Light Red
                     fg = new java.awt.Color(185, 28, 28);    // Dark Red
                     break;
-                case "PENDING":
+                case "Chờ xử lý":
+                case "Chờ thanh toán":
                     bg = new java.awt.Color(239, 246, 255); // Light Blue
                     fg = new java.awt.Color(29, 78, 216);    // Dark Blue
                     break;
-                case "CONFIRMED":
+                case "Đã xác nhận":
                     bg = new java.awt.Color(237, 233, 254); // Light Purple/Indigo
                     fg = new java.awt.Color(109, 40, 217);   // Dark Purple/Indigo
                     break;
-                case "PROCESSING":
+                case "Đang chuẩn bị":
                     bg = new java.awt.Color(255, 237, 213); // Light Orange
                     fg = new java.awt.Color(194, 65, 12);    // Dark Orange
                     break;
-                case "SHIPPING":
+                case "Đang giao hàng":
                     bg = new java.awt.Color(254, 249, 195); // Light Yellow
                     fg = new java.awt.Color(133, 77, 14);    // Dark Yellow
                     break;
-                case "REFUNDED":
+                case "Đã hoàn tiền":
                     bg = new java.awt.Color(243, 232, 255); // Light Purple
                     fg = new java.awt.Color(109, 40, 217);   // Dark Purple
                     break;
-                case "UPCOMING":
+                case "Sắp diễn ra":
                     bg = new java.awt.Color(204, 251, 241); // Light Teal
                     fg = new java.awt.Color(15, 118, 110);   // Dark Teal
                     break;
@@ -824,8 +855,9 @@ public class panelKhuyenmai extends javax.swing.JPanel {
             
             final boolean isSel = isSelected;
             final javax.swing.JTable tbl = table;
+            final String finalLabelText = labelText;
             
-            javax.swing.JLabel lbl = new javax.swing.JLabel(text) {
+            javax.swing.JLabel lbl = new javax.swing.JLabel(finalLabelText) {
                 @Override
                 protected void paintComponent(java.awt.Graphics g) {
                     java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
