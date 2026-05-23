@@ -56,4 +56,7 @@ public class KhuyenMaiService {
     public void updatePromotionWithProducts(int promoId, String name, java.util.Date start, java.util.Date end, java.util.Map<Integer, Double> pDiscounts) throws Exception {
         dao.updatePromotionWithProducts(promoId, name, start, end, pDiscounts);
     }
+    public List<Model.ProductModel> getAvailableProductsForPromotion() {
+        return dao.getAvailableProductsForPromotion();
+    }
 }
