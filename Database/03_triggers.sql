@@ -341,14 +341,14 @@ BEGIN
     IF :NEW.STATUS = 'CANCELLED'
        AND :OLD.STATUS NOT IN ('DELIVERED', 'CANCELLED') THEN
 
-        -- 1. Đếm số đơn bị hủy trong 7 ngày gần nhất của user này
+        -- 1. Đếm số đơn bị hủy trong 5 ngày gần nhất của user này
         SELECT COUNT(*)
         INTO   v_cancel_count
         FROM   ORDERS
         WHERE  USER_ID    = :NEW.USER_ID
           AND  IS_DELETED = 0
           AND  STATUS     = 'CANCELLED'
-          AND  UPDATED_AT >= SYSDATE - 7;
+          AND  UPDATED_AT >= SYSDATE - 5;
 
         -- 2. Nếu vượt ngưỡng 5 đơn hủy → khóa tài khoản
         IF v_cancel_count >= 5 THEN
@@ -381,7 +381,7 @@ BEGIN
             -- Raise thông báo để hệ thống backend bắt được
             RAISE_APPLICATION_ERROR(-20100,
                 'Tài khoản "' || v_username || '" đã bị khóa tạm thời do hủy ' ||
-                v_cancel_count || ' đơn hàng trong vòng 7 ngày. ' ||
+                v_cancel_count || ' đơn hàng trong thời gian ngắn. ' ||
                 'Vui lòng liên hệ hỗ trợ để được mở khóa.');
         END IF;
 
