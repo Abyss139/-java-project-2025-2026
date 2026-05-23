@@ -16,10 +16,6 @@ import java.util.List;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
-/**
- *
- * @author HUY0406
- */
 public class CustomerDAO {
 
     public List<CustomerManageModel> getAllCustomers() {
