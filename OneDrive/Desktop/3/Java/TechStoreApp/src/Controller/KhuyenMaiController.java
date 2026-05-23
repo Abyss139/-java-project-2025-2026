@@ -13,7 +13,7 @@ public class KhuyenMaiController {
     public KhuyenMaiController(panelKhuyenmai view) {
         this.view = view;
     }
-    public KhuyenMaiService getService() { return service; }
+
     public void loadData() {
         try {
             List<Object[]> dataList = service.getAllPromotions();

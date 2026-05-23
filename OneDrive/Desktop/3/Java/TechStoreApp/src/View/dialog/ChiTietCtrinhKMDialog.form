@@ -310,7 +310,7 @@
               <Color blue="ff" green="ff" red="ff" type="rgb"/>
             </Property>
             <Property name="horizontalAlignment" type="int" value="0"/>
-            <Property name="text" type="java.lang.String" value="TH&#xd4;NG TIN CHI TI&#x1ebe;T KHUY&#x1ebe;N M&#xc3;I"/>
+            <Property name="text" type="java.lang.String" value="TH&#xd4;NG TIN CHI TI&#x1ebe;T &#x110;&#x1a0;N H&#xc0;NG"/>
           </Properties>
         </Component>
       </SubComponents>

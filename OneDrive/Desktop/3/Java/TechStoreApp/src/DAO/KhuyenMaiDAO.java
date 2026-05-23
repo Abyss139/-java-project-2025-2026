@@ -441,40 +441,4 @@ public class KhuyenMaiDAO {
             }
         }
     }
-    public List<Model.ProductModel> getAvailableProductsForPromotion() {
-        List<Model.ProductModel> list = new ArrayList<>();
-        // Lấy sản phẩm đang bán, còn hàng, và KHÔNG nằm trong các đợt KM đang Active
-        String sql = "SELECT p.*, c.NAME as CATEGORY_NAME " +
-                     "FROM PRODUCT p " +
-                     "JOIN CATEGORY c ON p.CATEGORY_ID = c.CATEGORY_ID " +
-                     "WHERE p.IS_DELETED = 0 AND p.STATUS = 1 AND p.STOCK_QUANTITY > 0 " +
-                     "AND p.PRODUCT_ID NOT IN (" +
-                     "    SELECT pp.PRODUCT_ID " +
-                     "    FROM PROMOTION_PRODUCT pp " +
-                     "    JOIN PROMOTION pr ON pp.PROMOTION_ID = pr.PROMOTION_ID " +
-                     "    WHERE pr.IS_ACTIVE = 1 AND pr.IS_DELETED = 0 AND pr.END_AT >= TRUNC(SYSDATE)" +
-                     ") ORDER BY p.PRODUCT_ID DESC";
-
-        try (java.sql.Connection conn = config.ConnectionOracle.getOracleConnection();
-             java.sql.PreparedStatement ps = conn.prepareStatement(sql);
-             java.sql.ResultSet rs = ps.executeQuery()) {
-            
-            while (rs.next()) {
-                Model.ProductModel p = new Model.ProductModel();
-                p.setProductId(rs.getInt("PRODUCT_ID"));
-                p.setName(rs.getString("NAME"));
-                p.setPrice(rs.getDouble("PRICE"));
-                p.setStockQuantity(rs.getInt("STOCK_QUANTITY"));
-                p.setStatus(rs.getInt("STATUS"));
-                
-                Model.CategoryModel cat = new Model.CategoryModel();
-                cat.setCategoryId(rs.getInt("CATEGORY_ID"));
-                cat.setName(rs.getString("CATEGORY_NAME"));
-                p.setCategory(cat);
-                
-                list.add(p);
-            }
-        } catch (Exception e) { e.printStackTrace(); }
-        return list;
-    }
 }
