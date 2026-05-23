@@ -86,8 +86,6 @@ public class ChiTietSanPhamDialog extends javax.swing.JDialog {
 
         pnlAnh.setPreferredSize(new java.awt.Dimension(300, 400));
 
-        lblHinhAnh.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
-
         lblImage.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         lblImage.setText("Hình ảnh sản phẩm: ");
 
@@ -99,7 +97,7 @@ public class ChiTietSanPhamDialog extends javax.swing.JDialog {
             .addGroup(pnlAnhLayout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(lblImage)
-                .addContainerGap(133, Short.MAX_VALUE))
+                .addContainerGap(137, Short.MAX_VALUE))
         );
         pnlAnhLayout.setVerticalGroup(
             pnlAnhLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
