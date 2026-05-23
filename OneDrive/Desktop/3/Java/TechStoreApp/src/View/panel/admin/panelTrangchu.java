@@ -15,7 +15,10 @@ public class panelTrangchu extends javax.swing.JPanel {
     private int totalPagesCanhBao = 1;
     public panelTrangchu() {
         initComponents();
-        loadDashboardData();
+        initCustomCardStyles();
+        initCustomComponents();
+        centerTableColumns(jTable1);
+        new Controller.TrangChuController(this).loadDashboard();
     }
     private void renderPageCanhBao() {
     // 1. Tính toán vị trí cắt dữ liệu
@@ -459,6 +462,248 @@ private void loadDashboardData() {
         }
     }//GEN-LAST:event_btnNext1ActionPerformed
 
+    private Custom_Component.RevenueChartPanel revenueChart;
+
+    private void initCustomCardStyles() {
+        // ── Accent colors cho từng card ──────────────────────────────────────
+        final java.awt.Color SKY    = new java.awt.Color(14,  165, 233); // Doanh thu hôm nay
+        final java.awt.Color VIOLET = new java.awt.Color(124,  58, 237); // Doanh thu tháng
+        final java.awt.Color EMERALD= new java.awt.Color(16,  185, 129); // Đơn hàng mới
+        final java.awt.Color AMBER  = new java.awt.Color(245, 158,  11); // Đơn chờ xử lý
+
+        // ── Helper: áp dụng thiết kế hiện đại cho từng card panel ────────────
+        applyModernCard(card1,  SKY,    "💰", "DOANH THU HÔM NAY",    jLabel1,  lblDoanhThu, jLabel3);
+        applyModernCard(card3,  VIOLET, "📅", "DOANH THU THÁNG NÀY",  jLabel7,  lblDonMoi,   jLabel9);
+        applyModernCard(card4,  EMERALD,"📦", "ĐƠN HÀNG MỚI",         jLabel10, lblSpBan,    jLabel12);
+        applyModernCard(card5,  AMBER,  "⏳", "ĐƠN ĐANG CHỜ XỬ LÝ",  jLabel13, lblDonCho,   jLabel15);
+
+        // ── Value label – màu theo accent ─────────────────────────────────────
+        java.awt.Font valueFont = new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 22);
+        lblDoanhThu.setFont(valueFont); lblDoanhThu.setForeground(SKY);
+        lblDonMoi  .setFont(valueFont); lblDonMoi  .setForeground(VIOLET);
+        lblSpBan   .setFont(valueFont); lblSpBan   .setForeground(EMERALD);
+        lblDonCho  .setFont(valueFont); // màu sẽ được updateCards() tự set theo số lượng
+
+        // ── Low-stock warning panel ────────────────────────────────────────────
+        // Header label
+        jLabel8.setText("⚠  SẢN PHẨM SẮP HẾT HÀNG");
+        jLabel8.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 14));
+        jLabel8.setForeground(new java.awt.Color(220, 38, 38)); // Red-600
+        jLabel8.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 6, 0));
+
+        // Table styling
+        jTable1.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
+        jTable1.setRowHeight(36);
+        jTable1.setShowVerticalLines(false);
+        jTable1.setShowHorizontalLines(true);
+        jTable1.setGridColor(new java.awt.Color(241, 245, 249));
+        jTable1.setBackground(java.awt.Color.WHITE);
+
+        // Table header
+        jTable1.getTableHeader().setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12));
+        jTable1.getTableHeader().setBackground(new java.awt.Color(248, 250, 252)); // Slate-50
+        jTable1.getTableHeader().setForeground(new java.awt.Color(100, 116, 139)); // Slate-500
+        jTable1.getTableHeader().setBorder(
+            javax.swing.BorderFactory.createMatteBorder(0, 0, 2, 0, new java.awt.Color(226, 232, 240))
+        );
+
+        // Alternating row renderer
+        jTable1.setDefaultRenderer(Object.class, new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public java.awt.Component getTableCellRendererComponent(
+                    javax.swing.JTable t, Object val, boolean sel, boolean foc, int row, int col) {
+                super.getTableCellRendererComponent(t, val, sel, foc, row, col);
+                setHorizontalAlignment(javax.swing.JLabel.CENTER);
+                if (sel) {
+                    setBackground(new java.awt.Color(224, 242, 254));
+                } else {
+                    setBackground(row % 2 == 0 ? java.awt.Color.WHITE : new java.awt.Color(248, 250, 252));
+                }
+                setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 8, 0, 8));
+                return this;
+            }
+        });
+
+        // pnCanhBao border
+        pnCanhBao.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+            new javax.swing.border.LineBorder(new java.awt.Color(226, 232, 240), 1, true),
+            javax.swing.BorderFactory.createEmptyBorder(12, 16, 12, 16)
+        ));
+    }
+
+    /**
+     * Áp dụng thiết kế card hiện đại:
+     *  - Nền trắng + viền slate nhạt + bóng trái có màu accent 4px
+     *  - Icon emoji nổi bật góc trên-phải
+     *  - Title nhỏ màu slate, Value to màu accent
+     */
+    private void applyModernCard(javax.swing.JPanel card,
+                                  java.awt.Color accent,
+                                  String icon,
+                                  String titleText,
+                                  javax.swing.JLabel titleLbl,
+                                  javax.swing.JLabel valueLbl,
+                                  javax.swing.JLabel footerLbl) {
+        // Override paintComponent để vẽ accent stripe bên trái + shadow nhạt
+        card.setOpaque(false);
+        card.setBackground(java.awt.Color.WHITE);
+        card.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+            new javax.swing.border.AbstractBorder() {
+                @Override
+                public void paintBorder(java.awt.Component c, java.awt.Graphics g, int x, int y, int w, int h) {
+                    java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                    g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                                       java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                    // Shadow nhạt (offset 2px)
+                    g2.setColor(new java.awt.Color(0, 0, 0, 18));
+                    g2.fillRoundRect(x + 2, y + 3, w - 3, h - 3, 14, 14);
+                    // Nền trắng card
+                    g2.setColor(java.awt.Color.WHITE);
+                    g2.fillRoundRect(x, y, w - 2, h - 2, 14, 14);
+                    // Viền ngoài slate-200
+                    g2.setColor(new java.awt.Color(226, 232, 240));
+                    g2.setStroke(new java.awt.BasicStroke(1f));
+                    g2.drawRoundRect(x, y, w - 2, h - 2, 14, 14);
+                    // Accent bar trái 4px
+                    g2.setColor(accent);
+                    g2.fillRoundRect(x, y + 10, 5, h - 22, 4, 4);
+                    g2.dispose();
+                }
+                @Override
+                public java.awt.Insets getBorderInsets(java.awt.Component c) {
+                    return new java.awt.Insets(14, 20, 14, 14);
+                }
+            },
+            javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0)
+        ));
+
+        // Title
+        titleLbl.setText(titleText);
+        titleLbl.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 11));
+        titleLbl.setForeground(new java.awt.Color(100, 116, 139)); // Slate-500
+
+        // Footer timestamp
+        footerLbl.setFont(new java.awt.Font("Segoe UI", java.awt.Font.ITALIC, 10));
+        footerLbl.setForeground(new java.awt.Color(148, 163, 184)); // Slate-400
+
+        // Icon label – góc trên phải bên trong card
+        javax.swing.JLabel iconLbl = new javax.swing.JLabel(icon) {
+            @Override
+            protected void paintComponent(java.awt.Graphics g) {
+                java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                                    java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                // Nền tròn màu accent rất nhạt
+                java.awt.Color bg = new java.awt.Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 28);
+                g2.setColor(bg);
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 10, 10);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        iconLbl.setFont(new java.awt.Font("Segoe UI Emoji", java.awt.Font.PLAIN, 22));
+        iconLbl.setHorizontalAlignment(javax.swing.JLabel.CENTER);
+        iconLbl.setVerticalAlignment(javax.swing.JLabel.CENTER);
+        iconLbl.setOpaque(false);
+        iconLbl.setPreferredSize(new java.awt.Dimension(44, 44));
+
+        // Rebuild layout: title + value + footer bên trái; icon bên phải
+        card.setLayout(new java.awt.BorderLayout(8, 0));
+        java.awt.Container parent = card.getParent(); // giữ parent
+
+        // Panel chứa text (title / value / footer theo chiều dọc)
+        javax.swing.JPanel textPanel = new javax.swing.JPanel(new java.awt.GridBagLayout());
+        textPanel.setOpaque(false);
+        java.awt.GridBagConstraints gbc = new java.awt.GridBagConstraints();
+        gbc.gridx = 0; gbc.fill = java.awt.GridBagConstraints.HORIZONTAL; gbc.weightx = 1;
+        gbc.insets = new java.awt.Insets(0, 0, 2, 0);
+
+        gbc.gridy = 0; textPanel.add(titleLbl, gbc);
+        gbc.gridy = 1; textPanel.add(valueLbl, gbc);
+        gbc.gridy = 2; textPanel.add(footerLbl, gbc);
+
+        card.removeAll();
+        card.add(textPanel, java.awt.BorderLayout.CENTER);
+        card.add(iconLbl,   java.awt.BorderLayout.EAST);
+    }
+
+    private void initCustomComponents() {
+        // Use BorderLayout for pnBieuDo to host our custom RevenueChartPanel cleanly
+        pnBieuDo.setLayout(new java.awt.BorderLayout());
+        
+        // Adjust the header label spacing
+        jLabel2.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 14));
+        jLabel2.setForeground(new java.awt.Color(71, 85, 105)); // Slate-600
+        jLabel2.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        pnBieuDo.add(jLabel2, java.awt.BorderLayout.NORTH);
+        
+        // Add chart
+        revenueChart = new Custom_Component.RevenueChartPanel();
+        pnBieuDo.add(revenueChart, java.awt.BorderLayout.CENTER);
+        
+        pnBieuDo.revalidate();
+        pnBieuDo.repaint();
+    }
+
+    private void centerTableColumns(javax.swing.JTable table) {
+        javax.swing.table.DefaultTableCellRenderer centerRenderer = new javax.swing.table.DefaultTableCellRenderer();
+        centerRenderer.setHorizontalAlignment(javax.swing.JLabel.CENTER);
+        for (int i = 0; i < table.getColumnCount(); i++) {
+            table.getColumnModel().getColumn(i).setCellRenderer(centerRenderer);
+        }
+    }
+
+    private String formatCurrency(double value) {
+        java.text.DecimalFormat formatter = new java.text.DecimalFormat("#,###");
+        return formatter.format(value) + " VNĐ";
+    }
+
+    public void updateCards(double todayRevenue, double thisMonthRevenue, int newOrders, int pendingOrders) {
+        // Today Revenue
+        lblDoanhThu.setText(formatCurrency(todayRevenue));
+        
+        // Month Revenue (card3 / lblDonMoi)
+        lblDonMoi.setText(formatCurrency(thisMonthRevenue));
+        
+        // New Orders (card4 / lblSpBan)
+        lblSpBan.setText(String.valueOf(newOrders));
+        
+        // Pending Orders (card5 / lblDonCho)
+        lblDonCho.setText(String.valueOf(pendingOrders));
+        if (pendingOrders > 10) {
+            lblDonCho.setForeground(new java.awt.Color(239, 68, 68)); // Red-500
+        } else if (pendingOrders > 0) {
+            lblDonCho.setForeground(new java.awt.Color(245, 158, 11)); // Amber-500
+        } else {
+            lblDonCho.setForeground(new java.awt.Color(34, 197, 94)); // Green-500
+        }
+        
+        // Update footers with dynamic current time
+        String timeStr = "Cập nhật: " + java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
+        jLabel3.setText(timeStr);
+        jLabel9.setText(timeStr);
+        jLabel12.setText(timeStr);
+        jLabel15.setText(timeStr);
+    }
+
+    public void updateChart(java.util.Map<String, Double> weeklyRevenue) {
+        if (revenueChart != null) {
+            revenueChart.setData(weeklyRevenue);
+        }
+    }
+
+    public void updateLowStockTable(java.util.List<Object[]> lowStockProducts) {
+        listCanhBao.clear();
+        if (lowStockProducts != null) {
+            listCanhBao.addAll(lowStockProducts);
+        }
+        currentPageCanhBao = 1;
+        totalPagesCanhBao = (int) Math.ceil((double) listCanhBao.size() / rowsPerPageCanhBao);
+        if (totalPagesCanhBao == 0) {
+            totalPagesCanhBao = 1;
+        }
+        renderPageCanhBao();
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel ChuyenPage1;

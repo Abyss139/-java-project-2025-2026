@@ -63,11 +63,117 @@ public class DonHangController {
             return;
         }
 
+        String keyword = view.myTextField1.getText();
+        String trangThaiDon = view.cbxDonhang.getSelectedItem().toString();
+        String trangThaiThanhToan = view.cbxThanhtoan.getSelectedItem().toString();
+
         try {
-            // Chỗ này sau này chèn logic xuất file Excel
-            JOptionPane.showMessageDialog(view, "Xuất file Excel thành công!", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+            List<Object[]> detailedData = service.getDetailedOrdersForExport(keyword, trangThaiDon, trangThaiThanhToan);
+            if (detailedData.isEmpty()) {
+                JOptionPane.showMessageDialog(view, "Không tìm thấy chi tiết đơn hàng nào để xuất!", "Thông báo", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            javax.swing.JFileChooser fileChooser = new javax.swing.JFileChooser();
+            fileChooser.setDialogTitle("Lưu báo cáo chi tiết đơn hàng");
+            fileChooser.setSelectedFile(new java.io.File("BaoCaoChiTietDonHang_" + java.time.LocalDate.now() + ".csv"));
+
+            int userSelection = fileChooser.showSaveDialog(view);
+            if (userSelection == javax.swing.JFileChooser.APPROVE_OPTION) {
+                java.io.File fileToSave = fileChooser.getSelectedFile();
+                try (java.io.BufferedWriter bw = new java.io.BufferedWriter(new java.io.OutputStreamWriter(new java.io.FileOutputStream(fileToSave), java.nio.charset.StandardCharsets.UTF_8))) {
+                    // Ghi UTF-8 BOM để Excel hiển thị đúng tiếng Việt
+                    bw.write('\ufeff');
+
+                    // Header
+                    bw.write("Mã đơn hàng,Khách hàng,Người nhận,Số điện thoại,Địa chỉ giao hàng,Ngày đặt,Tổng tiền đơn hàng,Trạng thái đơn hàng,Trạng thái thanh toán,Phương thức thanh toán,Tên sản phẩm,Đơn giá,Số lượng,Thành tiền\n");
+
+                    // Rows
+                    for (Object[] row : detailedData) {
+                        StringBuilder line = new StringBuilder();
+                        for (int i = 0; i < row.length; i++) {
+                            Object val = row[i];
+                            String cell = "";
+                            if (val != null) {
+                                if (i == 7) {
+                                    // Trạng thái đơn hàng
+                                    cell = translateOrderStatus(val.toString());
+                                } else if (i == 8) {
+                                    // Trạng thái thanh toán
+                                    cell = translatePaymentStatus(val.toString());
+                                } else if (i == 9) {
+                                    // Phương thức thanh toán
+                                    cell = translatePaymentMethod(val.toString());
+                                } else if (val instanceof java.util.Date || val instanceof java.sql.Timestamp) {
+                                    // Format Date/Timestamp
+                                    java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                                    cell = sdf.format(val);
+                                } else if (i == 6) {
+                                    // Tổng tiền đơn hàng
+                                    cell = String.format("%.0f", (Double) val);
+                                } else if (i == 11) {
+                                    // Đơn giá sản phẩm
+                                    cell = String.format("%.0f", (Double) val);
+                                } else if (i == 13) {
+                                    // Thành tiền sản phẩm
+                                    cell = String.format("%.0f", (Double) val);
+                                } else {
+                                    cell = val.toString();
+                                }
+                            }
+                            
+                            // Escape CSV special characters
+                            cell = cell.replace("\"", "\"\"");
+                            if (cell.contains(",") || cell.contains("\n") || cell.contains("\"")) {
+                                cell = "\"" + cell + "\"";
+                            }
+                            line.append(cell);
+                            if (i < row.length - 1) {
+                                line.append(",");
+                            }
+                        }
+                        bw.write(line.toString() + "\n");
+                    }
+                    JOptionPane.showMessageDialog(view, "Xuất báo cáo đơn hàng chi tiết thành công!", "Thành công", JOptionPane.INFORMATION_MESSAGE);
+                }
+            }
         } catch (Exception e) {
+            e.printStackTrace();
             JOptionPane.showMessageDialog(view, "Có lỗi khi xuất file: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private String translateOrderStatus(String status) {
+        if (status == null) return "";
+        switch (status.toUpperCase()) {
+            case "PENDING": return "Chờ xử lý";
+            case "CONFIRMED": return "Đã xác nhận";
+            case "PROCESSING": return "Đang chuẩn bị";
+            case "SHIPPING": return "Đang giao hàng";
+            case "DELIVERED": return "Đã giao hàng";
+            case "CANCELLED": return "Đã hủy";
+            default: return status;
+        }
+    }
+
+    private String translatePaymentStatus(String status) {
+        if (status == null) return "";
+        switch (status.toUpperCase()) {
+            case "PENDING": return "Chờ thanh toán";
+            case "SUCCESS": return "Thành công";
+            case "FAILED": return "Thất bại";
+            case "REFUNDED": return "Đã hoàn tiền";
+            default: return status;
+        }
+    }
+
+    private String translatePaymentMethod(String method) {
+        if (method == null || "-".equals(method)) return "";
+        switch (method.toUpperCase()) {
+            case "CASH": return "Tiền mặt";
+            case "BANKING": return "Chuyển khoản";
+            case "MOMO": return "Ví MoMo";
+            default: return method;
         }
     }
     public void updateOrderStatus(int orderId, String newStatus, String oldStatus) {
@@ -159,6 +265,7 @@ public class DonHangController {
                     info[2] != null ? info[2].toString() : "", // SĐT
                     info[3] != null ? info[3].toString() : "", // Địa chỉ
                     info[4] != null ? info[4].toString() : "", // Tổng tiền
+                    info[5] != null ? info[5].toString() : "", // Phương thức thanh toán
                     details                                    // List danh sách sản phẩm
                 );
 

@@ -20,7 +20,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
     public int currentPagePro = 1;
     public int totalPagesPro = 1;
     private boolean isRenderingPro = false;
-
+    
     public panelKhuyenmai() {
         initComponents();
 
@@ -41,6 +41,9 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         }
 
         rowSorter = new javax.swing.table.TableRowSorter<>(tblCoupon.getModel());
+        for (int i = 0; i < tblCoupon.getModel().getColumnCount(); i++) {
+            rowSorter.setSortable(i, false);
+        }
         tblCoupon.setRowSorter(rowSorter);
         tblPromotion.getTableHeader().setBorder(javax.swing.BorderFactory.createEmptyBorder());
         tblPromotion.setBackground(java.awt.Color.WHITE);
@@ -58,7 +61,53 @@ public class panelKhuyenmai extends javax.swing.JPanel {
             tblPromotion.getParent().setBackground(java.awt.Color.WHITE);
         }
         javax.swing.table.TableRowSorter<javax.swing.table.TableModel> rowSorterPro = new javax.swing.table.TableRowSorter<>(tblPromotion.getModel());
+        for (int i = 0; i < tblPromotion.getModel().getColumnCount(); i++) {
+            rowSorterPro.setSortable(i, false);
+        }
         tblPromotion.setRowSorter(rowSorterPro);
+
+        // Style Coupon/Promotion buttons programmatically
+        java.awt.Color greenColor = new java.awt.Color(34, 197, 94);   // #22C55E
+        java.awt.Color orangeColor = new java.awt.Color(249, 115, 22); // #F97316
+        java.awt.Color redColor = new java.awt.Color(239, 68, 68);     // #EF4444
+        java.awt.Color whiteColor = java.awt.Color.WHITE;
+        java.awt.Font btnFont = new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12);
+        
+        // Coupon buttons
+        btnAdd.putClientProperty("JButton.arc", 15);
+        btnAdd.setBackground(greenColor);
+        btnAdd.setForeground(whiteColor);
+        btnAdd.setFont(btnFont);
+        
+        btnChange.putClientProperty("JButton.arc", 15);
+        btnChange.setBackground(orangeColor);
+        btnChange.setForeground(whiteColor);
+        btnChange.setFont(btnFont);
+        
+        btnDelete.putClientProperty("JButton.arc", 15);
+        btnDelete.setBackground(redColor);
+        btnDelete.setForeground(whiteColor);
+        btnDelete.setFont(btnFont);
+        
+        // Promotion buttons
+        btnAddPro.putClientProperty("JButton.arc", 15);
+        btnAddPro.setBackground(greenColor);
+        btnAddPro.setForeground(whiteColor);
+        btnAddPro.setFont(btnFont);
+        
+        btnChangePro.putClientProperty("JButton.arc", 15);
+        btnChangePro.setBackground(orangeColor);
+        btnChangePro.setForeground(whiteColor);
+        btnChangePro.setFont(btnFont);
+        
+        btnDeletePro.putClientProperty("JButton.arc", 15);
+        btnDeletePro.setBackground(redColor);
+        btnDeletePro.setForeground(whiteColor);
+        btnDeletePro.setFont(btnFont);
+
+        // Apply BadgeRenderer to Status columns
+        tblCoupon.getColumnModel().getColumn(8).setCellRenderer(new BadgeRenderer());
+        tblPromotion.getColumnModel().getColumn(4).setCellRenderer(new BadgeRenderer());
 
         controller = new KhuyenMaiController(this);
         setupStatusCellEditor();
@@ -166,6 +215,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jLayeredPane1 = new javax.swing.JLayeredPane();
         jPanel2 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
@@ -184,7 +234,6 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         cbxKhuyenmai = new javax.swing.JComboBox<>();
         btnAdd = new javax.swing.JButton();
         btnChange = new javax.swing.JButton();
-        jLabel4 = new javax.swing.JLabel();
         panelPromotion = new javax.swing.JPanel();
         ChuyenPageSp1 = new javax.swing.JPanel();
         btnPrev1 = new javax.swing.JButton();
@@ -199,6 +248,17 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         cbxKhuyenmai1 = new javax.swing.JComboBox<>();
         btnAddPro = new javax.swing.JButton();
         btnChangePro = new javax.swing.JButton();
+
+        javax.swing.GroupLayout jLayeredPane1Layout = new javax.swing.GroupLayout(jLayeredPane1);
+        jLayeredPane1.setLayout(jLayeredPane1Layout);
+        jLayeredPane1Layout.setHorizontalGroup(
+            jLayeredPane1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 100, Short.MAX_VALUE)
+        );
+        jLayeredPane1Layout.setVerticalGroup(
+            jLayeredPane1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 100, Short.MAX_VALUE)
+        );
 
         jPanel2.setBackground(new java.awt.Color(255, 255, 255));
 
@@ -244,7 +304,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         btnPrev.setText("<");
         btnPrev.addActionListener(this::btnPrevActionPerformed);
 
-        lblPage.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
+        lblPage.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         lblPage.setText("Trang 1 / 1");
 
         btnNext.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
@@ -278,7 +338,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         btnDelete.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnDelete.setForeground(new java.awt.Color(255, 255, 255));
         btnDelete.setText("Xoá Mã");
-        btnDelete.setPreferredSize(new java.awt.Dimension(120, 35));
+        btnDelete.setPreferredSize(new java.awt.Dimension(100, 35));
         btnDelete.addActionListener(this::btnDeleteActionPerformed);
 
         jLabel6.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
@@ -290,9 +350,8 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Resource/search.png"))); // NOI18N
 
         jScrollPane1.setBorder(null);
-        jScrollPane1.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_ALWAYS);
 
-        tblCoupon.setFont(new java.awt.Font("SansSerif", 0, 14)); // NOI18N
+        tblCoupon.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblCoupon.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null, null, null, null},
@@ -332,7 +391,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
             tblCoupon.getColumnModel().getColumn(8).setResizable(false);
         }
 
-        cbxKhuyenmai.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        cbxKhuyenmai.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         cbxKhuyenmai.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "ACTIVE", "CANCELLED", "EXPIRED", "UPCOMING" }));
         cbxKhuyenmai.addActionListener(this::cbxKhuyenmaiActionPerformed);
 
@@ -340,7 +399,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         btnAdd.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnAdd.setForeground(new java.awt.Color(255, 255, 255));
         btnAdd.setText("Thêm Mã");
-        btnAdd.setPreferredSize(new java.awt.Dimension(120, 35));
+        btnAdd.setPreferredSize(new java.awt.Dimension(100, 35));
         btnAdd.addActionListener(this::btnAddActionPerformed);
 
         btnChange.setBackground(new java.awt.Color(255, 102, 0));
@@ -349,9 +408,6 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         btnChange.setText("Sửa Mã");
         btnChange.setPreferredSize(new java.awt.Dimension(100, 35));
         btnChange.addActionListener(this::btnChangeActionPerformed);
-
-        jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        jLabel4.setText("Danh sách các Coupon hiện đang có trong hệ thống:");
 
         javax.swing.GroupLayout panelCouponLayout = new javax.swing.GroupLayout(panelCoupon);
         panelCoupon.setLayout(panelCouponLayout);
@@ -363,55 +419,40 @@ public class panelKhuyenmai extends javax.swing.JPanel {
                 .addGroup(panelCouponLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCouponLayout.createSequentialGroup()
                         .addComponent(jLabel3)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(myTextField1, javax.swing.GroupLayout.DEFAULT_SIZE, 383, Short.MAX_VALUE)
-                        .addGap(18, 18, 18)
+                        .addGap(0, 0, 0)
                         .addGroup(panelCouponLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                             .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 107, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(cbxKhuyenmai, javax.swing.GroupLayout.PREFERRED_SIZE, 107, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnAdd, javax.swing.GroupLayout.PREFERRED_SIZE, 132, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(panelCouponLayout.createSequentialGroup()
+                                .addComponent(myTextField1, javax.swing.GroupLayout.DEFAULT_SIZE, 441, Short.MAX_VALUE)
+                                .addGap(12, 12, 12)
+                                .addComponent(cbxKhuyenmai, javax.swing.GroupLayout.PREFERRED_SIZE, 107, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnAdd, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnDelete, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnChange, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(12, 12, 12))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCouponLayout.createSequentialGroup()
                         .addComponent(ChuyenPageSp, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addContainerGap())))
-            .addGroup(panelCouponLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel4)
-                .addGap(0, 0, Short.MAX_VALUE))
         );
-
-        panelCouponLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {btnAdd, btnChange, btnDelete});
-
         panelCouponLayout.setVerticalGroup(
             panelCouponLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelCouponLayout.createSequentialGroup()
-                .addGroup(panelCouponLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(panelCouponLayout.createSequentialGroup()
-                        .addGap(27, 27, 27)
-                        .addGroup(panelCouponLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
-                            .addComponent(jLabel3)
-                            .addGroup(panelCouponLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                .addComponent(btnAdd, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(btnDelete, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(btnChange, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelCouponLayout.createSequentialGroup()
-                        .addContainerGap()
-                        .addGroup(panelCouponLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(panelCouponLayout.createSequentialGroup()
-                                .addComponent(jLabel6)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(cbxKhuyenmai, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addComponent(myTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addContainerGap()
+                .addComponent(jLabel6)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelCouponLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(jLabel3)
+                    .addComponent(myTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnAdd, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnDelete, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cbxKhuyenmai, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnChange, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabel4)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 213, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                .addGap(18, 18, 18)
                 .addComponent(ChuyenPageSp, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
@@ -426,7 +467,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         btnPrev1.setText("<");
         btnPrev1.addActionListener(this::btnPrev1ActionPerformed);
 
-        lblPage1.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
+        lblPage1.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         lblPage1.setText("Trang 1 / 1");
 
         btnNext1.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
@@ -456,13 +497,13 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         );
 
         btnDeletePro.setBackground(new java.awt.Color(0, 153, 153));
-        btnDeletePro.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        btnDeletePro.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnDeletePro.setForeground(new java.awt.Color(255, 255, 255));
         btnDeletePro.setText("Xoá Promotion");
         btnDeletePro.setPreferredSize(new java.awt.Dimension(120, 35));
         btnDeletePro.addActionListener(this::btnDeleteProActionPerformed);
 
-        jLabel11.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        jLabel11.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jLabel11.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel11.setText("Trạng thái Khuyến mãi");
 
@@ -472,7 +513,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
 
         jScrollPane5.setBorder(null);
 
-        tblPromotion.setFont(new java.awt.Font("SansSerif", 0, 14)); // NOI18N
+        tblPromotion.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblPromotion.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null},
@@ -488,7 +529,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
                 java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class
             };
             boolean[] canEdit = new boolean [] {
-                false, false, false, true, true, true
+                false, false, false, true, true, false
             };
 
             public Class getColumnClass(int columnIndex) {
@@ -509,19 +550,19 @@ public class panelKhuyenmai extends javax.swing.JPanel {
             tblPromotion.getColumnModel().getColumn(5).setResizable(false);
         }
 
-        cbxKhuyenmai1.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        cbxKhuyenmai1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         cbxKhuyenmai1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "ACTIVE", "CANCELLED", "EXPIRED", "UPCOMING" }));
         cbxKhuyenmai1.addActionListener(this::cbxKhuyenmai1ActionPerformed);
 
         btnAddPro.setBackground(new java.awt.Color(0, 51, 204));
-        btnAddPro.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        btnAddPro.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnAddPro.setForeground(new java.awt.Color(255, 255, 255));
         btnAddPro.setText("Thêm Promotion");
         btnAddPro.setPreferredSize(new java.awt.Dimension(120, 35));
         btnAddPro.addActionListener(this::btnAddProActionPerformed);
 
         btnChangePro.setBackground(new java.awt.Color(255, 102, 0));
-        btnChangePro.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        btnChangePro.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnChangePro.setForeground(new java.awt.Color(255, 255, 255));
         btnChangePro.setText("Sửa Promotion");
         btnChangePro.setPreferredSize(new java.awt.Dimension(120, 35));
@@ -531,15 +572,19 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         panelPromotion.setLayout(panelPromotionLayout);
         panelPromotionLayout.setHorizontalGroup(
             panelPromotionLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, 944, Short.MAX_VALUE)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelPromotionLayout.createSequentialGroup()
-                .addComponent(jLabel12)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(myTextField2, javax.swing.GroupLayout.DEFAULT_SIZE, 394, Short.MAX_VALUE)
-                .addGap(18, 18, 18)
-                .addGroup(panelPromotionLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel11)
-                    .addComponent(cbxKhuyenmai1, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(12, 12, 12)
+                .addComponent(jLabel12)
+                .addGap(0, 0, 0)
+                .addGroup(panelPromotionLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jLabel11)
+                    .addGroup(panelPromotionLayout.createSequentialGroup()
+                        .addComponent(myTextField2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGap(18, 18, 18)
+                        .addComponent(cbxKhuyenmai1, javax.swing.GroupLayout.PREFERRED_SIZE, 107, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(8, 8, 8)))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnAddPro, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnDeletePro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -550,30 +595,33 @@ public class panelKhuyenmai extends javax.swing.JPanel {
                 .addGap(0, 0, Short.MAX_VALUE)
                 .addComponent(ChuyenPageSp1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
-            .addComponent(jScrollPane5, javax.swing.GroupLayout.Alignment.TRAILING)
         );
         panelPromotionLayout.setVerticalGroup(
             panelPromotionLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(panelPromotionLayout.createSequentialGroup()
                 .addGroup(panelPromotionLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(panelPromotionLayout.createSequentialGroup()
-                        .addGap(23, 23, 23)
-                        .addComponent(jLabel12))
-                    .addGroup(panelPromotionLayout.createSequentialGroup()
-                        .addGap(23, 23, 23)
-                        .addGroup(panelPromotionLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(btnDeletePro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnAddPro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnChangePro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(myTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(panelPromotionLayout.createSequentialGroup()
-                        .addGap(18, 18, 18)
+                        .addContainerGap()
                         .addComponent(jLabel11)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(1, 1, 1)
+                        .addGroup(panelPromotionLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                            .addComponent(jLabel12)
+                            .addComponent(myTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(panelPromotionLayout.createSequentialGroup()
+                        .addGap(26, 26, 26)
+                        .addComponent(btnChangePro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelPromotionLayout.createSequentialGroup()
+                        .addGap(26, 26, 26)
+                        .addComponent(btnAddPro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelPromotionLayout.createSequentialGroup()
+                        .addGap(26, 26, 26)
+                        .addComponent(btnDeletePro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelPromotionLayout.createSequentialGroup()
+                        .addGap(32, 32, 32)
                         .addComponent(cbxKhuyenmai1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(22, 22, 22)
-                .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, 229, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, 214, Short.MAX_VALUE)
+                .addGap(18, 18, 18)
                 .addComponent(ChuyenPageSp1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
@@ -704,8 +752,8 @@ public class panelKhuyenmai extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel6;
+    private javax.swing.JLayeredPane jLayeredPane1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane5;
@@ -719,4 +767,93 @@ public class panelKhuyenmai extends javax.swing.JPanel {
     public javax.swing.JTable tblCoupon;
     public javax.swing.JTable tblPromotion;
     // End of variables declaration//GEN-END:variables
+
+    public static class BadgeRenderer extends javax.swing.table.DefaultTableCellRenderer {
+        @Override
+        public java.awt.Component getTableCellRendererComponent(javax.swing.JTable table, Object value,
+                boolean isSelected, boolean hasFocus, int row, int column) {
+            java.awt.Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+            if (value == null) return c;
+            
+            String text = value.toString().trim();
+            java.awt.Color bg = java.awt.Color.WHITE;
+            java.awt.Color fg = java.awt.Color.BLACK;
+            
+            switch (text.toUpperCase()) {
+                case "DELIVERED":
+                case "SUCCESS":
+                case "ACTIVE":
+                    bg = new java.awt.Color(220, 252, 231); // Light Green
+                    fg = new java.awt.Color(21, 128, 61);    // Dark Green
+                    break;
+                case "CANCELLED":
+                case "FAILED":
+                case "EXPIRED":
+                    bg = new java.awt.Color(254, 226, 226); // Light Red
+                    fg = new java.awt.Color(185, 28, 28);    // Dark Red
+                    break;
+                case "PENDING":
+                    bg = new java.awt.Color(239, 246, 255); // Light Blue
+                    fg = new java.awt.Color(29, 78, 216);    // Dark Blue
+                    break;
+                case "CONFIRMED":
+                    bg = new java.awt.Color(237, 233, 254); // Light Purple/Indigo
+                    fg = new java.awt.Color(109, 40, 217);   // Dark Purple/Indigo
+                    break;
+                case "PROCESSING":
+                    bg = new java.awt.Color(255, 237, 213); // Light Orange
+                    fg = new java.awt.Color(194, 65, 12);    // Dark Orange
+                    break;
+                case "SHIPPING":
+                    bg = new java.awt.Color(254, 249, 195); // Light Yellow
+                    fg = new java.awt.Color(133, 77, 14);    // Dark Yellow
+                    break;
+                case "REFUNDED":
+                    bg = new java.awt.Color(243, 232, 255); // Light Purple
+                    fg = new java.awt.Color(109, 40, 217);   // Dark Purple
+                    break;
+                case "UPCOMING":
+                    bg = new java.awt.Color(204, 251, 241); // Light Teal
+                    fg = new java.awt.Color(15, 118, 110);   // Dark Teal
+                    break;
+                default:
+                    bg = new java.awt.Color(243, 244, 246); // Light Grey
+                    fg = new java.awt.Color(75, 85, 99);     // Dark Grey
+                    break;
+            }
+            
+            final boolean isSel = isSelected;
+            final javax.swing.JTable tbl = table;
+            
+            javax.swing.JLabel lbl = new javax.swing.JLabel(text) {
+                @Override
+                protected void paintComponent(java.awt.Graphics g) {
+                    java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                    g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                    
+                    // Fill cell background
+                    if (isSel) {
+                        g2.setColor(tbl.getSelectionBackground());
+                    } else {
+                        g2.setColor(tbl.getBackground());
+                    }
+                    g2.fillRect(0, 0, getWidth(), getHeight());
+                    
+                    // Draw badge background
+                    g2.setColor(getBackground());
+                    g2.fillRoundRect(8, 10, getWidth() - 16, getHeight() - 20, 12, 12);
+                    
+                    g2.dispose();
+                    super.paintComponent(g);
+                }
+            };
+            
+            lbl.setHorizontalAlignment(javax.swing.JLabel.CENTER);
+            lbl.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12));
+            lbl.setForeground(fg);
+            lbl.setBackground(bg);
+            lbl.setOpaque(false);
+            return lbl;
+        }
+    }
 }
