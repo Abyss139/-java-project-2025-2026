@@ -18,6 +18,7 @@ public class CustomerManageModel {
     private String fullName;
     private String email;
     private String phoneNumber;
+    private String address;
     private Date birth;
     private String gender;
     private int orderCount;      // Số đơn hàng đã mua
@@ -124,10 +125,18 @@ public class CustomerManageModel {
         this.userId = userId;
     }
 
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
     public String toString() {
         if (this.phoneNumber == null || this.phoneNumber.trim().isEmpty() || this.phoneNumber.equals("0000000000")) {
             return this.fullName;
         }
-        return this.fullName + " (" + this.phoneNumber + ")";
+        return this.phoneNumber + " (" + this.fullName + ")";
     }
 }

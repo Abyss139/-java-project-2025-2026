@@ -25,7 +25,7 @@ public class CustomerDAO {
     public List<CustomerManageModel> getAllCustomers() {
         List<CustomerManageModel> list = new ArrayList<>();
         String sql = "SELECT "
-                + "    u.USER_ID, a.ACCOUNT_ID, a.USERNAME, u.FULL_NAME, u.EMAIL, u.PHONE_NUMBER, u.BIRTH, u.GENDER, "
+                + "    u.USER_ID, a.ACCOUNT_ID, a.USERNAME, u.FULL_NAME, u.EMAIL, u.PHONE_NUMBER, u.ADDRESS ,u.BIRTH, u.GENDER, "
                 + "    COUNT(o.ORDER_ID) AS ORDER_COUNT, "
                 + "    NVL(SUM(o.TOTAL), 0) AS TOTAL_SPENT, "
                 + "    NVL(lp.TOTAL_POINTS, 0) AS LOYALTY_POINTS, "
@@ -35,7 +35,7 @@ public class CustomerDAO {
                 + "LEFT JOIN ORDERS o ON u.USER_ID = o.USER_ID AND o.STATUS = 'DELIVERED' AND o.IS_DELETED = 0 "
                 + "LEFT JOIN LOYALTY_POINT lp ON u.USER_ID = lp.USER_ID "
                 + "WHERE a.IS_DELETED = 0 AND u.IS_DELETED = 0 AND u.USER_TYPE = 'CUSTOMER' "
-                + "GROUP BY u.USER_ID, a.ACCOUNT_ID, a.USERNAME, u.FULL_NAME, u.EMAIL, u.PHONE_NUMBER, u.BIRTH, u.GENDER, a.STATUS, lp.TOTAL_POINTS "
+                + "GROUP BY u.USER_ID, a.ACCOUNT_ID, a.USERNAME, u.FULL_NAME, u.EMAIL, u.PHONE_NUMBER,u.ADDRESS, u.BIRTH, u.GENDER, a.STATUS, lp.TOTAL_POINTS "
                 + "ORDER BY a.ACCOUNT_ID DESC";
 
         try (Connection con = config.ConnectionUtils.getMyConnection(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
@@ -50,6 +50,7 @@ public class CustomerDAO {
                 cus.setFullName(rs.getString("FULL_NAME"));
                 cus.setEmail(rs.getString("EMAIL"));
                 cus.setPhoneNumber(rs.getString("PHONE_NUMBER"));
+                cus.setAddress(rs.getString("ADDRESS"));
                 cus.setBirth(rs.getDate("BIRTH"));
                 cus.setGender(rs.getString("GENDER"));
                 cus.setOrderCount(rs.getInt("ORDER_COUNT"));

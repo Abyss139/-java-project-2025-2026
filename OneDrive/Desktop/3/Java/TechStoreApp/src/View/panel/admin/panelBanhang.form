@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 
-<Form version="1.3" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
+<Form version="1.5" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
   <AuxValues>
     <AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/>
     <AuxValue name="FormSettings_autoSetComponentName" type="java.lang.Boolean" value="false"/>
@@ -266,11 +266,11 @@
                   <Group type="103" groupAlignment="0" attributes="0">
                       <Component id="jScrollPane1" alignment="0" pref="850" max="32767" attributes="0"/>
                       <Group type="102" alignment="1" attributes="0">
-                          <Component id="btnRemove2" min="-2" max="-2" attributes="0"/>
+                          <Component id="btnRemove" min="-2" max="-2" attributes="0"/>
                           <EmptySpace max="32767" attributes="0"/>
-                          <Component id="btnRemove1" min="-2" max="-2" attributes="0"/>
+                          <Component id="btnAddAmount" min="-2" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
-                          <Component id="btnRemove3" min="-2" max="-2" attributes="0"/>
+                          <Component id="btnRemoveAmount" min="-2" max="-2" attributes="0"/>
                       </Group>
                   </Group>
                   <EmptySpace max="-2" attributes="0"/>
@@ -283,9 +283,9 @@
                   <Component id="jScrollPane1" pref="0" max="32767" attributes="0"/>
                   <EmptySpace type="unrelated" max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="3" attributes="0">
-                      <Component id="btnRemove1" alignment="3" min="-2" max="-2" attributes="0"/>
-                      <Component id="btnRemove2" alignment="3" min="-2" max="-2" attributes="0"/>
-                      <Component id="btnRemove3" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="btnAddAmount" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="btnRemove" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="btnRemoveAmount" alignment="3" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace min="-2" pref="14" max="-2" attributes="0"/>
               </Group>
@@ -347,7 +347,7 @@
             </Component>
           </SubComponents>
         </Container>
-        <Component class="Custom_Component.MyButton" name="btnRemove1">
+        <Component class="Custom_Component.MyButton" name="btnAddAmount">
           <Properties>
             <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="0" green="66" red="ff" type="rgb"/>
@@ -367,10 +367,10 @@
             </Property>
           </Properties>
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRemove1ActionPerformed"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnAddAmountActionPerformed"/>
           </Events>
         </Component>
-        <Component class="Custom_Component.MyButton" name="btnRemove2">
+        <Component class="Custom_Component.MyButton" name="btnRemove">
           <Properties>
             <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="3c" green="4c" red="e7" type="rgb"/>
@@ -390,10 +390,10 @@
             </Property>
           </Properties>
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRemove2ActionPerformed"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRemoveActionPerformed"/>
           </Events>
         </Component>
-        <Component class="Custom_Component.MyButton" name="btnRemove3">
+        <Component class="Custom_Component.MyButton" name="btnRemoveAmount">
           <Properties>
             <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="0" green="66" red="ff" type="rgb"/>
@@ -413,7 +413,7 @@
             </Property>
           </Properties>
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRemove3ActionPerformed"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRemoveAmountActionPerformed"/>
           </Events>
         </Component>
       </SubComponents>
@@ -440,7 +440,7 @@
                       <Component id="lblTongTienHang" max="32767" attributes="0"/>
                       <Component id="lblGiamGia" alignment="0" max="32767" attributes="0"/>
                       <Component id="lblTongThanhToan" alignment="0" max="32767" attributes="0"/>
-                      <Component id="jButton1" alignment="1" max="32767" attributes="0"/>
+                      <Component id="btnSubmit" alignment="1" max="32767" attributes="0"/>
                       <Group type="102" attributes="0">
                           <Component id="txtMaGiamGia" max="32767" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
@@ -509,7 +509,7 @@
                   <EmptySpace max="-2" attributes="0"/>
                   <Component id="lblTongThanhToan" min="-2" max="-2" attributes="0"/>
                   <EmptySpace pref="220" max="32767" attributes="0"/>
-                  <Component id="jButton1" min="-2" pref="148" max="-2" attributes="0"/>
+                  <Component id="btnSubmit" min="-2" pref="148" max="-2" attributes="0"/>
                   <EmptySpace max="-2" attributes="0"/>
               </Group>
           </Group>
@@ -664,7 +664,7 @@
             <Property name="text" type="java.lang.String" value="Vui l&#xf2;ng &#xe1;p voucher (n&#x1ebf;u c&#xf3;)"/>
           </Properties>
         </Component>
-        <Component class="javax.swing.JButton" name="jButton1">
+        <Component class="javax.swing.JButton" name="btnSubmit">
           <Properties>
             <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="66" green="0" red="0" type="rgb"/>
@@ -677,6 +677,9 @@
             </Property>
             <Property name="text" type="java.lang.String" value="X&#xc1;C NH&#x1eac;N THANH TO&#xc1;N"/>
           </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnSubmitActionPerformed"/>
+          </Events>
         </Component>
       </SubComponents>
     </Container>

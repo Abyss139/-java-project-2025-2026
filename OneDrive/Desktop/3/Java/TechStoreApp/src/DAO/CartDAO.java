@@ -264,4 +264,35 @@ public class CartDAO {
         return list;
     }
 
+    public boolean deleteCartItemByProduct(int productId) {
+        String sql = "DELETE FROM CART_ITEM WHERE PRODUCT_ID = ?";
+        try (Connection con = ConnectionUtils.getMyConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, productId);
+            return ps.executeUpdate() > 0;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public boolean updateCartItemQuantity(int productId, int thayDoiSoLuong) {
+        String sql = "UPDATE CART_ITEM c "
+                + "SET c.QUANTITY = c.QUANTITY + ?, "
+                + "    c.TOTAL = (c.QUANTITY + ?) * (SELECT p.PRICE FROM PRODUCT p WHERE p.PRODUCT_ID = c.PRODUCT_ID) "
+                + "WHERE c.PRODUCT_ID = ?";
+
+        try (Connection con = ConnectionUtils.getMyConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, thayDoiSoLuong);
+            ps.setInt(2, thayDoiSoLuong);
+            ps.setInt(3, productId);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 }

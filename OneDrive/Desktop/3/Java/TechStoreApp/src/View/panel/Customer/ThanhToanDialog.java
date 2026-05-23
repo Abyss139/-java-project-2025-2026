@@ -433,7 +433,7 @@ public class ThanhToanDialog extends javax.swing.JDialog {
 
                 orderDAO.updateOrderStatus(this.currentOrderId, "CANCELLED");
 
-                JOptionPane.showMessageDialog(this, "Đã hủy giao dịch thành công. Các món ăn vẫn được giữ lại trong giỏ hàng của bạn.");
+                JOptionPane.showMessageDialog(this, "Đã hủy giao dịch thành công. Các món hàng vẫn được giữ lại trong giỏ hàng của bạn.");
 
                 // 3. Đóng màn hình QR hiện tại
                 this.dispose();
