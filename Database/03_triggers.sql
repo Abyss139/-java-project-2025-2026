@@ -165,7 +165,7 @@ BEGIN
     -- Chỉ kích hoạt khi đơn hàng chính thức chuyển sang trạng thái DELIVERED
     IF :NEW.STATUS = 'DELIVERED' AND :OLD.STATUS <> 'DELIVERED' THEN
 
-        -- 1. Lấy tổng điểm tích lũy hiện tại của khách hàng
+        -- Lấy tổng điểm tích lũy hiện tại của khách hàng
         BEGIN
             SELECT TOTAL_POINTS
             INTO   v_current_points
@@ -176,13 +176,13 @@ BEGIN
                 v_current_points := 0;
         END;
 
-        -- 2. Tính điểm cơ bản (100,000 VND = 1 điểm cơ bản)
+        -- Tính điểm cơ bản (100,000 VND = 1 điểm cơ bản)
         v_base_points := FLOOR(:NEW.TOTAL / 100000);
 
-        -- 3. Gọi Function của bạn để lấy chuỗi thông tin phân hạng hiện tại (TRƯỚC KHI CỘNG ĐIỂM)
+        -- Gọi Function của bạn để lấy chuỗi thông tin phân hạng hiện tại
         v_tier_info := fn_get_user_loyalty_tier(:NEW.USER_ID);
 
-        -- 4. Xác định hệ số nhân dựa trên từ khóa hạng chứa trong chuỗi kết quả trả về
+        -- Xác định hệ số nhân dựa trên từ khóa hạng chứa trong chuỗi kết quả trả về
         v_multiplier := CASE
                             WHEN v_tier_info LIKE 'KIM CƯƠNG%' THEN 3.0
                             WHEN v_tier_info LIKE 'VÀNG%'      THEN 2.0
@@ -190,11 +190,11 @@ BEGIN
                             ELSE                                    1.0
                         END;
 
-        -- 5. Tính toán số điểm thực tế nhận được sau khi nhân hệ số và tổng điểm mới
+        -- Tính toán số điểm thực tế nhận được sau khi nhân hệ số và tổng điểm mới
         v_final_points := FLOOR(v_base_points * v_multiplier);
         v_new_total    := v_current_points + v_final_points;
 
-        -- 6. Thực hiện cập nhật cộng dồn hoặc khởi tạo mới bản ghi điểm thưởng
+        -- Thực hiện cập nhật cộng dồn hoặc khởi tạo mới bản ghi điểm thưởng
         UPDATE LOYALTY_POINT
         SET    TOTAL_POINTS = v_new_total,
                UPDATED_AT   = SYSDATE
@@ -288,7 +288,7 @@ BEGIN
     END IF;
 END;
 /
-
+--trigger 12
 CREATE OR REPLACE TRIGGER TRG_PREVENT_DUPLICATE_REVIEW
 BEFORE INSERT ON REVIEW
 FOR EACH ROW
@@ -309,7 +309,7 @@ BEGIN
     END IF;
 END;
 /
-
+--trigger 13
 CREATE OR REPLACE TRIGGER TRG_AUTO_DEACTIVATE_EXPIRED_COUPON
 BEFORE INSERT OR UPDATE ON COUPON
 FOR EACH ROW
@@ -325,6 +325,88 @@ BEGIN
             'Không thể kích hoạt mã giảm giá "' || :NEW.CODE ||
             '"! Mã này đã hết hạn từ ngày ' ||
             TO_CHAR(:NEW.END_AT, 'DD/MM/YYYY') || '.');
+    END IF;
+END;
+/
+--trigger 14
+CREATE OR REPLACE TRIGGER TRG_LOCK_ACCOUNT_ON_CANCEL_ABUSE
+AFTER UPDATE OF STATUS ON ORDERS
+FOR EACH ROW
+DECLARE
+    v_cancel_count   NUMBER;
+    v_account_id     NUMBER(10);
+    v_username       VARCHAR2(50);
+BEGIN
+    -- Chỉ xử lý khi đơn vừa bị hủy (không phải từ DELIVERED, vì đó là hoàn trả hàng)
+    IF :NEW.STATUS = 'CANCELLED'
+       AND :OLD.STATUS NOT IN ('DELIVERED', 'CANCELLED') THEN
+
+        -- 1. Đếm số đơn bị hủy trong 7 ngày gần nhất của user này
+        SELECT COUNT(*)
+        INTO   v_cancel_count
+        FROM   ORDERS
+        WHERE  USER_ID    = :NEW.USER_ID
+          AND  IS_DELETED = 0
+          AND  STATUS     = 'CANCELLED'
+          AND  UPDATED_AT >= SYSDATE - 7;
+
+        -- 2. Nếu vượt ngưỡng 5 đơn hủy → khóa tài khoản
+        IF v_cancel_count >= 5 THEN
+
+            -- Lấy thông tin tài khoản để khóa
+            BEGIN
+                SELECT ACCOUNT_ID, USERNAME
+                INTO   v_account_id, v_username
+                FROM   ACCOUNT
+                WHERE  USER_ID    = :NEW.USER_ID
+                  AND  IS_DELETED = 0
+                  AND  ROWNUM     = 1;
+            EXCEPTION
+                WHEN NO_DATA_FOUND THEN RETURN; -- Không có account thì bỏ qua
+            END;
+
+            -- Khóa tài khoản (STATUS = 0)
+            UPDATE ACCOUNT
+            SET    STATUS     = 0,
+                   UPDATED_AT = SYSDATE
+            WHERE  ACCOUNT_ID = v_account_id;
+
+            -- Ghi log vào bảng token: thu hồi toàn bộ phiên đăng nhập hiện tại
+            UPDATE ACCOUNT_TOKEN
+            SET    IS_REVOKED = 'Y'
+            WHERE  ACCOUNT_ID  = v_account_id
+              AND  IS_REVOKED  = 'N'
+              AND  EXPIRES_AT  >= SYSDATE;
+
+            -- Raise thông báo để hệ thống backend bắt được
+            RAISE_APPLICATION_ERROR(-20100,
+                'Tài khoản "' || v_username || '" đã bị khóa tạm thời do hủy ' ||
+                v_cancel_count || ' đơn hàng trong vòng 7 ngày. ' ||
+                'Vui lòng liên hệ hỗ trợ để được mở khóa.');
+        END IF;
+
+    END IF;
+END;
+/
+
+-- Trigger 16: Tự động cập nhật trạng thái sản phẩm khi hết hàng --> tránh hiển thị sản phẩm
+CREATE OR REPLACE TRIGGER TRG_AUTO_DISABLE_OUT_OF_STOCK_PRODUCT
+AFTER UPDATE OF STOCK_QUANTITY ON PRODUCT
+FOR EACH ROW
+BEGIN
+    -- Khi tồn kho về 0 → tự động ẩn sản phẩm khỏi gian hàng
+    IF :NEW.STOCK_QUANTITY = 0 AND :OLD.STOCK_QUANTITY > 0 THEN
+        UPDATE PRODUCT
+        SET    STATUS     = 0,
+               UPDATED_AT = SYSDATE
+        WHERE  PRODUCT_ID = :NEW.PRODUCT_ID;
+
+    -- Khi nhập kho trở lại (từ 0 lên > 0) → tự động mở bán lại
+    ELSIF :NEW.STOCK_QUANTITY > 0 AND :OLD.STOCK_QUANTITY = 0 THEN
+        UPDATE PRODUCT
+        SET    STATUS     = 1,
+               UPDATED_AT = SYSDATE
+        WHERE  PRODUCT_ID = :NEW.PRODUCT_ID;
     END IF;
 END;
 /
