@@ -41,7 +41,7 @@ EXCEPTION
         RETURN NULL;
     WHEN OTHERS THEN
         RETURN NULL;
-END fn_get_product_effective_price;
+END;
 /
 
 --FUNCTION 2: fn_get_user_loyalty_tier
@@ -64,7 +64,7 @@ BEGIN
     ELSIF v_points >= 500 THEN RETURN 'BẠC';
     ELSE RETURN 'ĐỒNG';
     END IF;
-END fn_get_user_loyalty_tier;
+END;
 /
 
 --Function 3: fn_calculate_discount_amount (demo được)
