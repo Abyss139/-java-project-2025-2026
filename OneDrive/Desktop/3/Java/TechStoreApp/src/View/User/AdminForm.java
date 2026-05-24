@@ -358,7 +358,7 @@ public class AdminForm extends javax.swing.JFrame {
         btnRole.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
         btnRole.setForeground(new java.awt.Color(153, 153, 153));
         btnRole.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Resource/8.png"))); // NOI18N
-        btnRole.setText("Quản lý phân quyền");
+        btnRole.setText("Quản lý Phân quyền");
         btnRole.setFocusable(false);
         btnRole.setIconTextGap(15);
         btnRole.setOpaque(true);
@@ -379,7 +379,7 @@ public class AdminForm extends javax.swing.JFrame {
         btnKhachHang.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
         btnKhachHang.setForeground(new java.awt.Color(153, 153, 153));
         btnKhachHang.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Resource/6.png"))); // NOI18N
-        btnKhachHang.setText("Quản lý khách hàng");
+        btnKhachHang.setText("Quản lý Khách hàng");
         btnKhachHang.setFocusable(false);
         btnKhachHang.setIconTextGap(15);
         btnKhachHang.setOpaque(true);

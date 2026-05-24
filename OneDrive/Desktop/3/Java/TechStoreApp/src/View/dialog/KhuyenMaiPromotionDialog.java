@@ -43,6 +43,7 @@ public class KhuyenMaiPromotionDialog extends javax.swing.JPanel {
 
         executeFilter();
         setupTableListener(); // Đổi tên hàm cho chuẩn vì giờ ta lắng nghe cả cột 2 và 3
+        Util.ModernUIStyler.stylePanel(this);
     }
 
     private void closeForm() {

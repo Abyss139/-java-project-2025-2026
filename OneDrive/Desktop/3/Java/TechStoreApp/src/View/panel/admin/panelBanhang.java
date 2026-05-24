@@ -54,6 +54,7 @@ public class panelBanhang extends javax.swing.JPanel implements Runnable, Thread
         initComponents();
         customerController.updateCustomerToComboBox(cbxCustomer);
         AutoCompleteDecorator.decorate(cbxCustomer);
+        Util.ModernUIStyler.stylePanel(this);
     }
 
     /**
@@ -102,7 +103,7 @@ public class panelBanhang extends javax.swing.JPanel implements Runnable, Thread
         jLabel12 = new javax.swing.JLabel();
         lblTongThanhToan = new javax.swing.JLabel();
         lblTrangThaiVoucher = new javax.swing.JLabel();
-        btnSubmit = new javax.swing.JButton();
+        btnSubmit = new Custom_Component.MyButton();
 
         jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "QUÉT MÃ SẢN PHẨM / WEBCAM", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 18))); // NOI18N
 
@@ -334,10 +335,13 @@ public class panelBanhang extends javax.swing.JPanel implements Runnable, Thread
         lblTrangThaiVoucher.setForeground(new java.awt.Color(255, 51, 0));
         lblTrangThaiVoucher.setText("Vui lòng áp voucher (nếu có)");
 
-        btnSubmit.setBackground(new java.awt.Color(0, 0, 102));
-        btnSubmit.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        btnSubmit.setBackground(new java.awt.Color(0, 153, 51));
+        btnSubmit.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
         btnSubmit.setForeground(new java.awt.Color(255, 255, 255));
         btnSubmit.setText("XÁC NHẬN THANH TOÁN");
+        btnSubmit.setColorHover(new java.awt.Color(34, 197, 94));
+        btnSubmit.setColorClick(new java.awt.Color(22, 163, 74));
+        btnSubmit.setRound(16);
         btnSubmit.addActionListener(this::btnSubmitActionPerformed);
 
         javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
@@ -929,7 +933,7 @@ public class panelBanhang extends javax.swing.JPanel implements Runnable, Thread
     private Custom_Component.MyButton btnApDungVoucher;
     private Custom_Component.MyButton btnRemove;
     private Custom_Component.MyButton btnRemoveAmount;
-    private javax.swing.JButton btnSubmit;
+    private Custom_Component.MyButton btnSubmit;
     private javax.swing.JComboBox<String> cbxCustomer;
     private javax.swing.JCheckBox chkSuDungDiem;
     private javax.swing.JLabel jLabel1;

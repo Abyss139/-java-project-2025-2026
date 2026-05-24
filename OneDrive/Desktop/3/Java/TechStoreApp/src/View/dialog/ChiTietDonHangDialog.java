@@ -8,8 +8,29 @@ import DAO.ProductDAO;
 import Util.ImageHelper;
 import java.awt.Image;
 import java.util.List;
+import java.text.DecimalFormat;
 import javax.swing.ImageIcon;
 import javax.swing.table.DefaultTableModel;
+
+import com.itextpdf.text.BaseColor;
+import com.itextpdf.text.Chunk;
+import com.itextpdf.text.Document;
+import com.itextpdf.text.Element;
+import com.itextpdf.text.PageSize;
+import com.itextpdf.text.Paragraph;
+import com.itextpdf.text.Phrase;
+import com.itextpdf.text.pdf.BaseFont;
+import com.itextpdf.text.pdf.PdfPCell;
+import com.itextpdf.text.pdf.PdfPTable;
+import com.itextpdf.text.pdf.PdfWriter;
+import java.io.FileOutputStream;
+import java.io.File;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import config.ConnectionOracle;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 /**
  *
@@ -18,6 +39,7 @@ import javax.swing.table.DefaultTableModel;
 public class ChiTietDonHangDialog extends javax.swing.JDialog {
 
     private int idSP;
+    private int orderId;
     private ProductDAO productDAO = new ProductDAO();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ChiTietDonHangDialog.class.getName());
 
@@ -32,6 +54,7 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
         initComponents();
         rebuildCustomerPanel();
         setupTableColumns();
+        Util.ModernUIStyler.styleDialog(this);
     }
 
     private void rebuildCustomerPanel() {
@@ -114,14 +137,15 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
         pnlCustomer.repaint();
     }
 
-    public void fillData(String tenKhachHang, String email, String soDienThoai, String diaChi, String tongTien, String phuongThucTT, List<Object[]> chiTietSanPham) {
+    public void fillData(int orderId, String tenKhachHang, String email, String soDienThoai, String diaChi, String tongTien, String phuongThucTT, List<Object[]> chiTietSanPham) {
+        this.orderId = orderId;
         // Đổ dữ liệu thông tin khách hàng và tổng tiền vào các TextField đã được đổi tên
         txtName.setText(tenKhachHang);
         txtMail.setText(email);
         txtPhone.setText(soDienThoai);
         txtAddress.setText(diaChi);
         if (txtPaymentMethod != null) {
-            txtPaymentMethod.setText(phuongThucTT == null || phuongThucTT.trim().equals("-") ? "" : phuongThucTT);
+            txtPaymentMethod.setText(translatePaymentMethod(phuongThucTT));
         }
         myTextField5.setText(tongTien);
 
@@ -182,6 +206,7 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
         pnlHeader = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         btnThoat = new Custom_Component.MyButton();
+        btnInHoaDon = new Custom_Component.MyButton();
         jLabel3 = new javax.swing.JLabel();
         myTextField5 = new Custom_Component.MyTextField();
 
@@ -329,10 +354,24 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
+        btnInHoaDon.setBackground(new java.awt.Color(255, 102, 0));
+        btnInHoaDon.setForeground(new java.awt.Color(255, 255, 255));
+        btnInHoaDon.setText("Xuất hóa đơn điện tử");
+        btnInHoaDon.setIcon(Util.ModernUIStyler.createEmojiIcon("🖨", 22));
+        btnInHoaDon.setIconTextGap(8);
+        btnInHoaDon.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnInHoaDon.setColorHover(new java.awt.Color(255, 122, 33));
+        btnInHoaDon.setColorClick(new java.awt.Color(230, 92, 0));
+        btnInHoaDon.setRound(12);
+        btnInHoaDon.addActionListener(this::btnInHoaDonActionPerformed);
+
         btnThoat.setBackground(new java.awt.Color(204, 204, 204));
         btnThoat.setForeground(new java.awt.Color(255, 255, 255));
         btnThoat.setText("Thoát");
         btnThoat.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnThoat.setColorHover(new java.awt.Color(220, 220, 220));
+        btnThoat.setColorClick(new java.awt.Color(180, 180, 180));
+        btnThoat.setRound(12);
         btnThoat.addActionListener(this::btnThoatActionPerformed);
 
         jLabel3.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
@@ -353,6 +392,8 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
                     .addComponent(pnlHeader, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(btnInHoaDon, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnThoat, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(pnlCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, 306, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -379,7 +420,9 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
                     .addComponent(jLabel3)
                     .addComponent(myTextField5, javax.swing.GroupLayout.DEFAULT_SIZE, 44, Short.MAX_VALUE))
                 .addGap(36, 36, 36)
-                .addComponent(btnThoat, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnThoat, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnInHoaDon, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap())
         );
 
@@ -389,6 +432,24 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
     private void btnThoatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnThoatActionPerformed
         this.dispose();
     }//GEN-LAST:event_btnThoatActionPerformed
+
+    private void btnInHoaDonActionPerformed(java.awt.event.ActionEvent evt) {
+        exportInvoicePDF();
+    }
+
+    private void exportInvoicePDF() {
+        reports.InvoiceReportGenerator.generateInvoice(this, orderId);
+    }
+
+    private String translatePaymentMethod(String method) {
+        if (method == null || "-".equals(method)) return "";
+        switch (method.toUpperCase()) {
+            case "CASH": return "Tiền mặt";
+            case "BANKING": return "Chuyển khoản";
+            case "MOMO": return "Ví Momo";
+            default: return method;
+        }
+    }
 
     /**
      * @param args the command line arguments
@@ -428,6 +489,7 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private Custom_Component.MyButton btnInHoaDon;
     private Custom_Component.MyButton btnThoat;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;

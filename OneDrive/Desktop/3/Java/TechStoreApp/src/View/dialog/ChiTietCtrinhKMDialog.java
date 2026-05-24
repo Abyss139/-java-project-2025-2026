@@ -28,6 +28,7 @@ public class ChiTietCtrinhKMDialog extends javax.swing.JDialog {
         super(parent, modal);
         initComponents();
         setupTableColumns();
+        Util.ModernUIStyler.styleDialog(this);
     }
 
     public void fillData(String tenCT, String ngayBatDau, String ngayKetThuc, List<Object[]> danhSachSP) {

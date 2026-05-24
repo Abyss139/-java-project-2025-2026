@@ -41,7 +41,7 @@ public class panelGiaodich extends JPanel {
     private JComboBox<String> cbxRange;
     private JComboBox<String> cbxPayment;
     private JSpinner spinFrom, spinTo;
-    private JButton btnApply;
+    private Custom_Component.MyButton btnApply;
 
     // Metric labels
     private JLabel lblGross, lblDiscount, lblNet, lblProfit;
@@ -55,8 +55,8 @@ public class panelGiaodich extends JPanel {
     private JTable tblDetail;
     private DefaultTableModel tblModel;
     private JLabel lblPageDetail;
-    private JButton btnPrevDetail, btnNextDetail;
-    private JButton btnExportExcel;
+    private Custom_Component.MyButton btnPrevDetail, btnNextDetail;
+    private Custom_Component.MyButton btnExportExcel;
 
     // Pagination for table
     private List<Object[]> allDetailData;
@@ -183,16 +183,16 @@ public class panelGiaodich extends JPanel {
         card.add(cbxPayment);
 
         // Nút áp dụng
-        btnApply = new JButton("Áp dụng lọc");
+        btnApply = new Custom_Component.MyButton();
+        btnApply.setText("Áp dụng lọc");
         btnApply.setFont(new Font("Segoe UI", Font.BOLD, 13));
         btnApply.setBackground(INDIGO);
         btnApply.setForeground(Color.WHITE);
+        btnApply.setColorHover(new Color(120, 123, 243));
+        btnApply.setColorClick(new Color(79, 70, 229));
+        btnApply.setRound(12);
         btnApply.setFocusPainted(false);
-        btnApply.setBorder(BorderFactory.createCompoundBorder(
-            new javax.swing.border.LineBorder(new Color(79, 70, 229), 1, true),
-            BorderFactory.createEmptyBorder(6, 16, 6, 16)
-        ));
-        btnApply.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnApply.setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
         btnApply.addActionListener(e -> loadWithCurrentFilter());
         card.add(btnApply);
 
@@ -350,17 +350,18 @@ public class panelGiaodich extends JPanel {
         title.setForeground(GRAY_700);
         topPanel.add(title, BorderLayout.WEST);
 
-        btnExportExcel = new JButton("🖨  Xuất báo cáo");
-        btnExportExcel.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btnExportExcel.setBackground(new Color(99, 102, 241)); // Indigo
+        btnExportExcel = new Custom_Component.MyButton();
+        btnExportExcel.setText("Xuất báo cáo");
+        btnExportExcel.setIcon(Util.ModernUIStyler.createEmojiIcon("🖨", 20));
+        btnExportExcel.setIconTextGap(8);
+        btnExportExcel.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        btnExportExcel.setBackground(new Color(255, 102, 0));
         btnExportExcel.setForeground(Color.WHITE);
+        btnExportExcel.setColorHover(new Color(255, 122, 33));
+        btnExportExcel.setColorClick(new Color(230, 92, 0));
+        btnExportExcel.setRound(12);
         btnExportExcel.setFocusPainted(false);
-        btnExportExcel.putClientProperty("JButton.arc", 10);
-        btnExportExcel.setBorder(BorderFactory.createCompoundBorder(
-            new javax.swing.border.LineBorder(new Color(79, 70, 229), 1, true),
-            BorderFactory.createEmptyBorder(6, 14, 6, 14)
-        ));
-        btnExportExcel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnExportExcel.setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
         btnExportExcel.addActionListener(e -> exportToReport());
         topPanel.add(btnExportExcel, BorderLayout.EAST);
         card.add(topPanel, BorderLayout.NORTH);
@@ -428,307 +429,35 @@ public class panelGiaodich extends JPanel {
         return card;
     }
 
-    private JButton createPageBtn(String text) {
-        JButton b = new JButton(text);
+    private Custom_Component.MyButton createPageBtn(String text) {
+        Custom_Component.MyButton b = new Custom_Component.MyButton();
+        b.setText(text);
         b.setFont(new Font("Segoe UI", Font.BOLD, 13));
         b.setBackground(new Color(241, 245, 249));
         b.setForeground(GRAY_700);
+        b.setColorHover(new Color(226, 232, 240));
+        b.setColorClick(new Color(203, 213, 225));
+        b.setRound(8);
         b.setFocusPainted(false);
-        b.setBorder(BorderFactory.createCompoundBorder(
-            new javax.swing.border.LineBorder(BORDER_CLR, 1, true),
-            BorderFactory.createEmptyBorder(4, 10, 4, 10)
-        ));
+        b.setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 12));
         return b;
     }
 
     // ========== XUẤT BÁO CÁO PDF (iText 5) ==========
     private void exportToReport() {
-        if (allDetailData == null || allDetailData.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Không có dữ liệu để xuất báo cáo!", "Thông báo", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        // ── Chọn nơi lưu file ──────────────────────────────────────────────────
-        JFileChooser chooser = new JFileChooser();
-        chooser.setDialogTitle("Lưu báo cáo PDF");
-        chooser.setSelectedFile(new File(
-            System.getProperty("user.home") + "/Desktop/BaoCaoDoanhThu_SMARTHUB_"
-            + LocalDate.now().format(DateTimeFormatter.ofPattern("ddMMyyyy")) + ".pdf"
-        ));
-        chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("PDF Files (*.pdf)", "pdf"));
-        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
-
-        File outFile = chooser.getSelectedFile();
-        if (!outFile.getName().toLowerCase().endsWith(".pdf")) {
-            outFile = new File(outFile.getAbsolutePath() + ".pdf");
-        }
-
-        // ── Tính tổng doanh thu thuần ──────────────────────────────────────────
-        double tongDoanhThu = 0;
-        for (Object[] row : allDetailData) {
-            if (row != null && row[5] != null) {
-                try {
-                    String s = row[5].toString().replace(",", "").replace(" VNĐ", "").trim();
-                    tongDoanhThu += Double.parseDouble(s);
-                } catch (NumberFormatException ignored) {}
-            }
-        }
-
         String periodLabel = cbxRange.getSelectedItem() != null
             ? cbxRange.getSelectedItem().toString() : "Tùy chỉnh";
-        String dateStr = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-        DecimalFormat dfmt = new DecimalFormat("#,###");
-
-        // ── Màu sắc thương hiệu ───────────────────────────────────────────────
-        BaseColor BRAND_BLUE  = new BaseColor(30,  64, 175);  // Blue-800
-        BaseColor HEADER_BG   = new BaseColor(241, 245, 249); // Slate-100
-        BaseColor TOTAL_BG    = new BaseColor(219, 234, 254); // Blue-100
-        BaseColor BORDER_C    = new BaseColor(203, 213, 225); // Slate-300
-        BaseColor TEXT_GRAY   = new BaseColor(100, 116, 139); // Slate-500
-        BaseColor ALT_ROW     = new BaseColor(248, 250, 252); // Slate-50
-        BaseColor RED_BRAND   = new BaseColor(220,  38,  38); // Red-600
-
-        try {
-            // ── Font hỗ trợ tiếng Việt ─────────────────────────────────────────
-            // Ưu tiên dùng font nhúng sẵn trong hệ thống Windows
-            String fontPath = "C:/Windows/Fonts/arial.ttf";
-            BaseFont bfBase = BaseFont.createFont(fontPath, BaseFont.IDENTITY_H, BaseFont.EMBEDDED);
-
-            com.itextpdf.text.Font fontTitle    = new com.itextpdf.text.Font(bfBase, 18, com.itextpdf.text.Font.BOLD, BRAND_BLUE);
-            com.itextpdf.text.Font fontCompany  = new com.itextpdf.text.Font(bfBase, 14, com.itextpdf.text.Font.BOLD, BaseColor.BLACK);
-            com.itextpdf.text.Font fontAddress  = new com.itextpdf.text.Font(bfBase, 10, com.itextpdf.text.Font.NORMAL, TEXT_GRAY);
-            com.itextpdf.text.Font fontDate     = new com.itextpdf.text.Font(bfBase, 10, com.itextpdf.text.Font.ITALIC, TEXT_GRAY);
-            com.itextpdf.text.Font fontTblHead  = new com.itextpdf.text.Font(bfBase, 10, com.itextpdf.text.Font.BOLD, BaseColor.BLACK);
-            com.itextpdf.text.Font fontTblBody  = new com.itextpdf.text.Font(bfBase, 10, com.itextpdf.text.Font.NORMAL, BaseColor.BLACK);
-            com.itextpdf.text.Font fontTotal    = new com.itextpdf.text.Font(bfBase, 10, com.itextpdf.text.Font.BOLD, BRAND_BLUE);
-            com.itextpdf.text.Font fontSig      = new com.itextpdf.text.Font(bfBase, 10, com.itextpdf.text.Font.BOLD, BaseColor.BLACK);
-            com.itextpdf.text.Font fontSigSub   = new com.itextpdf.text.Font(bfBase, 9,  com.itextpdf.text.Font.ITALIC, TEXT_GRAY);
-            com.itextpdf.text.Font fontSubtitle = new com.itextpdf.text.Font(bfBase, 10, com.itextpdf.text.Font.NORMAL, TEXT_GRAY);
-
-            // ── Tạo Document A4 ────────────────────────────────────────────────
-            Document doc = new Document(PageSize.A4, 50, 50, 50, 50);
-            PdfWriter.getInstance(doc, new FileOutputStream(outFile));
-            doc.open();
-
-            // ═══════════════════════════════════════════════════════════════════
-            // 1. HEADER CÔNG TY (2 cột: thông tin công ty | ngày tháng)
-            // ═══════════════════════════════════════════════════════════════════
-            PdfPTable headerTable = new PdfPTable(2);
-            headerTable.setWidthPercentage(100);
-            headerTable.setWidths(new float[]{3f, 1.2f});
-            headerTable.setSpacingAfter(4);
-
-            // Cột trái – tên + địa chỉ
-            PdfPCell cellLeft = new PdfPCell();
-            cellLeft.setBorder(com.itextpdf.text.Rectangle.NO_BORDER);
-            cellLeft.setPaddingBottom(4);
-            Paragraph companyName = new Paragraph("SMARTHUB - CỬA HÀNG CÔNG NGHỆ", fontCompany);
-            Paragraph address = new Paragraph(
-                "Địa chỉ: Khu phố 6, Phường Linh Trung, Thành phố Thủ Đức, Thành phố Hồ Chí Minh",
-                fontAddress
-            );
-            cellLeft.addElement(companyName);
-            cellLeft.addElement(address);
-            headerTable.addCell(cellLeft);
-
-            // Cột phải – ngày in
-            PdfPCell cellRight = new PdfPCell();
-            cellRight.setBorder(com.itextpdf.text.Rectangle.NO_BORDER);
-            cellRight.setHorizontalAlignment(Element.ALIGN_RIGHT);
-            Paragraph dateP = new Paragraph("Ngày in: " + dateStr, fontDate);
-            dateP.setAlignment(Element.ALIGN_RIGHT);
-            cellRight.addElement(dateP);
-            headerTable.addCell(cellRight);
-
-            doc.add(headerTable);
-
-            // Đường kẻ phân cách
-            doc.add(new Chunk(new com.itextpdf.text.pdf.draw.LineSeparator(
-                0.8f, 100f, BORDER_C, Element.ALIGN_CENTER, -2
-            )));
-            doc.add(Chunk.NEWLINE);
-
-            // ═══════════════════════════════════════════════════════════════════
-            // 2. TIÊU ĐỀ BÁO CÁO
-            // ═══════════════════════════════════════════════════════════════════
-            Paragraph title = new Paragraph(
-                "BÁO CÁO DOANH THU - " + periodLabel.toUpperCase(),
-                fontTitle
-            );
-            title.setAlignment(Element.ALIGN_CENTER);
-            title.setSpacingBefore(4);
-            title.setSpacingAfter(4);
-            doc.add(title);
-
-            Paragraph subtitle = new Paragraph(
-                "Kỳ báo cáo: " + periodLabel + "   |   Ngày xuất: " + dateStr,
-                fontSubtitle
-            );
-            subtitle.setAlignment(Element.ALIGN_CENTER);
-            subtitle.setSpacingAfter(14);
-            doc.add(subtitle);
-
-            // ═══════════════════════════════════════════════════════════════════
-            // 3. BẢNG DỮ LIỆU SẢN PHẨM
-            // ═══════════════════════════════════════════════════════════════════
-            // Cột: STT | Tên sản phẩm | Số lượng | Doanh thu gộp | Giảm giá | Doanh thu thuần
-            PdfPTable tbl = new PdfPTable(6);
-            tbl.setWidthPercentage(100);
-            tbl.setWidths(new float[]{0.7f, 3.1f, 1.2f, 1.8f, 1.4f, 1.8f});
-            tbl.setSpacingAfter(0);
-            tbl.setHeaderRows(1);
-
-            // Helper để tạo cell header
-            String[] colHeaders = {"STT", "TÊN SẢN PHẨM", "SỐ LƯỢNG", "TỔNG TIỀN HÀNG", "GIẢM GIÁ", "DOANH THU RÒNG"};
-            for (String h : colHeaders) {
-                PdfPCell hCell = new PdfPCell(new Phrase(h, fontTblHead));
-                hCell.setBackgroundColor(HEADER_BG);
-                hCell.setHorizontalAlignment(Element.ALIGN_CENTER);
-                hCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                hCell.setPadding(7);
-                hCell.setBorderColor(BORDER_C);
-                hCell.setBorderWidth(0.5f);
-                tbl.addCell(hCell);
-            }
-
-            // Các dòng dữ liệu
-            int stt = 1;
-            for (Object[] row : allDetailData) {
-                BaseColor rowBg = (stt % 2 == 0) ? ALT_ROW : BaseColor.WHITE;
-
-                // STT
-                PdfPCell cStt = new PdfPCell(new Phrase(String.valueOf(stt), fontTblBody));
-                cStt.setHorizontalAlignment(Element.ALIGN_CENTER);
-                cStt.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                cStt.setBackgroundColor(rowBg);
-                cStt.setPadding(6); cStt.setBorderColor(BORDER_C); cStt.setBorderWidth(0.5f);
-                tbl.addCell(cStt);
-
-                // Tên SP
-                String tenSP = row[1] != null ? row[1].toString() : "";
-                PdfPCell cName = new PdfPCell(new Phrase(tenSP, fontTblBody));
-                cName.setHorizontalAlignment(Element.ALIGN_LEFT);
-                cName.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                cName.setBackgroundColor(rowBg);
-                cName.setPadding(6); cName.setBorderColor(BORDER_C); cName.setBorderWidth(0.5f);
-                tbl.addCell(cName);
-
-                // Số lượng
-                String sl = row[2] != null ? row[2].toString() : "0";
-                PdfPCell cSl = new PdfPCell(new Phrase(sl, fontTblBody));
-                cSl.setHorizontalAlignment(Element.ALIGN_CENTER);
-                cSl.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                cSl.setBackgroundColor(rowBg);
-                cSl.setPadding(6); cSl.setBorderColor(BORDER_C); cSl.setBorderWidth(0.5f);
-                tbl.addCell(cSl);
-
-                // Doanh thu gộp
-                String dtGop = row[3] != null ? row[3].toString() : "0";
-                PdfPCell cGop = new PdfPCell(new Phrase(dtGop, fontTblBody));
-                cGop.setHorizontalAlignment(Element.ALIGN_RIGHT);
-                cGop.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                cGop.setBackgroundColor(rowBg);
-                cGop.setPadding(6); cGop.setBorderColor(BORDER_C); cGop.setBorderWidth(0.5f);
-                tbl.addCell(cGop);
-
-                // Giảm giá
-                String giam = row[4] != null ? row[4].toString() : "0";
-                PdfPCell cGiam = new PdfPCell(new Phrase(giam, fontTblBody));
-                cGiam.setHorizontalAlignment(Element.ALIGN_RIGHT);
-                cGiam.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                cGiam.setBackgroundColor(rowBg);
-                cGiam.setPadding(6); cGiam.setBorderColor(BORDER_C); cGiam.setBorderWidth(0.5f);
-                tbl.addCell(cGiam);
-
-                // Doanh thu thuần
-                String dtThuan = row[5] != null ? row[5].toString() : "0";
-                PdfPCell cThuan = new PdfPCell(new Phrase(dtThuan, fontTblBody));
-                cThuan.setHorizontalAlignment(Element.ALIGN_RIGHT);
-                cThuan.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                cThuan.setBackgroundColor(rowBg);
-                cThuan.setPadding(6); cThuan.setBorderColor(BORDER_C); cThuan.setBorderWidth(0.5f);
-                tbl.addCell(cThuan);
-
-                stt++;
-            }
-
-            // ── Dòng tổng ──────────────────────────────────────────────────────
-            // Merge 5 cột đầu thành 1 cell nhãn "TỔNG DOANH THU"
-            PdfPCell cTongLabel = new PdfPCell(new Phrase("TỔNG DOANH THU", fontTotal));
-            cTongLabel.setColspan(5);
-            cTongLabel.setHorizontalAlignment(Element.ALIGN_RIGHT);
-            cTongLabel.setVerticalAlignment(Element.ALIGN_MIDDLE);
-            cTongLabel.setBackgroundColor(TOTAL_BG);
-            cTongLabel.setPadding(8);
-            cTongLabel.setBorderColor(BORDER_C);
-            cTongLabel.setBorderWidth(0.8f);
-            tbl.addCell(cTongLabel);
-
-            PdfPCell cTongVal = new PdfPCell(new Phrase(dfmt.format((long) tongDoanhThu) + " VNĐ", fontTotal));
-            cTongVal.setHorizontalAlignment(Element.ALIGN_RIGHT);
-            cTongVal.setVerticalAlignment(Element.ALIGN_MIDDLE);
-            cTongVal.setBackgroundColor(TOTAL_BG);
-            cTongVal.setPadding(8);
-            cTongVal.setBorderColor(BORDER_C);
-            cTongVal.setBorderWidth(0.8f);
-            tbl.addCell(cTongVal);
-
-            doc.add(tbl);
-
-            // ═══════════════════════════════════════════════════════════════════
-            // 4. KÝ TÊN (NGƯỜI LẬP | NGƯỜI PHÊ DUYỆT)
-            // ═══════════════════════════════════════════════════════════════════
-            PdfPTable sigTable = new PdfPTable(2);
-            sigTable.setWidthPercentage(100);
-            sigTable.setSpacingBefore(36);
-
-            for (String role : new String[]{"NGƯỜI LẬP", "NGƯỜI PHÊ DUYỆT"}) {
-                PdfPCell sc = new PdfPCell();
-                sc.setBorder(com.itextpdf.text.Rectangle.NO_BORDER);
-                sc.setHorizontalAlignment(Element.ALIGN_CENTER);
-                sc.setPadding(4);
-
-                Paragraph roleP = new Paragraph(role, fontSig);
-                roleP.setAlignment(Element.ALIGN_CENTER);
-                Paragraph noteP = new Paragraph("(Ký, ghi rõ họ tên)", fontSigSub);
-                noteP.setAlignment(Element.ALIGN_CENTER);
-                // Khoảng trống ký tên
-                Paragraph spaceP = new Paragraph("\n\n\n", fontSigSub);
-
-                sc.addElement(roleP);
-                sc.addElement(noteP);
-                sc.addElement(spaceP);
-
-                // Đường gạch chân ký tên
-                PdfPTable lineTable = new PdfPTable(1);
-                lineTable.setWidthPercentage(70);
-                PdfPCell lineCell = new PdfPCell(new Phrase(" "));
-                lineCell.setBorder(com.itextpdf.text.Rectangle.BOTTOM);
-                lineCell.setBorderColor(new BaseColor(120, 120, 120));
-                lineCell.setBorderWidth(0.7f);
-                lineCell.setPaddingBottom(2);
-                lineTable.addCell(lineCell);
-                sc.addElement(lineTable);
-
-                sigTable.addCell(sc);
-            }
-            doc.add(sigTable);
-
-            doc.close();
-
-            // Mở file PDF vừa xuất
-            if (Desktop.isDesktopSupported()) {
-                Desktop.getDesktop().open(outFile);
-            }
-            JOptionPane.showMessageDialog(this,
-                "Xuất báo cáo PDF thành công!\nFile: " + outFile.getAbsolutePath(),
-                "Thành công", JOptionPane.INFORMATION_MESSAGE);
-
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this,
-                "Lỗi khi xuất PDF: " + ex.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
-        }
+        reports.SalesReportGenerator.generateReport(
+            this,
+            periodLabel,
+            lblGross.getText(),
+            lblDiscount.getText(),
+            lblNet.getText(),
+            lblProfit.getText(),
+            barChart,
+            donutChart,
+            allDetailData
+        );
     }
 
 

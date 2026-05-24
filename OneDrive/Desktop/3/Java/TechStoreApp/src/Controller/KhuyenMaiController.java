@@ -30,7 +30,7 @@ public class KhuyenMaiController {
 
     public void handleSearch() {
         String keyword = view.myTextField1.getText().trim();
-        String status = view.cbxKhuyenmai.getSelectedItem().toString();
+        String status = translateStatusViToEn(view.cbxKhuyenmai.getSelectedItem().toString());
         try {
             List<Object[]> filteredData = service.searchPromotions(keyword, status);
             view.allData.clear();
@@ -46,7 +46,7 @@ public class KhuyenMaiController {
 
     public void refreshCurrentPage() {
         String keyword = view.myTextField1.getText().trim();
-        String status = view.cbxKhuyenmai.getSelectedItem().toString();
+        String status = translateStatusViToEn(view.cbxKhuyenmai.getSelectedItem().toString());
         try {
             int savedPage = view.currentPage; 
             List<Object[]> filteredData = service.searchPromotions(keyword, status);
@@ -89,6 +89,7 @@ public class KhuyenMaiController {
         javax.swing.JDialog dialog = new javax.swing.JDialog((java.awt.Frame) null, "Tạo Khuyến Mãi Mới", true);
         View.dialog.KhuyenMaiDialog form = new View.dialog.KhuyenMaiDialog(this, dialog);
         dialog.add(form);
+        Util.ModernUIStyler.styleDialog(dialog);
         dialog.pack();
         dialog.setLocationRelativeTo(null);
         dialog.setVisible(true);
@@ -159,7 +160,7 @@ public class KhuyenMaiController {
 
     public void handleSearchPro() {
         String keyword = view.myTextField2.getText().trim();
-        String status = view.cbxKhuyenmai1.getSelectedItem().toString();
+        String status = translateStatusViToEn(view.cbxKhuyenmai1.getSelectedItem().toString());
         try {
             java.util.List<Object[]> filteredData = service.searchPro(keyword, status);
             view.allDataPro.clear();
@@ -175,7 +176,7 @@ public class KhuyenMaiController {
 
     public void refreshCurrentPagePro() {
         String keyword = view.myTextField2.getText().trim();
-        String status = view.cbxKhuyenmai1.getSelectedItem().toString();
+        String status = translateStatusViToEn(view.cbxKhuyenmai1.getSelectedItem().toString());
         try {
             int savedPage = view.currentPagePro; 
             java.util.List<Object[]> filteredData = service.searchPro(keyword, status);
@@ -240,6 +241,7 @@ public class KhuyenMaiController {
         javax.swing.JDialog dialog = new javax.swing.JDialog((java.awt.Frame) null, "Tạo Chương Trình Khuyến Mãi", true);
         View.dialog.KhuyenMaiPromotionDialog form = new View.dialog.KhuyenMaiPromotionDialog(this, dialog);
         dialog.add(form);
+        Util.ModernUIStyler.styleDialog(dialog);
         dialog.pack();
         dialog.setLocationRelativeTo(view);
         dialog.setVisible(true);
@@ -276,6 +278,7 @@ public class KhuyenMaiController {
         form.setEditData(code, desc, type, value, min, max, start, end); 
         
         dialog.add(form);
+        Util.ModernUIStyler.styleDialog(dialog);
         dialog.pack();
         dialog.setLocationRelativeTo(view);
         dialog.setVisible(true);
@@ -362,6 +365,7 @@ public class KhuyenMaiController {
         form.setEditData(promoId, name, start, end, currentProducts);
         
         dialog.add(form);
+        Util.ModernUIStyler.styleDialog(dialog);
         dialog.pack();
         dialog.setLocationRelativeTo(view);
         dialog.setVisible(true);
@@ -376,6 +380,17 @@ public class KhuyenMaiController {
             e.printStackTrace();
             JOptionPane.showMessageDialog(view, "Lỗi khi cập nhật Promotion: " + e.getMessage(), "Lỗi Database", JOptionPane.ERROR_MESSAGE);
             return false;
+        }
+    }
+
+    private String translateStatusViToEn(String statusVi) {
+        if (statusVi == null) return "All";
+        switch (statusVi) {
+            case "Đang hoạt động": return "ACTIVE";
+            case "Đã hủy": return "CANCELLED";
+            case "Đã hết hạn": return "EXPIRED";
+            case "Sắp diễn ra": return "UPCOMING";
+            default: return "All";
         }
     }
 }

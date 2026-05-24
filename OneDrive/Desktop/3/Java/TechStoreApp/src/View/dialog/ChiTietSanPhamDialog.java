@@ -27,6 +27,7 @@ public class ChiTietSanPhamDialog extends javax.swing.JDialog {
     public ChiTietSanPhamDialog(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        Util.ModernUIStyler.styleDialog(this);
     }
 
     public void fillData(int id, String ten, String gia, String danhMuc, String thuongHieu, String moTa, String trangThai, String imageName, String soLuong) {

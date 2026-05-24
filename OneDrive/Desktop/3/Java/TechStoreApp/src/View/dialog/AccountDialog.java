@@ -20,6 +20,7 @@ public class AccountDialog extends JDialog {
     public AccountDialog(Frame parent) {
         super(parent, "QUẢN LÝ TÀI KHOẢN", true);
         initComponents();
+        Util.ModernUIStyler.styleDialog(this);
     }
 
     // --- HÀM NÀY XÀI KHI BẤM NÚT SỬA ---

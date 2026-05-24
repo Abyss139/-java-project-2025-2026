@@ -13,6 +13,21 @@ import javax.swing.border.AbstractBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
+import com.itextpdf.text.BaseColor;
+import com.itextpdf.text.Chunk;
+import com.itextpdf.text.Document;
+import com.itextpdf.text.Element;
+import com.itextpdf.text.PageSize;
+import com.itextpdf.text.Paragraph;
+import com.itextpdf.text.Phrase;
+import com.itextpdf.text.pdf.BaseFont;
+import com.itextpdf.text.pdf.PdfPCell;
+import com.itextpdf.text.pdf.PdfPTable;
+import com.itextpdf.text.pdf.PdfWriter;
+import java.io.FileOutputStream;
+import java.io.File;
+import java.time.format.DateTimeFormatter;
+
 /**
  * Tab Thống kê (Insights & Strategy) - Toàn bộ xây bằng code thuần Java
  * Layout:
@@ -26,7 +41,7 @@ public class panelThongke extends JPanel {
     // === Components ===
     private JComboBox<String> cbxRange;
     private JSpinner spinFrom, spinTo;
-    private JButton btnApply;
+    private Custom_Component.MyButton btnApply;
 
     // Metric labels
     private JLabel lblGrowth, lblRetention, lblTopCategories;
@@ -117,6 +132,22 @@ public class panelThongke extends JPanel {
         textPanel.add(title);
         textPanel.add(subtitle);
         p.add(textPanel, BorderLayout.WEST);
+
+        Custom_Component.MyButton btnExportReport = new Custom_Component.MyButton();
+        btnExportReport.setText("Xuất báo cáo");
+        btnExportReport.setIcon(Util.ModernUIStyler.createEmojiIcon("🖨", 20));
+        btnExportReport.setIconTextGap(8);
+        btnExportReport.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        btnExportReport.setBackground(new Color(255, 102, 0));
+        btnExportReport.setForeground(Color.WHITE);
+        btnExportReport.setColorHover(new Color(255, 122, 33));
+        btnExportReport.setColorClick(new Color(230, 92, 0));
+        btnExportReport.setRound(12);
+        btnExportReport.setFocusPainted(false);
+        btnExportReport.setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
+        btnExportReport.addActionListener(e -> exportToReport());
+        p.add(btnExportReport, BorderLayout.EAST);
+
         return p;
     }
 
@@ -153,16 +184,16 @@ public class panelThongke extends JPanel {
         card.add(spinTo);
 
         // Nút áp dụng
-        btnApply = new JButton("Áp dụng lọc");
+        btnApply = new Custom_Component.MyButton();
+        btnApply.setText("Áp dụng lọc");
         btnApply.setFont(new Font("Segoe UI", Font.BOLD, 13));
         btnApply.setBackground(INDIGO);
         btnApply.setForeground(Color.WHITE);
+        btnApply.setColorHover(new Color(120, 123, 243));
+        btnApply.setColorClick(new Color(79, 70, 229));
+        btnApply.setRound(12);
         btnApply.setFocusPainted(false);
-        btnApply.setBorder(BorderFactory.createCompoundBorder(
-            new javax.swing.border.LineBorder(new Color(79, 70, 229), 1, true),
-            BorderFactory.createEmptyBorder(6, 16, 6, 16)
-        ));
-        btnApply.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnApply.setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
         btnApply.addActionListener(e -> loadWithCurrentFilter());
         card.add(btnApply);
 
@@ -482,6 +513,26 @@ public class panelThongke extends JPanel {
         spinner.setEditor(editor);
         spinner.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         return spinner;
+    }
+
+    private void exportToReport() {
+        if (tblHotModel.getRowCount() == 0 && tblDeadModel.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this, "Không có dữ liệu thống kê để xuất báo cáo!", "Thông báo", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String periodLabel = cbxRange.getSelectedItem() != null
+            ? cbxRange.getSelectedItem().toString() : "Tùy chỉnh";
+        reports.StatisticReportGenerator.generateReport(
+            this,
+            periodLabel,
+            lblGrowth.getText(),
+            lblRetention.getText(),
+            lblTopCategories.getText(),
+            trendChart,
+            donutChart,
+            tblHotModel,
+            tblDeadModel
+        );
     }
 
     // ========== ROUNDED BORDER INNER CLASS ==========

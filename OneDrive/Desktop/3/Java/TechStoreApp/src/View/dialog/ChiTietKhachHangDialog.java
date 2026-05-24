@@ -23,6 +23,7 @@ public class ChiTietKhachHangDialog extends javax.swing.JDialog {
     public ChiTietKhachHangDialog(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        Util.ModernUIStyler.styleDialog(this);
     }
 
     public void fillData(int accountId, String username, String fullName, String email,

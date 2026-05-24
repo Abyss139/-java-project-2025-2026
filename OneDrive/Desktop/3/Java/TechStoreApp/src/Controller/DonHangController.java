@@ -36,8 +36,8 @@ public class DonHangController {
 
     public void handleSearch() {
         String keyword = view.myTextField1.getText();
-        String trangThaiDon = view.cbxDonhang.getSelectedItem().toString();
-        String trangThaiThanhToan = view.cbxThanhtoan.getSelectedItem().toString();
+        String trangThaiDon = translateOrderStatusViToEn(view.cbxDonhang.getSelectedItem().toString());
+        String trangThaiThanhToan = translatePaymentStatusViToEn(view.cbxThanhtoan.getSelectedItem().toString());
 
         try {
             List<Object[]> filteredData = service.searchOrders(keyword, trangThaiDon, trangThaiThanhToan);
@@ -64,8 +64,8 @@ public class DonHangController {
         }
 
         String keyword = view.myTextField1.getText();
-        String trangThaiDon = view.cbxDonhang.getSelectedItem().toString();
-        String trangThaiThanhToan = view.cbxThanhtoan.getSelectedItem().toString();
+        String trangThaiDon = translateOrderStatusViToEn(view.cbxDonhang.getSelectedItem().toString());
+        String trangThaiThanhToan = translatePaymentStatusViToEn(view.cbxThanhtoan.getSelectedItem().toString());
 
         try {
             List<Object[]> detailedData = service.getDetailedOrdersForExport(keyword, trangThaiDon, trangThaiThanhToan);
@@ -172,7 +172,7 @@ public class DonHangController {
         switch (method.toUpperCase()) {
             case "CASH": return "Tiền mặt";
             case "BANKING": return "Chuyển khoản";
-            case "MOMO": return "Ví MoMo";
+            case "MOMO": return "Ví Momo";
             default: return method;
         }
     }
@@ -212,8 +212,8 @@ public class DonHangController {
 }
     public void refreshCurrentPage() {
         String keyword = view.myTextField1.getText();
-        String trangThaiDon = view.cbxDonhang.getSelectedItem().toString();
-        String trangThaiThanhToan = view.cbxThanhtoan.getSelectedItem().toString();
+        String trangThaiDon = translateOrderStatusViToEn(view.cbxDonhang.getSelectedItem().toString());
+        String trangThaiThanhToan = translatePaymentStatusViToEn(view.cbxThanhtoan.getSelectedItem().toString());
 
         try {
             // 1. Lưu lại vị trí trang hiện tại trước khi load data
@@ -260,6 +260,7 @@ public class DonHangController {
 
                 // 4. Đổ dữ liệu vào Form
                 dialog.fillData(
+                    orderId,
                     info[0] != null ? info[0].toString() : "", // Tên khách hàng
                     info[1] != null ? info[1].toString() : "", // Email
                     info[2] != null ? info[2].toString() : "", // SĐT
@@ -278,6 +279,30 @@ public class DonHangController {
         } catch (Exception e) {
             e.printStackTrace();
             JOptionPane.showMessageDialog(view, "Lỗi khi mở form chi tiết: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private String translateOrderStatusViToEn(String statusVi) {
+        if (statusVi == null) return "All";
+        switch (statusVi) {
+            case "Chờ xử lý": return "PENDING";
+            case "Đã xác nhận": return "CONFIRMED";
+            case "Đang chuẩn bị": return "PROCESSING";
+            case "Đang giao hàng": return "SHIPPING";
+            case "Đã giao": return "DELIVERED";
+            case "Đã hủy": return "CANCELLED";
+            default: return "All";
+        }
+    }
+
+    private String translatePaymentStatusViToEn(String statusVi) {
+        if (statusVi == null) return "All";
+        switch (statusVi) {
+            case "Thành công": return "SUCCESS";
+            case "Thất bại": return "FAILED";
+            case "Chờ thanh toán": return "PENDING";
+            case "Đã hoàn tiền": return "REFUNDED";
+            default: return "All";
         }
     }
 }
