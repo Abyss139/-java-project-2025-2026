@@ -351,7 +351,9 @@ public class panelGiaodich extends JPanel {
         topPanel.add(title, BorderLayout.WEST);
 
         btnExportExcel = new Custom_Component.MyButton();
-        btnExportExcel.setText("🖨  Xuất báo cáo");
+        btnExportExcel.setText("Xuất báo cáo");
+        btnExportExcel.setIcon(Util.ModernUIStyler.createEmojiIcon("🖨", 20));
+        btnExportExcel.setIconTextGap(8);
         btnExportExcel.setFont(new Font("Segoe UI", Font.BOLD, 13));
         btnExportExcel.setBackground(new Color(255, 102, 0));
         btnExportExcel.setForeground(Color.WHITE);

@@ -357,6 +357,8 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
         btnInHoaDon.setBackground(new java.awt.Color(255, 102, 0));
         btnInHoaDon.setForeground(new java.awt.Color(255, 255, 255));
         btnInHoaDon.setText("Xuất hóa đơn điện tử");
+        btnInHoaDon.setIcon(Util.ModernUIStyler.createEmojiIcon("🖨", 22));
+        btnInHoaDon.setIconTextGap(8);
         btnInHoaDon.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnInHoaDon.setColorHover(new java.awt.Color(255, 122, 33));
         btnInHoaDon.setColorClick(new java.awt.Color(230, 92, 0));

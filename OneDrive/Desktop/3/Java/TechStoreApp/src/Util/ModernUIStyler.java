@@ -22,6 +22,30 @@ public class ModernUIStyler {
     public static final Color INDIGO_CLICK   = new Color(79, 70, 229);
     public static final Color HEADER_BG      = new Color(15, 23, 42);     // slate-900
 
+    public static ImageIcon createEmojiIcon(String emoji, int size) {
+        try {
+            java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2 = img.createGraphics();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_HRGB);
+            
+            Font font = new Font("Segoe UI Emoji", Font.PLAIN, (int)(size * 0.72));
+            g2.setFont(font);
+            
+            FontMetrics fm = g2.getFontMetrics();
+            int width = fm.stringWidth(emoji);
+            int x = (size - width) / 2;
+            int y = ((size - fm.getHeight()) / 2) + fm.getAscent();
+            
+            g2.drawString(emoji, x, y);
+            g2.dispose();
+            return new ImageIcon(img);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
     private static Color getHoverColor(Color bg) {
         if (bg == null) return PRIMARY_HOVER;
         int r = Math.min(255, (int) (bg.getRed() * 1.15));

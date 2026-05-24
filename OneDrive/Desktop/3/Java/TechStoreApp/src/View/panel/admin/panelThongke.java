@@ -134,7 +134,9 @@ public class panelThongke extends JPanel {
         p.add(textPanel, BorderLayout.WEST);
 
         Custom_Component.MyButton btnExportReport = new Custom_Component.MyButton();
-        btnExportReport.setText("🖨  Xuất báo cáo");
+        btnExportReport.setText("Xuất báo cáo");
+        btnExportReport.setIcon(Util.ModernUIStyler.createEmojiIcon("🖨", 20));
+        btnExportReport.setIconTextGap(8);
         btnExportReport.setFont(new Font("Segoe UI", Font.BOLD, 13));
         btnExportReport.setBackground(new Color(255, 102, 0));
         btnExportReport.setForeground(Color.WHITE);
