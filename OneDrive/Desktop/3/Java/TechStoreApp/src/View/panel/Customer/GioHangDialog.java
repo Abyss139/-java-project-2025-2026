@@ -40,7 +40,7 @@ public class GioHangDialog extends javax.swing.JDialog {
         loadThongTin();
         loadCartToTable();
         lblTrangThaiVoucher.setText("");
-        Util.ModernUIStyler.styleDialog(this);
+//        Util.ModernUIStyler.styleDialog(this);
     }
 
     public void loadCartToTable() {
@@ -487,8 +487,8 @@ public class GioHangDialog extends javax.swing.JDialog {
                             .addGroup(roundPanel3Layout.createSequentialGroup()
                                 .addGroup(roundPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(jLabel12)
-                                    .addComponent(jLabel14, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addGap(38, 38, 38)
+                                    .addComponent(jLabel14, javax.swing.GroupLayout.PREFERRED_SIZE, 221, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGap(18, 18, 18)
                                 .addComponent(btnSuaThongTin, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addGap(0, 0, Short.MAX_VALUE))))
         );
