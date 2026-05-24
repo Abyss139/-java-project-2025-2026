@@ -370,4 +370,31 @@ public class AccountDAO {
         return 0;
     }
 
+    public String getEmailByUsername(String username) {
+        String sql = "SELECT u.EMAIL FROM ACCOUNT a JOIN APP_USER u ON a.USER_ID = u.USER_ID WHERE a.USERNAME = ? AND a.IS_DELETED = 0";
+        try (Connection con = ConnectionUtils.getMyConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, username);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("EMAIL");
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    public boolean updatePasswordByUsername(String username, String newPasswordHash) {
+        String sql = "UPDATE ACCOUNT SET PASSWORD_HASH = ?, UPDATED_AT = SYSDATE WHERE USERNAME = ? AND IS_DELETED = 0";
+        try (Connection con = ConnectionUtils.getMyConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, newPasswordHash);
+            ps.setString(2, username);
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
 }

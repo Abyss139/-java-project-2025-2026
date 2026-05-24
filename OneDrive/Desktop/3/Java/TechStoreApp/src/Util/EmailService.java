@@ -12,6 +12,14 @@ public class EmailService {
     private static final String FROM_EMAIL = "24520684@gm.uit.edu.vn";
     private static final String APP_PASSWORD = "nmrf orll qwla tnar"; // 16 ký tự viết liền không dấu cách
 
+    // Sử dụng lớp tĩnh có tên thay thế cho lớp ẩn danh để an toàn cho trình biên dịch
+    private static class MailAuthenticator extends javax.mail.Authenticator {
+        @Override
+        protected PasswordAuthentication getPasswordAuthentication() {
+            return new PasswordAuthentication(FROM_EMAIL, APP_PASSWORD);
+        }
+    }
+
     // Hàm sinh mã OTP 6 chữ số ngẫu nhiên
     public static String generateOTP() {
         Random random = new Random();
@@ -29,12 +37,7 @@ public class EmailService {
         props.put("mail.smtp.port", "587");
 
         // 2. Đăng nhập hệ thống gửi mail
-        Session session = Session.getInstance(props, new Authenticator() {
-            @Override
-            protected PasswordAuthentication getPasswordAuthentication() {
-                return new PasswordAuthentication(FROM_EMAIL, APP_PASSWORD);
-            }
-        });
+        Session session = Session.getInstance(props, new MailAuthenticator());
 
         try {
             // 3. Tạo nội dung Email
@@ -67,7 +70,44 @@ public class EmailService {
         }
     }
 
-    // Hàm gửi email nhắc nhở giỏ hàng bị bỏ quên (Gắn thêm vào EmailService của bạn)
+    // Hàm gửi email chứa mã OTP khôi phục mật khẩu
+    public static boolean sendForgotPassEmail(String toEmail, String otpCode) {
+        Properties props = new Properties();
+        props.put("mail.smtp.auth", "true");
+        props.put("mail.smtp.starttls.enable", "true");
+        props.put("mail.smtp.host", "smtp.gmail.com");
+        props.put("mail.smtp.port", "587");
+
+        Session session = Session.getInstance(props, new MailAuthenticator());
+
+        try {
+            Message message = new MimeMessage(session);
+            message.setFrom(new InternetAddress(FROM_EMAIL));
+            message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(toEmail));
+
+            message.setSubject("[SMARTHUB] - MÃ OTP KHÔI PHỤC MẬT KHẨU");
+
+            String htmlContent = "<div style='font-family: Arial, sans-serif; padding: 20px; border: 1px solid #ddd; border-radius: 8px; max-width: 500px;'>"
+                    + "<h2 style='color: #FF6600;'>Yêu cầu khôi phục mật khẩu</h2>"
+                    + "<p>Bạn đã gửi yêu cầu khôi phục mật khẩu tài khoản trên hệ thống SmartHub.</p>"
+                    + "<p>Mã OTP xác thực của bạn là: <strong style='font-size: 24px; color: #333; letter-spacing: 2px;'>" + otpCode + "</strong></p>"
+                    + "<p style='color: red; font-size: 13px;'>* Mã này có hiệu lực trong vòng 5 phút và tuyệt đối không chia sẻ cho bất kỳ ai.</p>"
+                    + "<hr style='border: none; border-top: 1px solid #eee;'>"
+                    + "<p style='font-size: 11px; color: #888;'>Đây là email tự động, vui lòng không phản hồi lại email này.</p>"
+                    + "</div>";
+
+            message.setContent(htmlContent, "text/html; charset=utf-8");
+
+            Transport.send(message);
+            return true;
+
+        } catch (MessagingException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // Hàm gửi email nhắc nhở giỏ hàng bị bỏ quên
     public static boolean sendAbandonedCartEmail(String toEmail, String customerName, String cartDetailsUrl) {
         Properties props = new Properties();
         props.put("mail.smtp.auth", "true");
@@ -75,12 +115,7 @@ public class EmailService {
         props.put("mail.smtp.host", "smtp.gmail.com");
         props.put("mail.smtp.port", "587");
 
-        Session session = Session.getInstance(props, new Authenticator() {
-            @Override
-            protected PasswordAuthentication getPasswordAuthentication() {
-                return new PasswordAuthentication(FROM_EMAIL, APP_PASSWORD);
-            }
-        });
+        Session session = Session.getInstance(props, new MailAuthenticator());
 
         try {
             Message message = new MimeMessage(session);

@@ -20,7 +20,6 @@ public class KhuyenMaiDialog extends javax.swing.JPanel {
         this.parentDialog = dialog;
         cbxType.setSelectedIndex(0);
         handleTypeChange();
-        Util.ModernUIStyler.stylePanel(this);
     }
 
     private void closeForm() {

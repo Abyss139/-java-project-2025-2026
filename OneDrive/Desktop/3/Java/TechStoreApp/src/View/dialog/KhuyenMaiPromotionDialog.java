@@ -69,8 +69,16 @@ public class KhuyenMaiPromotionDialog extends javax.swing.JPanel {
 
         // Bắt buộc phải có SP trong Map
         if (selectedProductsMap.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Vui lòng nhập mức giảm và tích chọn ít nhất 1 sản phẩm!", "Chưa chọn sản phẩm", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Vui lòng tích chọn ít nhất 1 sản phẩm!", "Chưa chọn sản phẩm", JOptionPane.WARNING_MESSAGE);
             return;
+        }
+
+        // Kiểm tra xem tất cả mức giảm có hợp lệ (> 0) không
+        for (Map.Entry<Integer, Double> entry : selectedProductsMap.entrySet()) {
+            if (entry.getValue() <= 0) {
+                JOptionPane.showMessageDialog(this, "Vui lòng nhập mức giảm hợp lệ (Số > 0) cho tất cả sản phẩm đã tích chọn!", "Lỗi nhập liệu", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
         }
 
         // Gọi Controller xử lý và truyền thẳng Map chứa SP+Mức giảm qua
@@ -157,37 +165,29 @@ public class KhuyenMaiPromotionDialog extends javax.swing.JPanel {
 
             // Chỉ bắt sự kiện khi có thay đổi ở cột 2 (Gõ Mức giảm) hoặc cột 3 (Tích Checkbox)
             if (row >= 0 && (col == 2 || col == 3) && e.getType() == javax.swing.event.TableModelEvent.UPDATE) {
+                try {
+                    int productId = Integer.parseInt(jTable1.getValueAt(row, 0).toString());
 
-                int productId = Integer.parseInt(jTable1.getValueAt(row, 0).toString());
+                    // Tránh lỗi null khi ô bị rỗng
+                    Object chkObj = jTable1.getValueAt(row, 3);
+                    boolean isChecked = (chkObj != null && (boolean) chkObj);
 
-                // Tránh lỗi null khi ô bị rỗng
-                Object chkObj = jTable1.getValueAt(row, 3);
-                boolean isChecked = (chkObj != null && (boolean) chkObj);
+                    Object valObj = jTable1.getValueAt(row, 2);
+                    String discountStr = (valObj != null) ? valObj.toString().trim() : "";
 
-                Object valObj = jTable1.getValueAt(row, 2);
-                String discountStr = (valObj != null) ? valObj.toString().trim() : "";
-
-                if (isChecked) {
-                    try {
-                        double val = Double.parseDouble(discountStr);
-                        if (val <= 0) {
-                            throw new NumberFormatException();
+                    if (isChecked) {
+                        if (!discountStr.isEmpty()) {
+                            double val = Double.parseDouble(discountStr);
+                            selectedProductsMap.put(productId, val);
+                        } else {
+                            selectedProductsMap.put(productId, 0.0); // Chưa nhập số, gán tạm 0.0
                         }
-
-                        // Đưa vào Map thành công
-                        selectedProductsMap.put(productId, val);
-                    } catch (NumberFormatException ex) {
-                        // Nếu tích vào ô Thêm mà chưa gõ số tiền, hoặc gõ sai -> Báo lỗi & Gỡ tích
-                        if (col == 3) {
-                            JOptionPane.showMessageDialog(this, "Vui lòng gõ Mức giảm hợp lệ (Số > 0) trước khi tích chọn!", "Lỗi nhập liệu", JOptionPane.WARNING_MESSAGE);
-                            // Tắt event listener tạm thời để tránh bị lặp vô tận (Infinite loop) khi set lại giá trị False
-                            SwingUtilities.invokeLater(() -> jTable1.setValueAt(false, row, 3));
-                        }
+                    } else {
+                        // Nếu bỏ tích Checkbox -> Xóa ngay khỏi Map
                         selectedProductsMap.remove(productId);
                     }
-                } else {
-                    // Nếu bỏ tích Checkbox -> Xóa ngay khỏi Map
-                    selectedProductsMap.remove(productId);
+                } catch (Exception ex) {
+                    // Bỏ qua lỗi định dạng khi đang gõ, sẽ báo lỗi tổng quát khi nhấn Lưu
                 }
             }
         });

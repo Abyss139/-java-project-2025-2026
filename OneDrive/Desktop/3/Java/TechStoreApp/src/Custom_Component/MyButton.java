@@ -10,7 +10,9 @@ import java.awt.event.MouseEvent;
 import javax.swing.JButton;
 import javax.swing.border.EmptyBorder;
 
-public class MyButton extends JButton {
+import java.awt.event.MouseListener;
+
+public class MyButton extends JButton implements MouseListener {
 
     private int round = 20;
     private Color colorHover = new Color(200, 200, 200); // Mặc định xám nhẹ, bạn có thể đổi sau
@@ -23,28 +25,33 @@ public class MyButton extends JButton {
         setBorder(new EmptyBorder(10, 20, 10, 20));
 
         // Lắng nghe sự kiện chuột để đổi màu
-        addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent me) {
-                colorOriginal = getBackground(); // Lưu lại màu bạn đã set trong Properties
-                setBackground(colorHover);
-            }
+        addMouseListener(this);
+    }
 
-            @Override
-            public void mouseExited(MouseEvent me) {
-                setBackground(colorOriginal); // Trả về màu bạn đã set
-            }
+    @Override
+    public void mouseEntered(MouseEvent me) {
+        colorOriginal = getBackground(); // Lưu lại màu bạn đã set trong Properties
+        setBackground(colorHover);
+    }
 
-            @Override
-            public void mousePressed(MouseEvent me) {
-                setBackground(colorClick);
-            }
+    @Override
+    public void mouseExited(MouseEvent me) {
+        setBackground(colorOriginal); // Trả về màu bạn đã set
+    }
 
-            @Override
-            public void mouseReleased(MouseEvent me) {
-                setBackground(colorHover);
-            }
-        });
+    @Override
+    public void mousePressed(MouseEvent me) {
+        setBackground(colorClick);
+    }
+
+    @Override
+    public void mouseReleased(MouseEvent me) {
+        setBackground(colorHover);
+    }
+
+    @Override
+    public void mouseClicked(MouseEvent me) {
+        // Không dùng nhưng phải override vì implements MouseListener
     }
 
     // Các hàm Getter/Setter để hiển thị thuộc tính trong bảng Properties của NetBeans

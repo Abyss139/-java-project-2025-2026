@@ -30,6 +30,17 @@ public class LoginForm extends javax.swing.JFrame {
         this.setSize(1100, 650);
         this.setResizable(true);
         this.setLocationRelativeTo(null);
+
+        // Cấu hình nút Quên mật khẩu mở Dialog
+        forgetPassText.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        forgetPassText.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                ForgotPassDialog dialog = new ForgotPassDialog(LoginForm.this, true);
+                dialog.setVisible(true);
+            }
+        });
+
         // TẠO MÀU BACKGROUND
         java.awt.Container oldContentPane = this.getContentPane();
         if (oldContentPane instanceof javax.swing.JPanel jPanel) {
@@ -72,7 +83,6 @@ public class LoginForm extends javax.swing.JFrame {
         userNameField = new Custom_Component.MyTextField();
         jLabel4 = new javax.swing.JLabel();
         passwordField = new Custom_Component.MyPasswordField();
-        jCheckBox1 = new javax.swing.JCheckBox();
         forgetPassText = new javax.swing.JLabel();
         btnSignIn = new Custom_Component.MyButton();
         signUpText = new javax.swing.JLabel();
@@ -128,9 +138,6 @@ public class LoginForm extends javax.swing.JFrame {
         passwordField.setPreferredSize(new java.awt.Dimension(400, 45));
         passwordField.addActionListener(this::passwordFieldActionPerformed);
         roundPanel1.add(passwordField, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 295, -1, -1));
-
-        jCheckBox1.setText("Ghi nhớ đăng nhập");
-        roundPanel1.add(jCheckBox1, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 355, -1, -1));
 
         forgetPassText.setFont(new java.awt.Font("Segoe UI", 2, 12)); // NOI18N
         forgetPassText.setForeground(new java.awt.Color(0, 51, 255));
@@ -211,7 +218,6 @@ public class LoginForm extends javax.swing.JFrame {
     private Custom_Component.MyButton btnSignIn;
     private javax.swing.JLabel forgetPassText;
     private Custom_Component.ImagePanel imagePanel2;
-    private javax.swing.JCheckBox jCheckBox1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel4;

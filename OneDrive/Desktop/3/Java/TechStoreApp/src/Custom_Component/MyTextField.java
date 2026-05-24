@@ -10,7 +10,9 @@ import java.awt.event.FocusEvent;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
-public class MyTextField extends JTextField {
+import java.awt.event.FocusListener;
+
+public class MyTextField extends JTextField implements FocusListener {
 
     private int round = 15;
     private Color borderColor = new Color(110, 110, 110); // Màu viền mặc định
@@ -25,17 +27,17 @@ public class MyTextField extends JTextField {
         setBorder(new EmptyBorder(5, 15, 5, 15));
 
         // 3. Thêm sự kiện Focus để bắt khoảnh khắc người dùng click vào ô
-        addFocusListener(new FocusAdapter() {
-            @Override
-            public void focusGained(FocusEvent e) {
-                repaint(); // Gọi vẽ lại để lên màu đậm
-            }
+        addFocusListener(this);
+    }
 
-            @Override
-            public void focusLost(FocusEvent e) {
-                repaint(); // Gọi vẽ lại để trả về màu nhạt
-            }
-        });
+    @Override
+    public void focusGained(FocusEvent e) {
+        repaint(); // Gọi vẽ lại để lên màu đậm
+    }
+
+    @Override
+    public void focusLost(FocusEvent e) {
+        repaint(); // Gọi vẽ lại để trả về màu nhạt
     }
 
     public int getRound() {
