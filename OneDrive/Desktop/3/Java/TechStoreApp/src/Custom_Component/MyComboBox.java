@@ -20,7 +20,7 @@ import javax.swing.plaf.basic.BasicComboBoxUI;
 public class MyComboBox<E> extends JComboBox<E> {
 
     private int round = 15;
-    private Color borderColor = new Color(200, 200, 200);
+    private Color borderColor = new Color(110, 110, 110);
     private Color colorFocus = new Color(13, 110, 253);
 
     public MyComboBox() {

@@ -13,7 +13,7 @@ import javax.swing.border.EmptyBorder;
 public class MyPasswordField extends JPasswordField {
 
     private int round = 15;
-    private Color borderColor = new Color(200, 200, 200); // Màu viền mặc định (Xám)
+    private Color borderColor = new Color(110, 110, 110); // Màu viền mặc định (Xám)
     private Color colorFocus = new Color(13, 110, 253);   // Màu viền khi click vào (Xanh dương)
 
     public MyPasswordField() {

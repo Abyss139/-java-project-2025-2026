@@ -139,6 +139,11 @@ public class KhuyenMaiChangeDialog extends javax.swing.JPanel {
         // Refresh lại giao diện để hệ thống vẽ lại ô
         this.revalidate();
         this.repaint();
+
+        java.awt.Window parentWindow = javax.swing.SwingUtilities.getWindowAncestor(this);
+        if (parentWindow instanceof javax.swing.JDialog) {
+            ((javax.swing.JDialog) parentWindow).pack();
+        }
     }
 
     @SuppressWarnings("unchecked")

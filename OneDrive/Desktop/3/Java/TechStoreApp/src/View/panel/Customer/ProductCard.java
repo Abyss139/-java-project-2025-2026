@@ -32,6 +32,7 @@ public class ProductCard extends javax.swing.JPanel {
     public ProductCard(CustomerForm parentForm) {
         this.parentForm = parentForm;
         initComponents();
+        setupDetailClick();
     }
 
     public void setData(ProductModel sp) {
@@ -307,6 +308,52 @@ public class ProductCard extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "Có lỗi xảy ra, vui lòng thử lại!");
         }
     }//GEN-LAST:event_btnMuaNgayActionPerformed
+
+    private void setupDetailClick() {
+        jLabel1.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        jLabel1.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                showProductDetails();
+            }
+        });
+    }
+
+    private void showProductDetails() {
+        if (currentProduct == null) {
+            return;
+        }
+        java.awt.Window parentWindow = javax.swing.SwingUtilities.getWindowAncestor(this);
+        View.dialog.ChiTietSanPhamDialog dialog = new View.dialog.ChiTietSanPhamDialog(
+            parentWindow instanceof java.awt.Frame ? (java.awt.Frame) parentWindow : null, 
+            true
+        );
+        dialog.setReadOnlyMode(true);
+
+        java.text.DecimalFormat formatter = new java.text.DecimalFormat("###,###,###");
+        String formattedPrice = formatter.format(currentProduct.getPrice());
+
+        String categoryName = currentProduct.getCategory() != null ? currentProduct.getCategory().getName() : "";
+        String brandName = currentProduct.getBrand() != null ? currentProduct.getBrand().getName() : "";
+        String description = currentProduct.getDescription() != null ? currentProduct.getDescription() : "Không có mô tả";
+        String statusText = currentProduct.getStatus() == 1 ? "Đang bán" : "Ngừng kinh doanh";
+        String stockQty = String.valueOf(currentProduct.getStockQuantity());
+
+        dialog.fillData(
+            currentProduct.getProductId(),
+            currentProduct.getName(),
+            formattedPrice,
+            categoryName,
+            brandName,
+            description,
+            statusText,
+            currentProduct.getImage(),
+            stockQty
+        );
+
+        dialog.setLocationRelativeTo(parentWindow);
+        dialog.setVisible(true);
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private Custom_Component.MyButton btnMuaNgay;

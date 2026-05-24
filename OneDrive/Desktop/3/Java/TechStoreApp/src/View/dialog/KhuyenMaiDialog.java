@@ -144,6 +144,11 @@ public class KhuyenMaiDialog extends javax.swing.JPanel {
         // Refresh lại giao diện để không bị lưu bóng mờ (Glitch UI)
         this.revalidate();
         this.repaint();
+
+        java.awt.Window parentWindow = javax.swing.SwingUtilities.getWindowAncestor(this);
+        if (parentWindow instanceof javax.swing.JDialog) {
+            ((javax.swing.JDialog) parentWindow).pack();
+        }
     }
 
     @SuppressWarnings("unchecked")
