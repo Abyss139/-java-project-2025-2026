@@ -49,7 +49,8 @@ public class CustomerController {
                 c.getOrderCount(), // 7: Số đơn hàng đã mua
                 dfMoney.format(c.getTotalSpent()), // 8: Số tiền đã chi
                 c.getLoyaltyPoints(), // 9: Điểm thành viên
-                c.getStatus() // 10: Trạng thái
+                c.getStatus(), // 10: Trạng thái
+                c.getUserId()  // 11: USER_ID (ẩn) - dùng để truy vấn lịch sử mua hàng
             });
         }
     }
@@ -85,7 +86,8 @@ public class CustomerController {
                     c.getOrderCount(),
                     df.format(c.getTotalSpent()),
                     c.getLoyaltyPoints(),
-                    c.getStatus()
+                    c.getStatus(),
+                    c.getUserId()  // 11: USER_ID (ẩn)
                 });
             }
         }

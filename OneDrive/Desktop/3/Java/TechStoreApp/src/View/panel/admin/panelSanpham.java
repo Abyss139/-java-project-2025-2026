@@ -126,8 +126,8 @@ public class panelSanpham extends javax.swing.JPanel {
 //        btnEditProduct.setEnabled(UserSession.canDo(feature, AppConst.ACTION_EDIT) == 1);
 //        btnDeleteProduct.setEnabled(UserSession.canDo(feature, AppConst.ACTION_DELETE) == 1);
 //
-    ////        // Nếu có nút Xuất Excel/PDF thì check quyền DOWNLOAD
-////        if (btnExport != null) {
+//    //        // Nếu có nút Xuất Excel/PDF thì check quyền DOWNLOAD
+    ////        if (btnExport != null) {
 ////            btnExport.setEnabled(UserSession.canDo(feature, AppConst.ACTION_DOWNLOAD) == 1);
 ////        }
 //    }

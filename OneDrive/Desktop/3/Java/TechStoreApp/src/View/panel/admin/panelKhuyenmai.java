@@ -20,7 +20,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
     public int currentPagePro = 1;
     public int totalPagesPro = 1;
     private boolean isRenderingPro = false;
-    
+
     public panelKhuyenmai() {
         initComponents();
 
@@ -72,38 +72,51 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         java.awt.Color redColor = new java.awt.Color(239, 68, 68);     // #EF4444
         java.awt.Color whiteColor = java.awt.Color.WHITE;
         java.awt.Font btnFont = new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12);
-        
+
         // Coupon buttons
-        btnAdd.putClientProperty("JButton.arc", 15);
+        btnAdd.putClientProperty("JButton.arc", 999);
+        btnAdd.putClientProperty("JButton.buttonType", "roundRect");
         btnAdd.setBackground(greenColor);
         btnAdd.setForeground(whiteColor);
         btnAdd.setFont(btnFont);
-        
-        btnChange.putClientProperty("JButton.arc", 15);
+        btnAdd.setFocusPainted(false);
+
+        btnChange.putClientProperty("JButton.arc", 999);
+        btnChange.putClientProperty("JButton.buttonType", "roundRect");
         btnChange.setBackground(orangeColor);
         btnChange.setForeground(whiteColor);
         btnChange.setFont(btnFont);
-        
-        btnDelete.putClientProperty("JButton.arc", 15);
+        btnChange.setFocusPainted(false);
+
+        btnDelete.putClientProperty("JButton.arc", 999);
+        btnDelete.putClientProperty("JButton.buttonType", "roundRect");
         btnDelete.setBackground(redColor);
         btnDelete.setForeground(whiteColor);
         btnDelete.setFont(btnFont);
-        
+        btnDelete.setFocusPainted(false);
+
         // Promotion buttons
-        btnAddPro.putClientProperty("JButton.arc", 15);
+        btnAddPro.putClientProperty("JButton.arc", 999);
+        btnAddPro.putClientProperty("JButton.buttonType", "roundRect");
         btnAddPro.setBackground(greenColor);
         btnAddPro.setForeground(whiteColor);
         btnAddPro.setFont(btnFont);
-        
-        btnChangePro.putClientProperty("JButton.arc", 15);
+        btnAddPro.setFocusPainted(false);
+
+        btnChangePro.putClientProperty("JButton.arc", 999);
+        btnChangePro.putClientProperty("JButton.buttonType", "roundRect");
         btnChangePro.setBackground(orangeColor);
         btnChangePro.setForeground(whiteColor);
         btnChangePro.setFont(btnFont);
-        
-        btnDeletePro.putClientProperty("JButton.arc", 15);
+        btnChangePro.setFocusPainted(false);
+
+        btnDeletePro.putClientProperty("JButton.arc", 999);
+        btnDeletePro.putClientProperty("JButton.buttonType", "roundRect");
         btnDeletePro.setBackground(redColor);
         btnDeletePro.setForeground(whiteColor);
         btnDeletePro.setFont(btnFont);
+        btnDeletePro.setFocusPainted(false);
+
 
         // Apply BadgeRenderer to Status columns
         tblCoupon.getColumnModel().getColumn(8).setCellRenderer(new BadgeRenderer());
@@ -166,15 +179,23 @@ public class panelKhuyenmai extends javax.swing.JPanel {
                 javax.swing.table.TableModel model = (javax.swing.table.TableModel) e.getSource();
                 String promoCode = model.getValueAt(row, 0).toString();
                 String newStatus = model.getValueAt(row, 8).toString();
-                
+
                 String newStatusEn = newStatus;
                 switch (newStatus) {
-                    case "Đang hoạt động": newStatusEn = "ACTIVE"; break;
-                    case "Đã hủy": newStatusEn = "CANCELLED"; break;
-                    case "Đã hết hạn": newStatusEn = "EXPIRED"; break;
-                    case "Sắp diễn ra": newStatusEn = "UPCOMING"; break;
+                    case "Đang hoạt động":
+                        newStatusEn = "ACTIVE";
+                        break;
+                    case "Đã hủy":
+                        newStatusEn = "CANCELLED";
+                        break;
+                    case "Đã hết hạn":
+                        newStatusEn = "EXPIRED";
+                        break;
+                    case "Sắp diễn ra":
+                        newStatusEn = "UPCOMING";
+                        break;
                 }
-                
+
                 if (controller != null) {
                     controller.updatePromotionStatus(promoCode, newStatusEn);
                 }
@@ -196,15 +217,23 @@ public class panelKhuyenmai extends javax.swing.JPanel {
                 javax.swing.table.TableModel model = (javax.swing.table.TableModel) e.getSource();
                 String proID = model.getValueAt(row, 0).toString();
                 String newStatus = model.getValueAt(row, 4).toString();
-                
+
                 String newStatusEn = newStatus;
                 switch (newStatus) {
-                    case "Đang hoạt động": newStatusEn = "ACTIVE"; break;
-                    case "Đã hủy": newStatusEn = "CANCELLED"; break;
-                    case "Đã hết hạn": newStatusEn = "EXPIRED"; break;
-                    case "Sắp diễn ra": newStatusEn = "UPCOMING"; break;
+                    case "Đang hoạt động":
+                        newStatusEn = "ACTIVE";
+                        break;
+                    case "Đã hủy":
+                        newStatusEn = "CANCELLED";
+                        break;
+                    case "Đã hết hạn":
+                        newStatusEn = "EXPIRED";
+                        break;
+                    case "Sắp diễn ra":
+                        newStatusEn = "UPCOMING";
+                        break;
                 }
-                
+
                 if (controller != null) {
                     controller.updateProStatus(proID, newStatusEn);
                 }
@@ -277,6 +306,8 @@ public class panelKhuyenmai extends javax.swing.JPanel {
             jLayeredPane1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGap(0, 100, Short.MAX_VALUE)
         );
+
+        setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
 
         jPanel2.setBackground(new java.awt.Color(255, 255, 255));
 
@@ -410,7 +441,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         }
 
         cbxKhuyenmai.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        cbxKhuyenmai.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Tất cả", "Đang hoạt động", "Đã hủy", "Đã hết hạn", "Sắp diễn ra" }));
+        cbxKhuyenmai.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "ACTIVE", "CANCELLED", "EXPIRED", "UPCOMING" }));
         cbxKhuyenmai.addActionListener(this::cbxKhuyenmaiActionPerformed);
 
         btnAdd.setBackground(new java.awt.Color(0, 51, 204));
@@ -441,7 +472,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
                         .addGroup(panelCouponLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                             .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 107, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(panelCouponLayout.createSequentialGroup()
-                                .addComponent(myTextField1, javax.swing.GroupLayout.DEFAULT_SIZE, 441, Short.MAX_VALUE)
+                                .addComponent(myTextField1, javax.swing.GroupLayout.DEFAULT_SIZE, 439, Short.MAX_VALUE)
                                 .addGap(12, 12, 12)
                                 .addComponent(cbxKhuyenmai, javax.swing.GroupLayout.PREFERRED_SIZE, 107, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -569,7 +600,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         }
 
         cbxKhuyenmai1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        cbxKhuyenmai1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Tất cả", "Đang hoạt động", "Đã hủy", "Đã hết hạn", "Sắp diễn ra" }));
+        cbxKhuyenmai1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "ACTIVE", "CANCELLED", "EXPIRED", "UPCOMING" }));
         cbxKhuyenmai1.addActionListener(this::cbxKhuyenmai1ActionPerformed);
 
         btnAddPro.setBackground(new java.awt.Color(0, 51, 204));
@@ -590,7 +621,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         panelPromotion.setLayout(panelPromotionLayout);
         panelPromotionLayout.setHorizontalGroup(
             panelPromotionLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, 944, Short.MAX_VALUE)
+            .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, 942, Short.MAX_VALUE)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelPromotionLayout.createSequentialGroup()
                 .addGap(12, 12, 12)
                 .addComponent(jLabel12)
@@ -638,7 +669,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
                         .addGap(32, 32, 32)
                         .addComponent(cbxKhuyenmai1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, 214, Short.MAX_VALUE)
+                .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, 212, Short.MAX_VALUE)
                 .addGap(18, 18, 18)
                 .addComponent(ChuyenPageSp1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
@@ -651,14 +682,14 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jTabbedPane4)
+            .addComponent(jTabbedPane4, javax.swing.GroupLayout.DEFAULT_SIZE, 942, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, 0)
-                .addComponent(jTabbedPane4))
+                .addComponent(jTabbedPane4, javax.swing.GroupLayout.DEFAULT_SIZE, 384, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -787,27 +818,38 @@ public class panelKhuyenmai extends javax.swing.JPanel {
     // End of variables declaration//GEN-END:variables
 
     public static class BadgeRenderer extends javax.swing.table.DefaultTableCellRenderer {
+
         @Override
         public java.awt.Component getTableCellRendererComponent(javax.swing.JTable table, Object value,
                 boolean isSelected, boolean hasFocus, int row, int column) {
             java.awt.Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-            if (value == null) return c;
-            
+            if (value == null) {
+                return c;
+            }
+
             String text = value.toString().trim();
             java.awt.Color bg = java.awt.Color.WHITE;
             java.awt.Color fg = java.awt.Color.BLACK;
-            
+
             String labelText = text;
             String textUpper = text.toUpperCase();
-            
+
             // Việt hóa text dựa trên trạng thái khuyến mãi
             switch (textUpper) {
-                case "ACTIVE": labelText = "Đang hoạt động"; break;
-                case "CANCELLED": labelText = "Đã hủy"; break;
-                case "EXPIRED": labelText = "Đã hết hạn"; break;
-                case "UPCOMING": labelText = "Sắp diễn ra"; break;
+                case "ACTIVE":
+                    labelText = "Đang hoạt động";
+                    break;
+                case "CANCELLED":
+                    labelText = "Đã hủy";
+                    break;
+                case "EXPIRED":
+                    labelText = "Đã hết hạn";
+                    break;
+                case "UPCOMING":
+                    labelText = "Sắp diễn ra";
+                    break;
             }
-            
+
             // Thiết lập màu sắc dựa trên văn bản tiếng Việt
             switch (labelText) {
                 case "Đã giao":
@@ -852,17 +894,17 @@ public class panelKhuyenmai extends javax.swing.JPanel {
                     fg = new java.awt.Color(75, 85, 99);     // Dark Grey
                     break;
             }
-            
+
             final boolean isSel = isSelected;
             final javax.swing.JTable tbl = table;
             final String finalLabelText = labelText;
-            
+
             javax.swing.JLabel lbl = new javax.swing.JLabel(finalLabelText) {
                 @Override
                 protected void paintComponent(java.awt.Graphics g) {
                     java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
                     g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
-                    
+
                     // Fill cell background
                     if (isSel) {
                         g2.setColor(tbl.getSelectionBackground());
@@ -870,16 +912,16 @@ public class panelKhuyenmai extends javax.swing.JPanel {
                         g2.setColor(tbl.getBackground());
                     }
                     g2.fillRect(0, 0, getWidth(), getHeight());
-                    
+
                     // Draw badge background
                     g2.setColor(getBackground());
                     g2.fillRoundRect(8, 10, getWidth() - 16, getHeight() - 20, 12, 12);
-                    
+
                     g2.dispose();
                     super.paintComponent(g);
                 }
             };
-            
+
             lbl.setHorizontalAlignment(javax.swing.JLabel.CENTER);
             lbl.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12));
             lbl.setForeground(fg);

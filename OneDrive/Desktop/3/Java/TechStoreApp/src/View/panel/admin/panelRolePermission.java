@@ -27,7 +27,7 @@ import org.jdesktop.swingx.autocomplete.AutoCompleteDecorator;
  * @author HUY0406
  */
 public class panelRolePermission extends javax.swing.JPanel {
-    
+
     private final adminPageController adminController = new adminPageController();
     private final RoleDAO roleDAO = new RoleDAO();
     private final RoleGroupDAO rolegroupDAO = new RoleGroupDAO();
@@ -126,7 +126,11 @@ public class panelRolePermission extends javax.swing.JPanel {
         tblAccountAssignRG = new javax.swing.JTable();
         lblCurrentAccountName = new javax.swing.JLabel();
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        setBackground(new java.awt.Color(255, 255, 255));
+        setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 32)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(255, 102, 0));
         jLabel1.setText("QUẢN LÝ PHÂN QUYỀN");
 
         jTabbedPane1.setTabLayoutPolicy(javax.swing.JTabbedPane.SCROLL_TAB_LAYOUT);
@@ -188,7 +192,7 @@ public class panelRolePermission extends javax.swing.JPanel {
         pnlRoleScope.setLayout(pnlRoleScopeLayout);
         pnlRoleScopeLayout.setHorizontalGroup(
             pnlRoleScopeLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 765, Short.MAX_VALUE)
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 763, Short.MAX_VALUE)
             .addGroup(pnlRoleScopeLayout.createSequentialGroup()
                 .addGroup(pnlRoleScopeLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(pnlRoleScopeLayout.createSequentialGroup()
@@ -215,7 +219,7 @@ public class panelRolePermission extends javax.swing.JPanel {
                         .addComponent(jLabel3))
                     .addComponent(btnSavePermission, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(10, 10, 10)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 667, Short.MAX_VALUE))
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 665, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("Phạm vi quyền của các vai trò", pnlRoleScope);
@@ -286,7 +290,7 @@ public class panelRolePermission extends javax.swing.JPanel {
                     .addGroup(pnlRoleLayout.createSequentialGroup()
                         .addGap(14, 14, 14)
                         .addGroup(pnlRoleLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jScrollPane4, javax.swing.GroupLayout.DEFAULT_SIZE, 738, Short.MAX_VALUE)
+                            .addComponent(jScrollPane4, javax.swing.GroupLayout.DEFAULT_SIZE, 736, Short.MAX_VALUE)
                             .addGroup(pnlRoleLayout.createSequentialGroup()
                                 .addComponent(jLabel6)
                                 .addGap(0, 0, Short.MAX_VALUE)))))
@@ -298,7 +302,7 @@ public class panelRolePermission extends javax.swing.JPanel {
                 .addGap(16, 16, 16)
                 .addComponent(jLabel6)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane4, javax.swing.GroupLayout.DEFAULT_SIZE, 673, Short.MAX_VALUE)
+                .addComponent(jScrollPane4, javax.swing.GroupLayout.DEFAULT_SIZE, 671, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(pnlRoleLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnAddRole, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -372,7 +376,7 @@ public class panelRolePermission extends javax.swing.JPanel {
                         .addComponent(btnAddRoleGroup, javax.swing.GroupLayout.PREFERRED_SIZE, 178, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnDeleteRoleGroup, javax.swing.GroupLayout.PREFERRED_SIZE, 178, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jScrollPane2, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 738, Short.MAX_VALUE)
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 736, Short.MAX_VALUE)
                     .addGroup(javax.swing.GroupLayout.Alignment.LEADING, pnlRoleGroupLayout.createSequentialGroup()
                         .addComponent(jLabel4)
                         .addGap(0, 0, Short.MAX_VALUE)))
@@ -384,7 +388,7 @@ public class panelRolePermission extends javax.swing.JPanel {
                 .addGap(16, 16, 16)
                 .addComponent(jLabel4)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 673, Short.MAX_VALUE)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 671, Short.MAX_VALUE)
                 .addGap(10, 10, 10)
                 .addGroup(pnlRoleGroupLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnAddRoleGroup, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -506,7 +510,7 @@ public class panelRolePermission extends javax.swing.JPanel {
         pnlAccAssignRG1.setLayout(pnlAccAssignRG1Layout);
         pnlAccAssignRG1Layout.setHorizontalGroup(
             pnlAccAssignRG1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, 767, Short.MAX_VALUE)
+            .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, 765, Short.MAX_VALUE)
             .addComponent(jScrollPane5)
             .addGroup(pnlAccAssignRG1Layout.createSequentialGroup()
                 .addContainerGap()
@@ -524,14 +528,14 @@ public class panelRolePermission extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(lblCurrentAccountName1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, 437, Short.MAX_VALUE))
+                .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, 435, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout pnlAccAssignRoleLayout = new javax.swing.GroupLayout(pnlAccAssignRole);
         pnlAccAssignRole.setLayout(pnlAccAssignRoleLayout);
         pnlAccAssignRoleLayout.setHorizontalGroup(
             pnlAccAssignRoleLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 767, Short.MAX_VALUE)
+            .addGap(0, 765, Short.MAX_VALUE)
             .addGroup(pnlAccAssignRoleLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(pnlAccAssignRoleLayout.createSequentialGroup()
                     .addGap(0, 0, 0)
@@ -540,7 +544,7 @@ public class panelRolePermission extends javax.swing.JPanel {
         );
         pnlAccAssignRoleLayout.setVerticalGroup(
             pnlAccAssignRoleLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 785, Short.MAX_VALUE)
+            .addGap(0, 783, Short.MAX_VALUE)
             .addGroup(pnlAccAssignRoleLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(pnlAccAssignRoleLayout.createSequentialGroup()
                     .addGap(0, 0, 0)
@@ -662,7 +666,7 @@ public class panelRolePermission extends javax.swing.JPanel {
         pnlAccAssignRG.setLayout(pnlAccAssignRGLayout);
         pnlAccAssignRGLayout.setHorizontalGroup(
             pnlAccAssignRGLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 767, Short.MAX_VALUE)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 765, Short.MAX_VALUE)
             .addComponent(jScrollPane3)
             .addGroup(pnlAccAssignRGLayout.createSequentialGroup()
                 .addContainerGap()
@@ -680,7 +684,7 @@ public class panelRolePermission extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(lblCurrentAccountName)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 437, Short.MAX_VALUE))
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 435, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("Cấu hình nhóm quyền - tài khoản", pnlAccAssignRG);
@@ -691,21 +695,20 @@ public class panelRolePermission extends javax.swing.JPanel {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(jTabbedPane1)
-                        .addGap(18, 18, 18))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 294, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                .addComponent(jTabbedPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 765, Short.MAX_VALUE)
+                .addGap(18, 18, 18))
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 384, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(20, 20, 20)
+                .addContainerGap()
                 .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTabbedPane1)
+                .addGap(20, 20, 20)
+                .addComponent(jTabbedPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 818, Short.MAX_VALUE)
                 .addGap(23, 23, 23))
         );
     }// </editor-fold>//GEN-END:initComponents
@@ -722,7 +725,7 @@ public class panelRolePermission extends javax.swing.JPanel {
 
             // Gọi hàm insert
             boolean isSuccess = rolegroupDAO.insertRoleGroup(groupName);
-            
+
             if (isSuccess) {
                 JOptionPane.showMessageDialog(this, "Thêm nhóm quyền '" + groupName + "' thành công!");
 
@@ -731,14 +734,14 @@ public class panelRolePermission extends javax.swing.JPanel {
                 adminController.updateRoleGroupComboBox(cbxRoleGroup);
                 adminController.updateAccountNameToComboBox(cbxAcc);
                 adminController.updateRoleGroupComboBox(cbxAssignRG);
-                
+
             } else {
                 JOptionPane.showMessageDialog(this, "Thêm thất bại! Tên nhóm đã tồn tại.",
                         "Lỗi", JOptionPane.ERROR_MESSAGE);
             }
         }
     }//GEN-LAST:event_btnAddRoleGroupActionPerformed
-    
+
     private void btnSavePermissionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSavePermissionActionPerformed
         // Lấy Nhóm quyền từ ComboBox
         Object selectedItem = cbxRoleGroup.getSelectedItem();
@@ -746,10 +749,10 @@ public class panelRolePermission extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "Vui lòng chọn một vai trò hợp lệ!");
             return;
         }
-        
+
         RoleGroupModel group = (RoleGroupModel) selectedItem;
         int selectedGroupId = group.getRoleGroupId();
-        
+
         Connection conn = null;
         try {
             conn = ConnectionUtils.getMyConnection();
@@ -757,7 +760,7 @@ public class panelRolePermission extends javax.swing.JPanel {
 
             // Xóa trắng liên kết cũ của nhóm quyền này
             rolegroupDAO.clearOldAssignment(selectedGroupId, conn);
-            
+
             DefaultTableModel model = (DefaultTableModel) tblRoleScope.getModel();
 
             // Duyệt từng dòng trên JTable
@@ -785,11 +788,11 @@ public class panelRolePermission extends javax.swing.JPanel {
                     rolegroupDAO.assignRoleToGroup(selectedGroupId, roleId, conn);
                 }
             }
-            
+
             conn.commit();
             JOptionPane.showMessageDialog(this, "Cập nhật phân quyền thành công cho nhóm " + group.toString());
             adminController.loadDataToTableRole(tblRole);
-            
+
         } catch (Exception ex) {
             try {
                 if (conn != null) {
@@ -808,11 +811,11 @@ public class panelRolePermission extends javax.swing.JPanel {
             }
         }
     }//GEN-LAST:event_btnSavePermissionActionPerformed
-    
+
     private void cbxRoleGroupActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cbxRoleGroupActionPerformed
-        
+
     }//GEN-LAST:event_cbxRoleGroupActionPerformed
-    
+
     private void cbxRoleGroupItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_cbxRoleGroupItemStateChanged
         if (evt.getStateChange() == ItemEvent.SELECTED) {
             Object selected = cbxRoleGroup.getSelectedItem();
@@ -822,19 +825,19 @@ public class panelRolePermission extends javax.swing.JPanel {
             }
         }
     }//GEN-LAST:event_cbxRoleGroupItemStateChanged
-    
+
     private void btnAddRoleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddRoleActionPerformed
         AdminForm parent = (AdminForm) javax.swing.SwingUtilities.getWindowAncestor(this);
-        
+
         ThemQuyenDialog dialog = new ThemQuyenDialog(parent, true, this.tblRole);
         dialog.setVisible(true);
-        
+
     }//GEN-LAST:event_btnAddRoleActionPerformed
-    
+
     private void btnRevokeAssignedRoleGroupActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRevokeAssignedRoleGroupActionPerformed
         // 1. Lấy dòng đang chọn trên bảng hiển thị ở dưới
         int row = tblAccountAssignRG.getSelectedRow();
-        
+
         if (row == -1) {
             JOptionPane.showMessageDialog(this, "Vui lòng chọn một dòng trong bảng dưới đây để thu hồi!");
             return;
@@ -851,7 +854,7 @@ public class panelRolePermission extends javax.swing.JPanel {
         int confirm = JOptionPane.showConfirmDialog(this,
                 "Thu hồi nhóm quyền '" + rgName + "' của tài khoản '" + accName + "'?",
                 "Xác nhận thu hồi", JOptionPane.YES_NO_OPTION);
-        
+
         if (confirm == JOptionPane.YES_OPTION) {
             if (accountDAO.revokeRoleGroup(accId, rgId)) {
                 JOptionPane.showMessageDialog(this, "Đã thu hồi quyền thành công!");
@@ -861,7 +864,7 @@ public class panelRolePermission extends javax.swing.JPanel {
             }
         }
     }//GEN-LAST:event_btnRevokeAssignedRoleGroupActionPerformed
-    
+
     private void btnCapNhatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCapNhatActionPerformed
         Object selectedAcc = cbxAcc.getSelectedItem();
         Object selectedRole = cbxAssignRG.getSelectedItem();
@@ -875,22 +878,22 @@ public class panelRolePermission extends javax.swing.JPanel {
         }
         AccountModel acc = (AccountModel) selectedAcc;
         RoleGroupModel role = (RoleGroupModel) selectedRole;
-        
+
         if (accountDAO.assignRoleGroup(acc.getAccountId(), role.getRoleGroupId())) {
             JOptionPane.showMessageDialog(this, "Cập nhật thành công!");
             adminController.loadDataToTableAccountAssignRG(tblAccountAssignRG, acc.getAccountId());
         } else {
             JOptionPane.showMessageDialog(this, "Cập nhật thất bại!");
         }
-        
+
     }//GEN-LAST:event_btnCapNhatActionPerformed
-    
+
     private void cbxAccActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cbxAccActionPerformed
         Object selectedItem = cbxAcc.getSelectedItem();
         if (selectedItem == null) {
             return;
         }
-        
+
         if (selectedItem.toString().equals("--Tất cả các tài khoản--")) {
             lblCurrentAccountName.setText("Tất cả các tài khoản đã được cấu hình nhóm quyền trong hệ thống");
             adminController.loadDataToTableAccountAssignRG(tblAccountAssignRG, 0);
@@ -900,13 +903,13 @@ public class panelRolePermission extends javax.swing.JPanel {
             adminController.loadDataToTableAccountAssignRG(tblAccountAssignRG, acc.getAccountId());
         }
     }//GEN-LAST:event_cbxAccActionPerformed
-    
+
     private void cbxAcc_RoleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cbxAcc_RoleActionPerformed
         Object selectedItem = cbxAcc_Role.getSelectedItem();
         if (selectedItem == null) {
             return;
         }
-        
+
         if (selectedItem.toString().equals("--Tất cả các tài khoản--")) {
             lblCurrentAccountName1.setText("Tất cả các tài khoản đã được cấu hình quyền trong hệ thống");
             adminController.loadDataToTableAccountAssignRole(tblAccountAssignRole, 0);
@@ -916,11 +919,11 @@ public class panelRolePermission extends javax.swing.JPanel {
             adminController.loadDataToTableAccountAssignRole(tblAccountAssignRole, acc.getAccountId());
         }
     }//GEN-LAST:event_cbxAcc_RoleActionPerformed
-    
+
     private void btnRevokeAssignedRoleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRevokeAssignedRoleActionPerformed
         // 1. Lấy dòng đang chọn trên bảng hiển thị ở dưới
         int row = tblAccountAssignRole.getSelectedRow();
-        
+
         if (row == -1) {
             JOptionPane.showMessageDialog(this, "Vui lòng chọn một dòng trong bảng dưới đây để thu hồi!");
             return;
@@ -937,7 +940,7 @@ public class panelRolePermission extends javax.swing.JPanel {
         int confirm = JOptionPane.showConfirmDialog(this,
                 "Thu hồi quyền '" + rName + "' của tài khoản '" + accName + "'?",
                 "Xác nhận thu hồi", JOptionPane.YES_NO_OPTION);
-        
+
         if (confirm == JOptionPane.YES_OPTION) {
             if (accountDAO.revokeRole(accId, rId)) {
                 JOptionPane.showMessageDialog(this, "Đã thu hồi quyền thành công!");
@@ -947,7 +950,7 @@ public class panelRolePermission extends javax.swing.JPanel {
             }
         }
     }//GEN-LAST:event_btnRevokeAssignedRoleActionPerformed
-    
+
     private void btnCapNhatRoleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCapNhatRoleActionPerformed
         Object selectedAcc = cbxAcc_Role.getSelectedItem();
         Object selectedRole = cbxAssignRole.getSelectedItem();
@@ -972,11 +975,11 @@ public class panelRolePermission extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "Cập nhật thất bại!");
         }
     }//GEN-LAST:event_btnCapNhatRoleActionPerformed
-    
+
     private void btnDeleteRoleGroupActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteRoleGroupActionPerformed
         // 1. Lấy dòng đang được chọn trên bảng
         int selectedRow = tblRoleGroup.getSelectedRow();
-        
+
         if (selectedRow == -1) {
             JOptionPane.showMessageDialog(this, "Vui lòng chọn một nhóm quyền để xóa!");
             return;
@@ -997,7 +1000,7 @@ public class panelRolePermission extends javax.swing.JPanel {
             }
         }
     }//GEN-LAST:event_btnDeleteRoleGroupActionPerformed
-    
+
     private void btnDeleteRoleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteRoleActionPerformed
         // 1. Lấy dòng đang được chọn trên bảng
         int selectedRow = tblRole.getSelectedRow();
@@ -1025,7 +1028,7 @@ public class panelRolePermission extends javax.swing.JPanel {
         // 1. Lấy ID từ bảng (giả sử ID ở cột 0)
         int id = (int) tblRoleGroup.getValueAt(row, 0);
         String name = tblRoleGroup.getValueAt(row, 1).toString();
-        
+
         int confirm = JOptionPane.showConfirmDialog(this, "Xóa nhóm quyền: " + name + "?", "Xác nhận", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
             // Gọi DAO thực tế của bạn ở đây
@@ -1041,7 +1044,7 @@ public class panelRolePermission extends javax.swing.JPanel {
         // Giả sử ID ở cột 0
         int id = (int) tblRole.getValueAt(row, 0);
         String name = tblRole.getValueAt(row, 1).toString();
-        
+
         int confirm = JOptionPane.showConfirmDialog(this, "Xóa quyền: " + name + "?", "Xác nhận", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
             // Gọi DAO thực tế của bạn ở đây

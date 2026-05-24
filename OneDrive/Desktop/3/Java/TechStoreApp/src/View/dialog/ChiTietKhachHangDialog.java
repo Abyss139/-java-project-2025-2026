@@ -16,6 +16,8 @@ public class ChiTietKhachHangDialog extends javax.swing.JDialog {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ChiTietKhachHangDialog.class.getName());
     private CustomerDAO dao = new CustomerDAO();
     private int customerAccountId;
+    private int customerUserId;   // USER_ID để truy vấn đơn hàng
+    private String customerFullName = "";
 
     /**
      * Creates new form ChiTietKhachHangDialog
@@ -26,13 +28,15 @@ public class ChiTietKhachHangDialog extends javax.swing.JDialog {
         Util.ModernUIStyler.styleDialog(this);
     }
 
-    public void fillData(int accountId, String username, String fullName, String email,
+    public void fillData(int accountId, int userId, String username, String fullName, String email,
             String phone, String birth, String gender,
             String orderCount, String totalSpent, String loyaltyPoints,
             String status) {
 
         // Lưu lại ID khách hàng
         this.customerAccountId = accountId;
+        this.customerUserId = userId;
+        this.customerFullName = fullName;
         //Thông tin
         txtMaKhachHang.setText(String.valueOf(accountId));
         txtTenDangNhap.setText(username);
@@ -287,6 +291,7 @@ public class ChiTietKhachHangDialog extends javax.swing.JDialog {
         myButton1.setColorClick(new java.awt.Color(204, 82, 0));
         myButton1.setColorHover(new java.awt.Color(255, 128, 51));
         myButton1.setFont(new java.awt.Font("Segoe UI", 1, 16)); // NOI18N
+        myButton1.addActionListener(this::myButton1ActionPerformed);
 
         javax.swing.GroupLayout pnlThongKeLayout = new javax.swing.GroupLayout(pnlThongKe);
         pnlThongKe.setLayout(pnlThongKeLayout);
@@ -390,6 +395,14 @@ public class ChiTietKhachHangDialog extends javax.swing.JDialog {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void myButton1ActionPerformed(java.awt.event.ActionEvent evt) {
+        View.dialog.LichSuMuaHangDialog lichSuDlg = new View.dialog.LichSuMuaHangDialog(
+                (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this), true);
+        lichSuDlg.setCustomer(customerUserId, customerFullName);
+        lichSuDlg.setLocationRelativeTo(this);
+        lichSuDlg.setVisible(true);
+    }
 
     private void txtSoDonHangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSoDonHangActionPerformed
         // TODO add your handling code here:

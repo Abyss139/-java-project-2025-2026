@@ -205,6 +205,40 @@ public class DonHangDAO {
         return list;
     }
 
+    // Lấy danh sách đơn hàng theo USER_ID (lịch sử mua hàng của 1 khách hàng)
+    public List<Object[]> getOrdersByUserId(int userId) {
+        List<Object[]> list = new ArrayList<>();
+        String sql = "SELECT o.ORDER_ID, o.CREATED_AT, o.TOTAL, o.STATUS, "
+                + "NVL(p.PAYMENT_STATUS, 'PENDING'), NVL(p.PAYMENT_METHOD, '-'), o.SHIPPING_ADDRESS "
+                + "FROM ORDERS o "
+                + "LEFT JOIN PAYMENT p ON o.ORDER_ID = p.ORDER_ID "
+                + "WHERE o.USER_ID = ? AND o.IS_DELETED = 0 "
+                + "ORDER BY o.CREATED_AT DESC";
+
+        try (Connection conn = ConnectionOracle.getOracleConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String tongTienStr = String.format("%,.0f VNĐ", rs.getDouble(3));
+                    list.add(new Object[]{
+                        "ORD" + rs.getString(1),      // Mã đơn hàng
+                        rs.getTimestamp(2),            // Ngày đặt
+                        tongTienStr,                   // Tổng tiền
+                        rs.getString(4),               // Trạng thái đơn hàng
+                        rs.getString(5),               // Trạng thái thanh toán
+                        rs.getString(6),               // Phương thức thanh toán
+                        rs.getString(7),               // Địa chỉ giao hàng
+                        rs.getInt(1)                   // ORDER_ID (số nguyên, để mở chi tiết)
+                    });
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
     public List<Object[]> getDetailedOrdersForExport(String keyword, String status, String payment) {
         List<Object[]> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder(

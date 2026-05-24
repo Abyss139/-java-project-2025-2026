@@ -106,23 +106,24 @@ public class panelKhachHang extends javax.swing.JPanel {
         tblCustomerAccount.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblCustomerAccount.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null, null, null, null}
+                {null, null, null, null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null, null, null, null}
             },
             new String [] {
-                "AccountID", "Tên đăng nhập", "Họ và tên", "Email", "SĐT", "Ngày sinh", "Giới tính", "Số đơn hàng đã mua", "Số tiền đã chi", "Điểm thành viên", "Trạng thái"
+                "AccountID", "Tên đăng nhập", "Họ và tên", "Email", "SĐT", "Ngày sinh", "Giới tính", "Số đơn hàng đã mua", "Số tiền đã chi", "Điểm thành viên", "Trạng thái", "USER_ID"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, false, false, false, false, false, false
+                false, false, false, false, false, false, false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
         });
+
         tblCustomerAccount.setGridColor(new java.awt.Color(204, 204, 204));
         tblCustomerAccount.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -140,6 +141,10 @@ public class panelKhachHang extends javax.swing.JPanel {
             tblCustomerAccount.getColumnModel().getColumn(6).setMinWidth(0);
             tblCustomerAccount.getColumnModel().getColumn(6).setPreferredWidth(0);
             tblCustomerAccount.getColumnModel().getColumn(6).setMaxWidth(0);
+            // Ẩn cột USER_ID (cột 11)
+            tblCustomerAccount.getColumnModel().getColumn(11).setMinWidth(0);
+            tblCustomerAccount.getColumnModel().getColumn(11).setPreferredWidth(0);
+            tblCustomerAccount.getColumnModel().getColumn(11).setMaxWidth(0);
         }
 
         imagePanel2.setImage(new javax.swing.ImageIcon(getClass().getResource("/Resource/search.png"))); // NOI18N
@@ -346,11 +351,12 @@ public class panelKhachHang extends javax.swing.JPanel {
                 String totalSpent = tblCustomerAccount.getValueAt(row, 8).toString();
                 String loyaltyPoints = tblCustomerAccount.getValueAt(row, 9).toString();
                 String status = tblCustomerAccount.getValueAt(row, 10).toString();
+                int userId = Integer.parseInt(tblCustomerAccount.getValueAt(row, 11).toString());
 
                 ChiTietKhachHangDialog dialog = new ChiTietKhachHangDialog(null, true);
 
                 // Truyền toàn bộ dữ liệu vào hàm fillData của form Chi tiết
-                dialog.fillData(accountId, username, fullName, email, phone, birth, gender, orderCount, totalSpent, loyaltyPoints, status);
+                dialog.fillData(accountId, userId, username, fullName, email, phone, birth, gender, orderCount, totalSpent, loyaltyPoints, status);
                 // Hiển thị Dialog
                 dialog.setLocationRelativeTo(null);
                 dialog.setVisible(true);
