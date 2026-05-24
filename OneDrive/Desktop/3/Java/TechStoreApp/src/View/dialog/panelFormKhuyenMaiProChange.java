@@ -39,6 +39,7 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
         currentList = productDAO.getAllProducts();
 
         setupTableListener();
+        Util.ModernUIStyler.stylePanel(this);
     }
 
     // Hàm nhận dữ liệu từ Controller bơm vào Form

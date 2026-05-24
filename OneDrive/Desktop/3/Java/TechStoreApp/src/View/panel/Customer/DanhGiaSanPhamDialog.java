@@ -23,6 +23,7 @@ public class DanhGiaSanPhamDialog extends javax.swing.JDialog {
     public DanhGiaSanPhamDialog(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        Util.ModernUIStyler.styleDialog(this);
     }
 
     public DanhGiaSanPhamDialog(java.awt.Dialog parent, boolean modal, int orderId, int productId) {
@@ -35,6 +36,7 @@ public class DanhGiaSanPhamDialog extends javax.swing.JDialog {
         initStarEvents();
 
         this.setLocationRelativeTo(parent);
+        Util.ModernUIStyler.styleDialog(this);
     }
 
     private void renderStars(int rating) {

@@ -143,7 +143,7 @@
                                           <EmptySpace min="-2" pref="14" max="-2" attributes="0"/>
                                           <Component id="lvlEndDate" min="-2" max="-2" attributes="0"/>
                                           <EmptySpace max="-2" attributes="0"/>
-                                          <Component id="dateEnd" min="-2" pref="106" max="-2" attributes="0"/>
+                                          <Component id="dateEnd" max="32767" attributes="0"/>
                                       </Group>
                                   </Group>
                               </Group>

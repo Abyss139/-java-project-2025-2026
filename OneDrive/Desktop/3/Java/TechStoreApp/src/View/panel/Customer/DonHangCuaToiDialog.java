@@ -23,6 +23,7 @@ public class DonHangCuaToiDialog extends javax.swing.JDialog {
         jScrollPane1.getVerticalScrollBar().setUnitIncrement(20);
         jScrollPane1.getHorizontalScrollBar().setUnitIncrement(20);
         loadOrderCards("ALL");
+        Util.ModernUIStyler.styleDialog(this);
     }
 
     public void loadOrderCards(String statusFilter) {

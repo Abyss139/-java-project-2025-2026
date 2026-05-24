@@ -260,6 +260,7 @@ public class DonHangController {
 
                 // 4. Đổ dữ liệu vào Form
                 dialog.fillData(
+                    orderId,
                     info[0] != null ? info[0].toString() : "", // Tên khách hàng
                     info[1] != null ? info[1].toString() : "", // Email
                     info[2] != null ? info[2].toString() : "", // SĐT

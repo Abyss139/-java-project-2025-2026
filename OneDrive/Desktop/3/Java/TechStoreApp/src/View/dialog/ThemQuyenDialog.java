@@ -31,7 +31,7 @@ public class ThemQuyenDialog extends javax.swing.JDialog {
         initComponents();
         setLocationRelativeTo(parent);
         adminController.updateFunctionNameToComboBox(cbxFunction);
-
+        Util.ModernUIStyler.styleDialog(this);
     }
 
     /**

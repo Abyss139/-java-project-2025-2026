@@ -277,7 +277,7 @@ if (tblDonhang.getParent() instanceof javax.swing.JViewport) {
             .addGroup(ChuyenPageSpLayout.createSequentialGroup()
                 .addComponent(btnPrev)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblPage, javax.swing.GroupLayout.PREFERRED_SIZE, 72, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblPage, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnNext))
         );
@@ -344,11 +344,11 @@ if (tblDonhang.getParent() instanceof javax.swing.JViewport) {
         }
 
         cbxDonhang.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
-        cbxDonhang.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Tất cả", "Chờ xử lý", "Đã xác nhận", "Đang chuẩn bị", "Đang giao hàng", "Đã giao", "Đã hủy" }));
+        cbxDonhang.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "PENDING", "CONFIRMED", "PROCESSING", "SHIPPING", "DELIVERED", "CANCELLED" }));
         cbxDonhang.addActionListener(this::cbxDonhangActionPerformed);
 
         cbxThanhtoan.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
-        cbxThanhtoan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Tất cả", "Thành công", "Thất bại", "Chờ thanh toán", "Đã hoàn tiền" }));
+        cbxThanhtoan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "SUCCESS", "FAILED", "PENDING", "REFUNDED" }));
         cbxThanhtoan.addActionListener(this::cbxThanhtoanActionPerformed);
 
         btnExcel.setBackground(new java.awt.Color(0, 204, 51));
@@ -367,7 +367,7 @@ if (tblDonhang.getParent() instanceof javax.swing.JViewport) {
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 747, Short.MAX_VALUE)
+            .addComponent(jScrollPane1)
             .addGroup(layout.createSequentialGroup()
                 .addGap(17, 17, 17)
                 .addComponent(jLabel1)
@@ -394,7 +394,7 @@ if (tblDonhang.getParent() instanceof javax.swing.JViewport) {
                         .addComponent(jLabel2)
                         .addGap(0, 0, Short.MAX_VALUE))))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap(593, Short.MAX_VALUE)
                 .addComponent(ChuyenPageSp, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18))
         );

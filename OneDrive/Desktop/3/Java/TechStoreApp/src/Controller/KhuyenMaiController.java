@@ -89,6 +89,7 @@ public class KhuyenMaiController {
         javax.swing.JDialog dialog = new javax.swing.JDialog((java.awt.Frame) null, "Tạo Khuyến Mãi Mới", true);
         View.dialog.KhuyenMaiDialog form = new View.dialog.KhuyenMaiDialog(this, dialog);
         dialog.add(form);
+        Util.ModernUIStyler.styleDialog(dialog);
         dialog.pack();
         dialog.setLocationRelativeTo(null);
         dialog.setVisible(true);
@@ -240,6 +241,7 @@ public class KhuyenMaiController {
         javax.swing.JDialog dialog = new javax.swing.JDialog((java.awt.Frame) null, "Tạo Chương Trình Khuyến Mãi", true);
         View.dialog.KhuyenMaiPromotionDialog form = new View.dialog.KhuyenMaiPromotionDialog(this, dialog);
         dialog.add(form);
+        Util.ModernUIStyler.styleDialog(dialog);
         dialog.pack();
         dialog.setLocationRelativeTo(view);
         dialog.setVisible(true);
@@ -276,6 +278,7 @@ public class KhuyenMaiController {
         form.setEditData(code, desc, type, value, min, max, start, end); 
         
         dialog.add(form);
+        Util.ModernUIStyler.styleDialog(dialog);
         dialog.pack();
         dialog.setLocationRelativeTo(view);
         dialog.setVisible(true);
@@ -362,6 +365,7 @@ public class KhuyenMaiController {
         form.setEditData(promoId, name, start, end, currentProducts);
         
         dialog.add(form);
+        Util.ModernUIStyler.styleDialog(dialog);
         dialog.pack();
         dialog.setLocationRelativeTo(view);
         dialog.setVisible(true);

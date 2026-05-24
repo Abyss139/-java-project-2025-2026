@@ -25,6 +25,7 @@ public class ThongTinKhDialog extends javax.swing.JDialog {
         super(parent, modal);
         initComponents();
         loadDataFromDAO();
+        Util.ModernUIStyler.styleDialog(this);
     }
 
     private void loadDataFromDAO() {

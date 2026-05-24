@@ -20,6 +20,7 @@ public class ChiTietDonHangCustomerDialog extends javax.swing.JDialog {
     public ChiTietDonHangCustomerDialog(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        Util.ModernUIStyler.styleDialog(this);
     }
 
     public ChiTietDonHangCustomerDialog(java.awt.Dialog parent, boolean modal, int orderId) {
@@ -32,6 +33,7 @@ public class ChiTietDonHangCustomerDialog extends javax.swing.JDialog {
 
         // Hiển thị form ở chính giữa màn hình form cha
         this.setLocationRelativeTo(parent);
+        Util.ModernUIStyler.styleDialog(this);
     }
 
     public void loadData(int orderId) {

@@ -21,6 +21,7 @@ public class KhuyenMaiChangeDialog extends javax.swing.JPanel {
         initComponents();
         this.parentController = controller;
         this.parentDialog = dialog;
+        Util.ModernUIStyler.stylePanel(this);
     }
 
     // Hàm nhận dữ liệu từ Controller truyền vào để hiển thị lên Form
@@ -297,7 +298,7 @@ public class KhuyenMaiChangeDialog extends javax.swing.JPanel {
                                     .addGap(14, 14, 14)
                                     .addComponent(lvlEndDate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                    .addComponent(dateEnd, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                                    .addComponent(dateEnd, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
                         .addGap(0, 0, Short.MAX_VALUE)))
                 .addContainerGap())
         );

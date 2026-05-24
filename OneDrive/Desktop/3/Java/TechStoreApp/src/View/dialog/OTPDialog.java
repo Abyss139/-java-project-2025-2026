@@ -23,6 +23,7 @@ public class OTPDialog extends JDialog {
         this.correctOTP = otp;
         initComponents();
         startCountdown();
+        Util.ModernUIStyler.styleDialog(this);
     }
 
     private void initComponents() {

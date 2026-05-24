@@ -40,6 +40,7 @@ public class GioHangDialog extends javax.swing.JDialog {
         loadThongTin();
         loadCartToTable();
         lblTrangThaiVoucher.setText("");
+        Util.ModernUIStyler.styleDialog(this);
     }
 
     public void loadCartToTable() {
