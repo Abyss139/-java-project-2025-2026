@@ -116,9 +116,8 @@ public class ProductDAO {
 
     //product
     public boolean insertProduct(ProductModel pm) {
-
-        String sql = "INSERT INTO PRODUCT (NAME, DESCRIPTION, PRICE, STOCK_QUANTITY, BRAND_ID, WARRANTY_MONTH, CATEGORY_ID, IMAGE_NAME) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO PRODUCT (NAME, DESCRIPTION, PRICE, STOCK_QUANTITY, BRAND_ID, WARRANTY_MONTH, CATEGORY_ID, IMAGE_NAME, BARCODE) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection con = ConnectionUtils.getMyConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, pm.getName());
             ps.setString(2, pm.getDescription());
@@ -128,6 +127,8 @@ public class ProductDAO {
             ps.setInt(6, pm.getWarrantyMonth());
             ps.setInt(7, pm.getCategory().getCategoryId());
             ps.setString(8, pm.getImage());
+            ps.setString(9, pm.getBarcode());
+
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
             e.printStackTrace();
@@ -447,4 +448,3 @@ public class ProductDAO {
     }
 
 }
-

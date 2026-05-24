@@ -13,7 +13,7 @@ public class AppConst {
     // --- DANH SÁCH FUNCTION (Khớp 100% với SQL Insert của Huy) ---
     public static final String DASHBOARD = "Trang chủ";
     public static final String THONG_KE = "Thống kê";
-    public static final String DOANH_SO = "Doanh số";
+    public static final String DOANH_SO = "Doanh thu";
     public static final String BAN_HANG = "Bán hàng tại quầy";
     public static final String QL_SAN_PHAM = "Quản lý Sản phẩm";
     public static final String QL_KHACH_HANG = "Quản lý Khách hàng";

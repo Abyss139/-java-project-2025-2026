@@ -656,7 +656,7 @@ public class AdminForm extends javax.swing.JFrame {
     private void btnRoleMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnRoleMouseExited
         styleMenuButtonHover(btnRole, false);
     }//GEN-LAST:event_btnRoleMouseExited
-    private boolean isTrangChuExpanded = false;
+    private boolean isTrangChuExpanded = true;
     private void btnKhachHangMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnKhachHangMouseClicked
         showPanel(new panelKhachHang()); // Đảm bảo tên class Panel này đúng
         currentSelectedLabel = btnKhachHang;

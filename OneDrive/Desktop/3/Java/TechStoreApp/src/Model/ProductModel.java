@@ -11,6 +11,7 @@ public class ProductModel {
     private int soldQuantity;
     private int status;
     private int warrantyMonth;
+    private String barcode;
     private String image;
     private CategoryModel category;
     private BrandModel brand;
@@ -23,6 +24,14 @@ public class ProductModel {
     // --- GETTERS VÀ SETTERS CHO ĐỐI TƯỢNG ---
     public CategoryModel getCategory() {
         return category;
+    }
+
+    public void setBarcode(String barcode) {
+        this.barcode = barcode;
+    }
+
+    public String getBarcode() {
+        return barcode;
     }
 
     public void setCategory(CategoryModel category) {
