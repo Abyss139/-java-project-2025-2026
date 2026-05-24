@@ -376,6 +376,15 @@ public class ChiTietSanPhamDialog extends javax.swing.JDialog {
         // TODO add your handling code here:
     }//GEN-LAST:event_cbxTrangThaiActionPerformed
 
+    public void setReadOnlyMode(boolean readOnly) {
+        if (readOnly) {
+            btnLuu.setVisible(false);
+            jPanel2.setVisible(false);
+            btnThoat.setText("Đóng");
+        }
+    }
+
+
     /**
      * @param args the command line arguments
      */

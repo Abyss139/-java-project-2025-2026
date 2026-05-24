@@ -53,6 +53,7 @@ public class CustomerForm extends javax.swing.JFrame {
         //cập nhật giỏ hàng + sản phẩm
         updateCartBadge();
         loadDanhSachSanPham(0);
+        btnSearch.addActionListener(e -> searchProducts(txtSearch.getText()));
 
     }
 
@@ -78,6 +79,28 @@ public class CustomerForm extends javax.swing.JFrame {
             // Gọi hàm setData để đổ tên, giá, ảnh và xử lý tag lửa tàng hình
             card.setData(sp);
 
+            pnlGrid.add(card);
+        }
+
+        pnlGrid.revalidate();
+        pnlGrid.repaint();
+    }
+
+    public void searchProducts(String keyword) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            loadDanhSachSanPham(0);
+            return;
+        }
+
+        ProductDAO dao = new ProductDAO();
+        List<ProductModel> dsSanPham = dao.searchProducts(keyword.trim());
+
+        pnlGrid.setLayout(new WrapLayout(FlowLayout.LEFT, 20, 20));
+        pnlGrid.removeAll();
+
+        for (ProductModel sp : dsSanPham) {
+            ProductCard card = new ProductCard(this);
+            card.setData(sp);
             pnlGrid.add(card);
         }
 
@@ -1105,7 +1128,7 @@ public class CustomerForm extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void txtSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSearchActionPerformed
-        // TODO add your handling code here:
+        searchProducts(txtSearch.getText());
     }//GEN-LAST:event_txtSearchActionPerformed
 
     private void MyAccountMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_MyAccountMouseClicked

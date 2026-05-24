@@ -21,6 +21,16 @@ public class ModernUIStyler {
     public static final Color INDIGO_HOVER   = new Color(120, 123, 243);
     public static final Color INDIGO_CLICK   = new Color(79, 70, 229);
     public static final Color HEADER_BG      = new Color(15, 23, 42);     // slate-900
+    public static final Color INPUT_BORDER_CLR = new Color(100, 100, 100);
+
+    static {
+        UIManager.put("Component.borderColor", INPUT_BORDER_CLR);
+        UIManager.put("Component.disabledBorderColor", new Color(140, 140, 140));
+        UIManager.put("ComboBox.borderColor", INPUT_BORDER_CLR);
+        UIManager.put("ComboBox.disabledBorderColor", new Color(140, 140, 140));
+        UIManager.put("Button.borderColor", INPUT_BORDER_CLR);
+        UIManager.put("Button.disabledBorderColor", new Color(140, 140, 140));
+    }
 
     public static ImageIcon createEmojiIcon(String emoji, int size) {
         try {
@@ -119,7 +129,7 @@ public class ModernUIStyler {
         dc.setBackground(Color.WHITE);
         dc.setPreferredSize(new Dimension(Math.max(dc.getPreferredSize().width, 150), 32));
         
-        Border defaultBorder = new RoundedBorder(8, BORDER_CLR, 1);
+        Border defaultBorder = new RoundedBorder(8, INPUT_BORDER_CLR, 1);
         Border focusBorder = new RoundedBorder(8, PRIMARY, 2);
         
         dc.setBorder(defaultBorder);
@@ -366,10 +376,7 @@ public class ModernUIStyler {
                 cb.setFont(new Font("Segoe UI", Font.PLAIN, 13));
                 cb.setBackground(Color.WHITE);
                 cb.setFocusable(false);
-                cb.setBorder(BorderFactory.createCompoundBorder(
-                    new RoundedBorder(8, BORDER_CLR),
-                    BorderFactory.createEmptyBorder(2, 5, 2, 5)
-                ));
+                cb.putClientProperty("JComponent.roundRect", true);
             } else if (c instanceof JCheckBox) {
                 JCheckBox cb = (JCheckBox) c;
                 cb.setFont(new Font("Segoe UI", Font.PLAIN, 13));
@@ -390,16 +397,22 @@ public class ModernUIStyler {
                 b.setFocusPainted(false);
                 b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
                 
+                // Bo góc native bằng FlatLaf để không bao giờ bị loang màu góc hình chữ nhật
+                b.putClientProperty("JButton.arc", 12);
+                b.setMargin(new Insets(6, 16, 6, 16));
+                
                 Color originalBg = b.getBackground();
                 if (originalBg != null && !originalBg.equals(new Color(240, 240, 240)) && 
                     !originalBg.equals(UIManager.getColor("Button.background"))) {
                     b.setForeground(Color.WHITE);
-                    b.setBorder(BorderFactory.createCompoundBorder(
-                        new RoundedBorder(8, originalBg.darker()),
-                        BorderFactory.createEmptyBorder(6, 16, 6, 16)
-                    ));
+                    
                     Color hoverColor = getHoverColor(originalBg);
                     Color clickColor = getClickColor(originalBg);
+                    
+                    // Gỡ bỏ các MouseListener cũ để tránh xung đột
+                    for (java.awt.event.MouseListener ml : b.getMouseListeners()) {
+                        b.removeMouseListener(ml);
+                    }
                     
                     b.addMouseListener(new java.awt.event.MouseAdapter() {
                         public void mouseEntered(java.awt.event.MouseEvent evt) {
@@ -418,10 +431,11 @@ public class ModernUIStyler {
                 } else {
                     b.setBackground(Color.WHITE);
                     b.setForeground(TEXT_DARK);
-                    b.setBorder(BorderFactory.createCompoundBorder(
-                        new RoundedBorder(8, BORDER_CLR),
-                        BorderFactory.createEmptyBorder(6, 16, 6, 16)
-                    ));
+                    
+                    for (java.awt.event.MouseListener ml : b.getMouseListeners()) {
+                        b.removeMouseListener(ml);
+                    }
+                    
                     b.addMouseListener(new java.awt.event.MouseAdapter() {
                         public void mouseEntered(java.awt.event.MouseEvent evt) {
                             b.setBackground(new Color(241, 245, 249));
@@ -441,7 +455,7 @@ public class ModernUIStyler {
                 MyTextField tf = (MyTextField) c;
                 tf.setFont(new Font("Segoe UI", Font.PLAIN, 13));
                 tf.setRound(10);
-                tf.setBorderColor(BORDER_CLR);
+                tf.setBorderColor(INPUT_BORDER_CLR);
                 tf.setColorFocus(PRIMARY);
                 if (tf.isEditable() && tf.isEnabled()) {
                     tf.setBackground(Color.WHITE);
@@ -456,7 +470,7 @@ public class ModernUIStyler {
                     tf.setCaretColor(PRIMARY);
                     
                     Border defaultBorder = BorderFactory.createCompoundBorder(
-                        new RoundedBorder(8, BORDER_CLR, 1),
+                        new RoundedBorder(8, INPUT_BORDER_CLR, 1),
                         BorderFactory.createEmptyBorder(6, 10, 6, 10)
                     );
                     Border focusBorder = BorderFactory.createCompoundBorder(
@@ -478,7 +492,7 @@ public class ModernUIStyler {
                 } else {
                     tf.setBackground(new Color(226, 232, 240));
                     tf.setBorder(BorderFactory.createCompoundBorder(
-                        new RoundedBorder(8, BORDER_CLR, 1),
+                        new RoundedBorder(8, INPUT_BORDER_CLR, 1),
                         BorderFactory.createEmptyBorder(6, 10, 6, 10)
                     ));
                 }
@@ -490,7 +504,7 @@ public class ModernUIStyler {
                     ta.setCaretColor(PRIMARY);
                     
                     Border defaultBorder = BorderFactory.createCompoundBorder(
-                        new RoundedBorder(8, BORDER_CLR, 1),
+                        new RoundedBorder(8, INPUT_BORDER_CLR, 1),
                         BorderFactory.createEmptyBorder(6, 10, 6, 10)
                     );
                     Border focusBorder = BorderFactory.createCompoundBorder(
@@ -512,7 +526,7 @@ public class ModernUIStyler {
                 } else {
                     ta.setBackground(new Color(226, 232, 240));
                     ta.setBorder(BorderFactory.createCompoundBorder(
-                        new RoundedBorder(8, BORDER_CLR, 1),
+                        new RoundedBorder(8, INPUT_BORDER_CLR, 1),
                         BorderFactory.createEmptyBorder(6, 10, 6, 10)
                     ));
                 }
@@ -581,18 +595,18 @@ public class ModernUIStyler {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g2.setColor(color);
             g2.setStroke(new BasicStroke(thickness));
-            g2.drawRoundRect(x + thickness / 2, y + thickness / 2, w - thickness - 1, h - thickness - 1, radius, radius);
+            g2.drawRoundRect(x + 1, y + 1, w - 3, h - 3, radius, radius);
             g2.dispose();
         }
 
         @Override
         public Insets getBorderInsets(Component c) {
-            return new Insets(radius / 2, radius / 2, radius / 2, radius / 2);
+            return new Insets(radius / 2 + 1, radius / 2 + 1, radius / 2 + 1, radius / 2 + 1);
         }
 
         @Override
         public Insets getBorderInsets(Component c, Insets i) {
-            i.set(radius / 2, radius / 2, radius / 2, radius / 2);
+            i.set(radius / 2 + 1, radius / 2 + 1, radius / 2 + 1, radius / 2 + 1);
             return i;
         }
     }

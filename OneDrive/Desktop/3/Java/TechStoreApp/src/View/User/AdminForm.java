@@ -41,6 +41,29 @@ public class AdminForm extends javax.swing.JFrame {
         this.setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
         btnDoanhSo.setVisible(false);
         btnThongke.setVisible(false);
+        
+        // Cấu hình thanh Menu phong cách hiện đại với tông màu cam thương hiệu
+        Menu.setBackground(Color.WHITE);
+        title.setText("SMARTHUB"); // Đổi tên thành SMARTHUB theo ảnh tham khảo
+        title.setForeground(new Color(255, 102, 0)); // Chữ SMARTHUB màu cam
+        Title2.setForeground(new Color(15, 23, 42)); // Chữ Quản lý màu slate tối
+        jPanel3.setBackground(new Color(241, 245, 249)); // Đường phân cách màu xám nhạt
+        
+        // Ẩn nút LOG OUT ở dưới cùng thanh Menu
+        myButton1.setVisible(false);
+        
+        // Thiết lập cấu trúc Top Bar phía bên phải (trên panelView)
+        Layout.remove(panelView);
+        
+        javax.swing.JPanel rightContainer = new javax.swing.JPanel(new java.awt.BorderLayout());
+        rightContainer.setBackground(Color.WHITE);
+        
+        javax.swing.JPanel topBar = createTopBar();
+        rightContainer.add(topBar, java.awt.BorderLayout.NORTH);
+        rightContainer.add(panelView, java.awt.BorderLayout.CENTER);
+        
+        Layout.add(rightContainer, java.awt.BorderLayout.CENTER);
+        
         showPanel(new panelTrangchu());
         resetMenuButtons(btnTrangchu);
 //        applyMenuPermissions();
@@ -58,33 +81,24 @@ public class AdminForm extends javax.swing.JFrame {
 
     private void resetMenuButtons(javax.swing.JLabel activeLabel) {
         currentSelectedLabel = activeLabel;
+        btnArrowTrangchu.setOpaque(false);
         if (activeLabel == btnTrangchu) {
-            btnArrowTrangchu.setOpaque(true);
-            btnArrowTrangchu.setBackground(new Color(30, 30, 80));
+            btnArrowTrangchu.setForeground(new Color(255, 102, 0));
         } else {
-            btnArrowTrangchu.setOpaque(false);
+            btnArrowTrangchu.setForeground(new Color(100, 116, 139));
         }
         javax.swing.JLabel[] labels = {btnTrangchu, btnDoanhSo, btnThongke, btnBanhang, btnSanpham, btnHoadon, btnKhuyenmai, btnTaikhoan, btnRole, btnKhachHang};
 
         for (javax.swing.JLabel lbl : labels) {
-            if (lbl == activeLabel) {
-                // Nút được chọn: Màu cam san hô và có nền xám nhạt
-                lbl.setForeground(Color.WHITE);
-                lbl.setOpaque(true);
-                lbl.setBackground(new Color(30, 30, 80));
-                lbl.setBorder(javax.swing.BorderFactory.createCompoundBorder(
-                        // Lớp ngoài: Thanh dọc màu xanh dương dày 4px sát lề trái
-                        javax.swing.BorderFactory.createMatteBorder(0, 4, 0, 0, new Color(0, 153, 255)),
-                        // Lớp trong: Khoảng trống tàng hình 20px để đẩy Icon ra xa thanh xanh dương
-                        javax.swing.BorderFactory.createEmptyBorder(0, 20, 0, 0)
-                ));
-
+            if (lbl instanceof MenuLabel) {
+                ((MenuLabel) lbl).setSelected(lbl == activeLabel);
             } else {
-                // Các nút còn lại: Trả về màu xám mặc định và trong suốt
-                lbl.setForeground(new Color(153, 153, 153));
                 lbl.setOpaque(false);
-                lbl.setBackground(new Color(255, 255, 255));
-                lbl.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 4, 0, 0));
+                if (lbl == activeLabel) {
+                    lbl.setForeground(Color.WHITE);
+                } else {
+                    lbl.setForeground(new Color(51, 65, 85));
+                }
             }
         }
         btnArrowTrangchu.repaint();
@@ -117,20 +131,20 @@ public class AdminForm extends javax.swing.JFrame {
         Layout = new javax.swing.JPanel();
         panelView = new javax.swing.JPanel();
         Menu = new javax.swing.JPanel();
-        title = new javax.swing.JLabel();
+        title = new LogoLabel();
         jPanel3 = new javax.swing.JPanel();
         Title2 = new javax.swing.JLabel();
-        btnTrangchu = new javax.swing.JLabel();
+        btnTrangchu = new MenuLabel();
         btnArrowTrangchu = new javax.swing.JLabel();
-        btnBanhang = new javax.swing.JLabel();
-        btnSanpham = new javax.swing.JLabel();
-        btnHoadon = new javax.swing.JLabel();
-        btnKhuyenmai = new javax.swing.JLabel();
-        btnTaikhoan = new javax.swing.JLabel();
-        btnDoanhSo = new javax.swing.JLabel();
-        btnThongke = new javax.swing.JLabel();
-        btnRole = new javax.swing.JLabel();
-        btnKhachHang = new javax.swing.JLabel();
+        btnBanhang = new MenuLabel();
+        btnSanpham = new MenuLabel();
+        btnHoadon = new MenuLabel();
+        btnKhuyenmai = new MenuLabel();
+        btnTaikhoan = new MenuLabel();
+        btnDoanhSo = new MenuLabel();
+        btnThongke = new MenuLabel();
+        btnRole = new MenuLabel();
+        btnKhachHang = new MenuLabel();
         myButton1 = new Custom_Component.MyButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -429,17 +443,12 @@ public class AdminForm extends javax.swing.JFrame {
                             .addComponent(btnThongke, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                         .addContainerGap())
                     .addComponent(btnKhachHang, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, MenuLayout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(myButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(25, 25, 25))
         );
         MenuLayout.setVerticalGroup(
             MenuLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(MenuLayout.createSequentialGroup()
-                .addContainerGap(22, Short.MAX_VALUE)
                 .addComponent(title)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 22, Short.MAX_VALUE)
+                .addGap(15, 15, 15)
                 .addGroup(MenuLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(btnTrangchu, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(btnArrowTrangchu, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
@@ -465,9 +474,7 @@ public class AdminForm extends javax.swing.JFrame {
                 .addComponent(btnTaikhoan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 32, Short.MAX_VALUE)
                 .addComponent(btnRole, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(myButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
+                .addGap(40, 40, 40))
         );
 
         Layout.add(Menu, java.awt.BorderLayout.WEST);
@@ -487,132 +494,67 @@ public class AdminForm extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnTrangchuMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnTrangchuMouseEntered
-        if (btnTrangchu != currentSelectedLabel) {
-            btnTrangchu.setOpaque(true);
-            btnTrangchu.setBackground(new Color(30, 30, 80));
-            btnTrangchu.setForeground(Color.WHITE);
-
-            btnArrowTrangchu.setOpaque(true);
-            btnArrowTrangchu.setBackground(new Color(30, 30, 80));
-            btnTrangchu.repaint();
-            btnArrowTrangchu.repaint();
-        }
+        styleMenuButtonHover(btnTrangchu, true);
     }//GEN-LAST:event_btnTrangchuMouseEntered
 
     private void btnTrangchuMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnTrangchuMouseExited
-        if (btnTrangchu != currentSelectedLabel) {
-            btnTrangchu.setOpaque(false);
-            btnTrangchu.setForeground(new Color(153, 153, 153));
-
-            btnArrowTrangchu.setOpaque(false);
-            btnTrangchu.repaint();
-            btnArrowTrangchu.repaint();
-        }
+        styleMenuButtonHover(btnTrangchu, false);
     }//GEN-LAST:event_btnTrangchuMouseExited
 
     private void btnBanhangMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnBanhangMouseEntered
-        if (btnBanhang != currentSelectedLabel) {
-            btnBanhang.setOpaque(true);
-            btnBanhang.setBackground(new Color(30, 30, 80));
-            btnBanhang.setForeground(Color.WHITE);
-        }
+        styleMenuButtonHover(btnBanhang, true);
     }//GEN-LAST:event_btnBanhangMouseEntered
 
     private void btnBanhangMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnBanhangMouseExited
-        if (btnBanhang != currentSelectedLabel) {
-            btnBanhang.setOpaque(false);
-            btnBanhang.setForeground(new Color(153, 153, 153));
-        }
+        styleMenuButtonHover(btnBanhang, false);
     }//GEN-LAST:event_btnBanhangMouseExited
 
     private void btnSanphamMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnSanphamMouseEntered
-        if (btnSanpham != currentSelectedLabel) {
-            btnSanpham.setOpaque(true);
-            btnSanpham.setBackground(new Color(30, 30, 80));
-            btnSanpham.setForeground(Color.WHITE);
-        }
+        styleMenuButtonHover(btnSanpham, true);
     }//GEN-LAST:event_btnSanphamMouseEntered
 
     private void btnSanphamMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnSanphamMouseExited
-        if (btnSanpham != currentSelectedLabel) {
-            btnSanpham.setOpaque(false); // Trả về trong suốt
-            btnSanpham.setForeground(new Color(153, 153, 153));
-        }
+        styleMenuButtonHover(btnSanpham, false);
     }//GEN-LAST:event_btnSanphamMouseExited
 
     private void btnHoadonMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnHoadonMouseEntered
-        if (btnHoadon != currentSelectedLabel) {
-            btnHoadon.setOpaque(true);
-            btnHoadon.setBackground(new Color(30, 30, 80));
-            btnHoadon.setForeground(Color.WHITE);
-        }
+        styleMenuButtonHover(btnHoadon, true);
     }//GEN-LAST:event_btnHoadonMouseEntered
 
     private void btnHoadonMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnHoadonMouseExited
-        if (btnHoadon != currentSelectedLabel) {
-            btnHoadon.setOpaque(false); // Trả về trong suốt
-            btnHoadon.setForeground(new Color(153, 153, 153));
-        }
+        styleMenuButtonHover(btnHoadon, false);
     }//GEN-LAST:event_btnHoadonMouseExited
 
     private void btnKhuyenmaiMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnKhuyenmaiMouseEntered
-        if (btnKhuyenmai != currentSelectedLabel) {
-            btnKhuyenmai.setOpaque(true);
-            btnKhuyenmai.setBackground(new Color(30, 30, 80));
-            btnKhuyenmai.setForeground(Color.WHITE);
-        }
+        styleMenuButtonHover(btnKhuyenmai, true);
     }//GEN-LAST:event_btnKhuyenmaiMouseEntered
 
     private void btnKhuyenmaiMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnKhuyenmaiMouseExited
-        if (btnKhuyenmai != currentSelectedLabel) {
-            btnKhuyenmai.setOpaque(false); // Trả về trong suốt
-            btnKhuyenmai.setForeground(new Color(153, 153, 153));
-        }
+        styleMenuButtonHover(btnKhuyenmai, false);
     }//GEN-LAST:event_btnKhuyenmaiMouseExited
 
     private void btnTaikhoanMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnTaikhoanMouseEntered
-        if (btnTaikhoan != currentSelectedLabel) {
-            btnTaikhoan.setOpaque(true);
-            btnTaikhoan.setBackground(new Color(30, 30, 80));
-            btnTaikhoan.setForeground(Color.WHITE);
-        }
+        styleMenuButtonHover(btnTaikhoan, true);
     }//GEN-LAST:event_btnTaikhoanMouseEntered
 
     private void btnTaikhoanMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnTaikhoanMouseExited
-        if (btnTaikhoan != currentSelectedLabel) {
-            btnTaikhoan.setOpaque(false); // Trả về trong suốt
-            btnTaikhoan.setForeground(new Color(153, 153, 153));
-        }
+        styleMenuButtonHover(btnTaikhoan, false);
     }//GEN-LAST:event_btnTaikhoanMouseExited
 
     private void btnDoanhSoMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnDoanhSoMouseEntered
-        if (btnDoanhSo != currentSelectedLabel) {
-            btnDoanhSo.setOpaque(true);
-            btnDoanhSo.setBackground(new Color(30, 30, 80));
-            btnDoanhSo.setForeground(Color.WHITE);
-        }
+        styleMenuButtonHover(btnDoanhSo, true);
     }//GEN-LAST:event_btnDoanhSoMouseEntered
 
     private void btnDoanhSoMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnDoanhSoMouseExited
-        if (btnDoanhSo != currentSelectedLabel) {
-            btnDoanhSo.setOpaque(false); // Trả về trong suốt
-            btnDoanhSo.setForeground(new Color(153, 153, 153));
-        }
+        styleMenuButtonHover(btnDoanhSo, false);
     }//GEN-LAST:event_btnDoanhSoMouseExited
 
     private void btnThongkeMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnThongkeMouseEntered
-        if (btnThongke != currentSelectedLabel) {
-            btnThongke.setOpaque(true);
-            btnThongke.setBackground(new Color(30, 30, 80));
-            btnThongke.setForeground(Color.WHITE);
-        }
+        styleMenuButtonHover(btnThongke, true);
     }//GEN-LAST:event_btnThongkeMouseEntered
 
     private void btnThongkeMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnThongkeMouseExited
-        if (btnThongke != currentSelectedLabel) {
-            btnThongke.setOpaque(false);
-            btnThongke.setForeground(new Color(153, 153, 153));
-        }
+        styleMenuButtonHover(btnThongke, false);
     }//GEN-LAST:event_btnThongkeMouseExited
 
     private void btnTrangchuMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnTrangchuMouseClicked
@@ -670,18 +612,11 @@ public class AdminForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnRoleMouseClicked
 
     private void btnRoleMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnRoleMouseEntered
-        if (btnRole != currentSelectedLabel) {
-            btnRole.setOpaque(true);
-            btnRole.setBackground(new Color(30, 30, 80));
-            btnRole.setForeground(Color.WHITE);
-        }
+        styleMenuButtonHover(btnRole, true);
     }//GEN-LAST:event_btnRoleMouseEntered
 
     private void btnRoleMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnRoleMouseExited
-        if (btnRole != currentSelectedLabel) {
-            btnRole.setOpaque(false); // Trả về trong suốt
-            btnRole.setForeground(new Color(153, 153, 153));
-        }
+        styleMenuButtonHover(btnRole, false);
     }//GEN-LAST:event_btnRoleMouseExited
     private boolean isTrangChuExpanded = false;
     private void btnKhachHangMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnKhachHangMouseClicked
@@ -691,18 +626,11 @@ public class AdminForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnKhachHangMouseClicked
 
     private void btnKhachHangMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnKhachHangMouseEntered
-        if (btnKhachHang != currentSelectedLabel) {
-            btnKhachHang.setOpaque(true);
-            btnKhachHang.setBackground(new Color(30, 30, 80));
-            btnKhachHang.setForeground(Color.WHITE);
-        }
+        styleMenuButtonHover(btnKhachHang, true);
     }//GEN-LAST:event_btnKhachHangMouseEntered
 
     private void btnKhachHangMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnKhachHangMouseExited
-        if (btnKhachHang != currentSelectedLabel) {
-            btnKhachHang.setOpaque(false); // Trả về trong suốt
-            btnKhachHang.setForeground(new Color(153, 153, 153));
-        }
+        styleMenuButtonHover(btnKhachHang, false);
     }//GEN-LAST:event_btnKhachHangMouseExited
 
     private void myButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_myButton1ActionPerformed
@@ -794,4 +722,135 @@ public class AdminForm extends javax.swing.JFrame {
     private javax.swing.JPanel panelView;
     private javax.swing.JLabel title;
     // End of variables declaration//GEN-END:variables
+
+    private javax.swing.JPanel createTopBar() {
+        javax.swing.JPanel topBar = new javax.swing.JPanel(new java.awt.BorderLayout());
+        topBar.setBackground(Color.WHITE);
+        topBar.setPreferredSize(new java.awt.Dimension(0, 60));
+        topBar.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(241, 245, 249)));
+
+        // Left spacer or page title (optional)
+        javax.swing.JLabel welcomeLabel = new javax.swing.JLabel("");
+        welcomeLabel.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 20, 0, 0));
+        topBar.add(welcomeLabel, java.awt.BorderLayout.WEST);
+
+        // Right panel for User Info
+        javax.swing.JPanel rightPanel = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 12, 10));
+        rightPanel.setBackground(Color.WHITE);
+        rightPanel.setOpaque(false);
+        rightPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 50)); // Dịch nút đăng xuất qua trái 50px để tránh bị cắt lề phải
+
+        // 1. Avatar Label
+        javax.swing.JLabel avatarLabel = new javax.swing.JLabel();
+        avatarLabel.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Resource/icons8-user-32.png")));
+        avatarLabel.setPreferredSize(new java.awt.Dimension(32, 32));
+        rightPanel.add(avatarLabel);
+
+        // 2. User details panel (Name and Role)
+        javax.swing.JPanel detailsPanel = new javax.swing.JPanel();
+        detailsPanel.setLayout(new javax.swing.BoxLayout(detailsPanel, javax.swing.BoxLayout.Y_AXIS));
+        detailsPanel.setBackground(Color.WHITE);
+        detailsPanel.setOpaque(false);
+
+        // Fetch session data safely
+        String fullName = "Quản trị viên";
+        String roleName = "Hệ thống - Admin";
+        if (Util.UserSession.getCurrentAccount() != null) {
+            if (Util.UserSession.getCurrentAccount().getUserInfo() != null) {
+                fullName = Util.UserSession.getCurrentAccount().getUserInfo().getFullName();
+            } else {
+                fullName = Util.UserSession.getCurrentAccount().getUsername();
+            }
+            if (Util.UserSession.getCurrentAccount().getRoleGroup() != null) {
+                roleName = Util.UserSession.getCurrentAccount().getRoleGroup().getRoleGroupName();
+            }
+        }
+
+        javax.swing.JLabel nameLabel = new javax.swing.JLabel(fullName);
+        nameLabel.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 14));
+        nameLabel.setForeground(new Color(15, 23, 42)); // Slate 900
+        nameLabel.setAlignmentX(java.awt.Component.RIGHT_ALIGNMENT);
+
+        javax.swing.JLabel roleLabel = new javax.swing.JLabel(roleName);
+        roleLabel.setFont(new java.awt.Font("SansSerif", java.awt.Font.PLAIN, 11));
+        roleLabel.setForeground(new Color(100, 116, 139)); // Slate 400
+        roleLabel.setAlignmentX(java.awt.Component.RIGHT_ALIGNMENT);
+
+        detailsPanel.add(nameLabel);
+        detailsPanel.add(roleLabel);
+        rightPanel.add(detailsPanel);
+
+        // 3. Separator line
+        javax.swing.JPanel sep = new javax.swing.JPanel();
+        sep.setBackground(new Color(226, 232, 240)); // Slate 200
+        sep.setPreferredSize(new java.awt.Dimension(1, 28));
+        rightPanel.add(sep);
+
+        // 4. Logout button
+        javax.swing.JLabel logoutBtn = new javax.swing.JLabel();
+        javax.swing.ImageIcon originalLogoutIcon = new javax.swing.ImageIcon(getClass().getResource("/Resource/icons8-log-out-36.png"));
+        java.awt.Image scaledImage = originalLogoutIcon.getImage().getScaledInstance(24, 24, java.awt.Image.SCALE_SMOOTH);
+        javax.swing.ImageIcon scaledLogoutIcon = new javax.swing.ImageIcon(scaledImage);
+        
+        javax.swing.ImageIcon normalLogoutIcon = tintIcon(scaledLogoutIcon, new Color(148, 163, 184)); // Slate 400
+        javax.swing.ImageIcon hoverLogoutIcon = tintIcon(scaledLogoutIcon, new Color(239, 68, 68)); // Slate Red 500 (premium logout)
+        
+        logoutBtn.setIcon(normalLogoutIcon);
+        logoutBtn.setToolTipText("Đăng xuất");
+        logoutBtn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        logoutBtn.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                myButton1ActionPerformed(null);
+            }
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent e) {
+                logoutBtn.setIcon(hoverLogoutIcon);
+            }
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent e) {
+                logoutBtn.setIcon(normalLogoutIcon);
+            }
+        });
+        rightPanel.add(logoutBtn);
+
+        topBar.add(rightPanel, java.awt.BorderLayout.EAST);
+
+        return topBar;
+    }
+
+    private javax.swing.ImageIcon tintIcon(javax.swing.ImageIcon originalIcon, java.awt.Color color) {
+        if (originalIcon == null) return null;
+        java.awt.Image img = originalIcon.getImage();
+        if (img.getWidth(null) < 0) {
+            img = new javax.swing.ImageIcon(img).getImage();
+        }
+        int w = img.getWidth(null);
+        int h = img.getHeight(null);
+        if (w <= 0 || h <= 0) return originalIcon;
+        
+        java.awt.image.BufferedImage bufferedImage = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        java.awt.Graphics2D g2 = bufferedImage.createGraphics();
+        g2.drawImage(img, 0, 0, null);
+        g2.setComposite(java.awt.AlphaComposite.SrcAtop);
+        g2.setColor(color);
+        g2.fillRect(0, 0, w, h);
+        g2.dispose();
+        
+        return new javax.swing.ImageIcon(bufferedImage);
+    }
+
+    private void styleMenuButtonHover(JLabel lbl, boolean entered) {
+        if (lbl instanceof MenuLabel) {
+            ((MenuLabel) lbl).setHovered(entered);
+        } else {
+            if (lbl != currentSelectedLabel) {
+                if (entered) {
+                    lbl.setForeground(new Color(255, 102, 0));
+                } else {
+                    lbl.setForeground(new Color(100, 116, 139));
+                }
+            }
+        }
+    }
 }
