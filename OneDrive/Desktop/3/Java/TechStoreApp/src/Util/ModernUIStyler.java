@@ -125,6 +125,11 @@ public class ModernUIStyler {
     }
 
     public static void styleDateChooser(com.toedter.calendar.JDateChooser dc) {
+        if (Boolean.TRUE.equals(dc.getClientProperty("ModernUI.dateChooserStyled"))) {
+            return;
+        }
+        dc.putClientProperty("ModernUI.dateChooserStyled", Boolean.TRUE);
+
         dc.setOpaque(true);
         dc.setBackground(Color.WHITE);
         dc.setPreferredSize(new Dimension(Math.max(dc.getPreferredSize().width, 150), 32));
@@ -409,12 +414,13 @@ public class ModernUIStyler {
                     Color hoverColor = getHoverColor(originalBg);
                     Color clickColor = getClickColor(originalBg);
                     
-                    // Gỡ bỏ các MouseListener cũ để tránh xung đột
-                    for (java.awt.event.MouseListener ml : b.getMouseListeners()) {
-                        b.removeMouseListener(ml);
+                    // Gỡ bỏ MouseListener cũ của ModernUIStyler (nếu có) để tránh trùng lặp
+                    java.awt.event.MouseListener oldListener = (java.awt.event.MouseListener) b.getClientProperty("ModernUI.buttonMouseListener");
+                    if (oldListener != null) {
+                        b.removeMouseListener(oldListener);
                     }
                     
-                    b.addMouseListener(new java.awt.event.MouseAdapter() {
+                    java.awt.event.MouseListener newListener = new java.awt.event.MouseAdapter() {
                         public void mouseEntered(java.awt.event.MouseEvent evt) {
                             b.setBackground(hoverColor);
                         }
@@ -427,16 +433,20 @@ public class ModernUIStyler {
                         public void mouseReleased(java.awt.event.MouseEvent evt) {
                             b.setBackground(hoverColor);
                         }
-                    });
+                    };
+                    b.addMouseListener(newListener);
+                    b.putClientProperty("ModernUI.buttonMouseListener", newListener);
                 } else {
                     b.setBackground(Color.WHITE);
                     b.setForeground(TEXT_DARK);
                     
-                    for (java.awt.event.MouseListener ml : b.getMouseListeners()) {
-                        b.removeMouseListener(ml);
+                    // Gỡ bỏ MouseListener cũ của ModernUIStyler (nếu có) để tránh trùng lặp
+                    java.awt.event.MouseListener oldListener = (java.awt.event.MouseListener) b.getClientProperty("ModernUI.buttonMouseListener");
+                    if (oldListener != null) {
+                        b.removeMouseListener(oldListener);
                     }
                     
-                    b.addMouseListener(new java.awt.event.MouseAdapter() {
+                    java.awt.event.MouseListener newListener = new java.awt.event.MouseAdapter() {
                         public void mouseEntered(java.awt.event.MouseEvent evt) {
                             b.setBackground(new Color(241, 245, 249));
                         }
@@ -449,7 +459,9 @@ public class ModernUIStyler {
                         public void mouseReleased(java.awt.event.MouseEvent evt) {
                             b.setBackground(new Color(241, 245, 249));
                         }
-                    });
+                    };
+                    b.addMouseListener(newListener);
+                    b.putClientProperty("ModernUI.buttonMouseListener", newListener);
                 }
             } else if (c instanceof MyTextField) {
                 MyTextField tf = (MyTextField) c;
