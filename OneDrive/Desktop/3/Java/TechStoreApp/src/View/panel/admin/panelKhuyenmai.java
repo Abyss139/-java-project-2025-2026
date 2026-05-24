@@ -129,6 +129,28 @@ public class panelKhuyenmai extends javax.swing.JPanel {
 
         controller.loadData();
         controller.loadDataPro();
+        checkPermission();
+    }
+
+    public void checkPermission() {
+        String feature = Util.AppConst.QL_KHUYEN_MAI;
+        if (Util.UserSession.canDo(feature, Util.AppConst.ACTION_VIEW) == 0) {
+            this.setVisible(false);
+            return;
+        }
+        
+        boolean canAdd = Util.UserSession.canDo(feature, Util.AppConst.ACTION_ADD) == 1;
+        boolean canEdit = Util.UserSession.canDo(feature, Util.AppConst.ACTION_EDIT) == 1;
+        boolean canDelete = Util.UserSession.canDo(feature, Util.AppConst.ACTION_DELETE) == 1;
+        
+        btnAdd.setVisible(canAdd);
+        btnAddPro.setVisible(canAdd);
+        
+        btnChange.setVisible(canEdit);
+        btnChangePro.setVisible(canEdit);
+        
+        btnDelete.setVisible(canDelete);
+        btnDeletePro.setVisible(canDelete);
     }
 
     public void renderPage() {

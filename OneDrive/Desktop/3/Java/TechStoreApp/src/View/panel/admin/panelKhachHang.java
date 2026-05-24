@@ -357,6 +357,10 @@ public class panelKhachHang extends javax.swing.JPanel {
 
                 // Truyền toàn bộ dữ liệu vào hàm fillData của form Chi tiết
                 dialog.fillData(accountId, userId, username, fullName, email, phone, birth, gender, orderCount, totalSpent, loyaltyPoints, status);
+                
+                boolean canEdit = (Util.UserSession.canDo(Util.AppConst.QL_KHACH_HANG, Util.AppConst.ACTION_EDIT) == 1);
+                dialog.setReadOnlyMode(!canEdit);
+                
                 // Hiển thị Dialog
                 dialog.setLocationRelativeTo(null);
                 dialog.setVisible(true);

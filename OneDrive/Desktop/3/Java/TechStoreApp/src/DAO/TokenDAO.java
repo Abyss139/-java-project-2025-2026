@@ -49,4 +49,14 @@ public class TokenDAO {
         }
     }
 
+    // Thu hồi toàn bộ token của các tài khoản thuộc một nhóm quyền nhất định
+    public void revokeTokensByRoleGroup(int roleGroupId, Connection con) throws SQLException {
+        String sql = "UPDATE ACCOUNT_TOKEN SET IS_REVOKED = 'Y' WHERE ACCOUNT_ID IN ("
+                + "SELECT ACCOUNT_ID FROM ACCOUNT_ASSIGN_ROLE_GROUP WHERE ROLE_GROUP_ID = ?)";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, roleGroupId);
+            ps.executeUpdate();
+        }
+    }
+
 }

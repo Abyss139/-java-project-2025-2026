@@ -41,7 +41,7 @@ public class panelSanpham extends javax.swing.JPanel {
         //ComboBox
         productController.updateDataCategoryCbx(cbxCategory);
 
-//        checkPermission();
+        checkPermission();
     }
 
     private void showPanel(JPanel panel) {
@@ -110,27 +110,19 @@ public class panelSanpham extends javax.swing.JPanel {
         lblSoLuongBanChay.setText("Số lượng bán ra: " + maxBan + " sản phẩm");
     }
 
-//    public void checkPermission() {
-//        // 1. Lấy tên chức năng của Panel này (Ví dụ: Quản lý sản phẩm)
-//        String feature = AppConst.QL_SAN_PHAM;
-//
-//        // 2. Kiểm tra quyền VIEW (Quyền tối thiểu để thấy giao diện)
-//        if (UserSession.canDo(feature, AppConst.ACTION_VIEW) == 0) {
-//            this.setVisible(false);
-//            return;
-//        }
-//
-//        // 3. Kiểm tra các nút bấm cụ thể
-//        // setEnabled(true/false) sẽ làm nút sáng lên hoặc mờ đi
-//        btnAddProduct.setEnabled(UserSession.canDo(feature, AppConst.ACTION_ADD) == 1);
-//        btnEditProduct.setEnabled(UserSession.canDo(feature, AppConst.ACTION_EDIT) == 1);
-//        btnDeleteProduct.setEnabled(UserSession.canDo(feature, AppConst.ACTION_DELETE) == 1);
-//
-//    //        // Nếu có nút Xuất Excel/PDF thì check quyền DOWNLOAD
-    ////        if (btnExport != null) {
-////            btnExport.setEnabled(UserSession.canDo(feature, AppConst.ACTION_DOWNLOAD) == 1);
-////        }
-//    }
+    public void checkPermission() {
+        // 1. Lấy tên chức năng của Panel này (Ví dụ: Quản lý sản phẩm)
+        String feature = AppConst.QL_SAN_PHAM;
+
+        // 2. Kiểm tra quyền VIEW (Quyền tối thiểu để thấy giao diện)
+        if (UserSession.canDo(feature, AppConst.ACTION_VIEW) == 0) {
+            this.setVisible(false);
+            return;
+        }
+
+        // 3. Kiểm tra các nút bấm cụ thể
+        myButton1.setVisible(UserSession.canDo(feature, AppConst.ACTION_ADD) == 1);
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -464,6 +456,9 @@ public class panelSanpham extends javax.swing.JPanel {
                 // Khởi tạo Dialog
                 ChiTietSanPhamDialog dialog = new ChiTietSanPhamDialog(null, true);
                 dialog.fillData(id, ten, gia, danhMuc, thuongHieu, moTa, trangThai, hinhAnh, soLuongTon);
+
+                boolean canEdit = (UserSession.canDo(AppConst.QL_SAN_PHAM, AppConst.ACTION_EDIT) == 1);
+                dialog.setReadOnlyMode(!canEdit);
 
                 dialog.setLocationRelativeTo(null);
                 dialog.setVisible(true);

@@ -28,7 +28,6 @@ import java.io.File;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import config.ConnectionOracle;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
@@ -60,68 +59,68 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
     private void rebuildCustomerPanel() {
         pnlCustomer.removeAll();
         pnlCustomer.setLayout(new java.awt.GridBagLayout());
-        
+
         java.awt.GridBagConstraints gbc = new java.awt.GridBagConstraints();
         gbc.gridx = 0;
         gbc.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gbc.weightx = 1.0;
-        
+
         // Title: THÔNG TIN KHÁCH HÀNG
         gbc.gridy = 0;
         gbc.insets = new java.awt.Insets(10, 10, 10, 10);
         pnlCustomer.add(jLabel2, gbc);
-        
+
         // Name label
         gbc.gridy = 1;
         gbc.insets = new java.awt.Insets(5, 10, 2, 10);
         pnlCustomer.add(lblName, gbc);
-        
+
         // Name field
         gbc.gridy = 2;
         gbc.insets = new java.awt.Insets(0, 10, 10, 10);
         txtName.setPreferredSize(new java.awt.Dimension(280, 35));
         pnlCustomer.add(txtName, gbc);
-        
+
         // Mail label
         gbc.gridy = 3;
         gbc.insets = new java.awt.Insets(5, 10, 2, 10);
         pnlCustomer.add(lblMail, gbc);
-        
+
         // Mail field
         gbc.gridy = 4;
         gbc.insets = new java.awt.Insets(0, 10, 10, 10);
         txtMail.setPreferredSize(new java.awt.Dimension(280, 35));
         pnlCustomer.add(txtMail, gbc);
-        
+
         // Phone label
         gbc.gridy = 5;
         gbc.insets = new java.awt.Insets(5, 10, 2, 10);
         pnlCustomer.add(lblPhone, gbc);
-        
+
         // Phone field
         gbc.gridy = 6;
         gbc.insets = new java.awt.Insets(0, 10, 10, 10);
         txtPhone.setPreferredSize(new java.awt.Dimension(280, 35));
         pnlCustomer.add(txtPhone, gbc);
-        
+
         // Address label
         gbc.gridy = 7;
         gbc.insets = new java.awt.Insets(5, 10, 2, 10);
         pnlCustomer.add(lblAddress, gbc);
-        
+
         // Address field
         gbc.gridy = 8;
         gbc.insets = new java.awt.Insets(0, 10, 10, 10);
         txtAddress.setPreferredSize(new java.awt.Dimension(280, 35));
         pnlCustomer.add(txtAddress, gbc);
-        
+
         // Payment method label
         lblPaymentMethod = new javax.swing.JLabel("Phương thức thanh toán");
         lblPaymentMethod.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 18));
         gbc.gridy = 9;
         gbc.insets = new java.awt.Insets(5, 10, 2, 10);
         pnlCustomer.add(lblPaymentMethod, gbc);
-        
+
         // Payment method field
         txtPaymentMethod = new Custom_Component.MyTextField();
         txtPaymentMethod.setBackground(new java.awt.Color(204, 204, 204));
@@ -132,7 +131,7 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
         gbc.gridy = 10;
         gbc.insets = new java.awt.Insets(0, 10, 10, 10);
         pnlCustomer.add(txtPaymentMethod, gbc);
-        
+
         pnlCustomer.revalidate();
         pnlCustomer.repaint();
     }
@@ -152,13 +151,14 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
         // Đổ dữ liệu danh sách sản phẩm vào bảng tblDetail
         DefaultTableModel model = (DefaultTableModel) tblDetail.getModel();
         model.setRowCount(0); // Xóa sạch dữ liệu cũ trên bảng
-        
+
         if (chiTietSanPham != null) {
             for (Object[] row : chiTietSanPham) {
                 model.addRow(row);
             }
         }
     }
+
     private void setupTableColumns() {
         // 1. Dùng Controller chung của bạn để set format cơ bản (Font, RowHeight, Căn giữa toàn bộ)
         Controller.adminPageController adminCtrl = new Controller.adminPageController();
@@ -166,18 +166,18 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
 
         // 2. Chỉnh lại độ rộng cột theo ý muốn
         javax.swing.table.TableColumnModel columnModel = tblDetail.getColumnModel();
-        columnModel.getColumn(0).setPreferredWidth(250); 
-        columnModel.getColumn(1).setPreferredWidth(100); 
-        columnModel.getColumn(2).setPreferredWidth(50);  
-        columnModel.getColumn(3).setPreferredWidth(120); 
+        columnModel.getColumn(0).setPreferredWidth(250);
+        columnModel.getColumn(1).setPreferredWidth(100);
+        columnModel.getColumn(2).setPreferredWidth(50);
+        columnModel.getColumn(3).setPreferredWidth(120);
 
         // 3. GHI ĐÈ căn phải cho 2 cột Tiền tệ (Bóp chết lệnh căn giữa của setUpTable tại 2 cột này)
         javax.swing.table.DefaultTableCellRenderer rightRenderer = new javax.swing.table.DefaultTableCellRenderer();
         rightRenderer.setHorizontalAlignment(javax.swing.JLabel.RIGHT);
-        
+
         columnModel.getColumn(1).setCellRenderer(rightRenderer); // Cột Đơn giá
         columnModel.getColumn(3).setCellRenderer(rightRenderer); // Cột Thành tiền
-        
+
         tblDetail.getTableHeader().setReorderingAllowed(false);
     }
 
@@ -442,12 +442,18 @@ public class ChiTietDonHangDialog extends javax.swing.JDialog {
     }
 
     private String translatePaymentMethod(String method) {
-        if (method == null || "-".equals(method)) return "";
+        if (method == null || "-".equals(method)) {
+            return "";
+        }
         switch (method.toUpperCase()) {
-            case "CASH": return "Tiền mặt";
-            case "BANKING": return "Chuyển khoản";
-            case "MOMO": return "Ví Momo";
-            default: return method;
+            case "CASH":
+                return "Tiền mặt";
+            case "BANKING":
+                return "Chuyển khoản";
+            case "MOMO":
+                return "Ví Momo";
+            default:
+                return method;
         }
     }
 

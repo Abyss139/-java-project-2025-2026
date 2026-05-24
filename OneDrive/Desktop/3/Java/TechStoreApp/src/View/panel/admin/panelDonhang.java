@@ -155,6 +155,16 @@ public class panelDonhang extends javax.swing.JPanel {
         setupTableEvents();
         setupStatusCellEditor();
         controller.loadData();
+        checkPermission();
+    }
+
+    public void checkPermission() {
+        String feature = Util.AppConst.QL_DON_HANG;
+        if (Util.UserSession.canDo(feature, Util.AppConst.ACTION_VIEW) == 0) {
+            this.setVisible(false);
+            return;
+        }
+        btnExcel.setVisible(Util.UserSession.canDo(feature, Util.AppConst.ACTION_DOWNLOAD) == 1);
     }
     private javax.swing.Timer searchTimer;
 

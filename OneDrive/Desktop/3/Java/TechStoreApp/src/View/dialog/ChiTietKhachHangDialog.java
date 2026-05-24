@@ -416,6 +416,14 @@ public class ChiTietKhachHangDialog extends javax.swing.JDialog {
         // TODO add your handling code here:
     }//GEN-LAST:event_txtDiemTichLuyActionPerformed
 
+    public void setReadOnlyMode(boolean readOnly) {
+        if (readOnly) {
+            btnLuu.setVisible(false);
+            cbxTrangThai.setEnabled(false);
+            btnThoat.setText("Đóng");
+        }
+    }
+
     private void btnLuuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLuuActionPerformed
         String selected = cbxTrangThai.getSelectedItem().toString();
         int statusInt = selected.equals("Hoạt động") ? 1 : 0;

@@ -66,6 +66,31 @@ public class panelRolePermission extends javax.swing.JPanel {
         adminController.updateAccountNameToComboBox(cbxAcc_Role);
         adminController.updateRoleComboBox(cbxAssignRole);
         adminController.loadDataToTableAccountAssignRole(tblAccountAssignRole, 0);
+        checkPermission();
+    }
+
+    public void checkPermission() {
+        String feature = Util.AppConst.QL_PHAN_QUYEN;
+        if (Util.UserSession.canDo(feature, Util.AppConst.ACTION_VIEW) == 0) {
+            this.setVisible(false);
+            return;
+        }
+        
+        boolean canAdd = Util.UserSession.canDo(feature, Util.AppConst.ACTION_ADD) == 1;
+        boolean canEdit = Util.UserSession.canDo(feature, Util.AppConst.ACTION_EDIT) == 1;
+        boolean canDelete = Util.UserSession.canDo(feature, Util.AppConst.ACTION_DELETE) == 1;
+        
+        btnAddRole.setVisible(canAdd);
+        btnAddRoleGroup.setVisible(canAdd);
+        
+        btnSavePermission.setVisible(canEdit);
+        btnCapNhat.setVisible(canEdit);
+        btnCapNhatRole.setVisible(canEdit);
+        
+        btnDeleteRole.setVisible(canDelete);
+        btnDeleteRoleGroup.setVisible(canDelete);
+        btnRevokeAssignedRoleGroup.setVisible(canDelete);
+        btnRevokeAssignedRole.setVisible(canDelete);
     }
 
     /**
@@ -788,6 +813,9 @@ public class panelRolePermission extends javax.swing.JPanel {
                     rolegroupDAO.assignRoleToGroup(selectedGroupId, roleId, conn);
                 }
             }
+
+            // Đăng xuất ngay lập tức tất cả các tài khoản thuộc nhóm quyền này
+            new DAO.TokenDAO().revokeTokensByRoleGroup(selectedGroupId, conn);
 
             conn.commit();
             JOptionPane.showMessageDialog(this, "Cập nhật phân quyền thành công cho nhóm " + group.toString());

@@ -41,32 +41,61 @@ public class AdminForm extends javax.swing.JFrame {
         this.setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
         btnDoanhSo.setVisible(false);
         btnThongke.setVisible(false);
-        
+
         // Cấu hình thanh Menu phong cách hiện đại với tông màu cam thương hiệu
         Menu.setBackground(Color.WHITE);
         title.setText("SMARTHUB"); // Đổi tên thành SMARTHUB theo ảnh tham khảo
         title.setForeground(new Color(255, 102, 0)); // Chữ SMARTHUB màu cam
         Title2.setForeground(new Color(15, 23, 42)); // Chữ Quản lý màu slate tối
         jPanel3.setBackground(new Color(241, 245, 249)); // Đường phân cách màu xám nhạt
-        
+
         // Ẩn nút LOG OUT ở dưới cùng thanh Menu
         myButton1.setVisible(false);
-        
+
         // Thiết lập cấu trúc Top Bar phía bên phải (trên panelView)
         Layout.remove(panelView);
-        
+
         javax.swing.JPanel rightContainer = new javax.swing.JPanel(new java.awt.BorderLayout());
         rightContainer.setBackground(Color.WHITE);
-        
+
         javax.swing.JPanel topBar = createTopBar();
         rightContainer.add(topBar, java.awt.BorderLayout.NORTH);
         rightContainer.add(panelView, java.awt.BorderLayout.CENTER);
-        
+
         Layout.add(rightContainer, java.awt.BorderLayout.CENTER);
-        
-        showPanel(new panelTrangchu());
-        resetMenuButtons(btnTrangchu);
-//        applyMenuPermissions();
+
+        applyMenuPermissions();
+
+        if (UserSession.canDo(AppConst.DASHBOARD, AppConst.ACTION_VIEW) == 1) {
+            showPanel(new panelTrangchu());
+            resetMenuButtons(btnTrangchu);
+        } else {
+            if (UserSession.canDo(AppConst.BAN_HANG, AppConst.ACTION_VIEW) == 1) {
+                showPanel(new panelBanhang());
+                resetMenuButtons(btnBanhang);
+            } else if (UserSession.canDo(AppConst.QL_SAN_PHAM, AppConst.ACTION_VIEW) == 1) {
+                showPanel(new panelSanpham());
+                resetMenuButtons(btnSanpham);
+            } else if (UserSession.canDo(AppConst.QL_KHACH_HANG, AppConst.ACTION_VIEW) == 1) {
+                showPanel(new panelKhachHang());
+                resetMenuButtons(btnKhachHang);
+            } else if (UserSession.canDo(AppConst.QL_DON_HANG, AppConst.ACTION_VIEW) == 1) {
+                showPanel(new panelDonhang());
+                resetMenuButtons(btnHoadon);
+            } else if (UserSession.canDo(AppConst.QL_KHUYEN_MAI, AppConst.ACTION_VIEW) == 1) {
+                showPanel(new panelKhuyenmai());
+                resetMenuButtons(btnKhuyenmai);
+            } else if (UserSession.canDo(AppConst.QL_NHAN_VIEN, AppConst.ACTION_VIEW) == 1) {
+                showPanel(new panelTaikhoan());
+                resetMenuButtons(btnTaikhoan);
+            } else if (UserSession.canDo(AppConst.QL_PHAN_QUYEN, AppConst.ACTION_VIEW) == 1) {
+                showPanel(new panelRolePermission());
+                resetMenuButtons(btnRole);
+            } else {
+                showPanel(new panelTrangchu());
+                resetMenuButtons(btnTrangchu);
+            }
+        }
 
     }
 
@@ -104,20 +133,28 @@ public class AdminForm extends javax.swing.JFrame {
         btnArrowTrangchu.repaint();
     }
 
-//    public void applyMenuPermissions() {
-//        // Ẩn/Hiện nút "Quản lý sản phẩm" trên thanh Menu chính
-//        // Huy kiểm tra tên biến nút đó của Huy là gì (vd: btnMenuSanPham, btnProduct...)
-//        boolean canViewProduct = (UserSession.canDo(AppConst.QL_SAN_PHAM, AppConst.ACTION_VIEW) == 1);
-//        btnSanpham.setVisible(canViewProduct);
-//
-    ////        // Tương tự cho các menu khác
-////        btnMenuTaiKhoan.setVisible(UserSession.canDo(AppConst.QL_TAI_KHOAN, AppConst.ACTION_VIEW) == 1);
-////        btnMenuThongKe.setVisible(UserSession.canDo(AppConst.THONG_KE, AppConst.ACTION_VIEW) == 1);
-////        btnMenuKhoHang.setVisible(UserSession.canDo(AppConst.QL_KHO, AppConst.ACTION_VIEW) == 1);
-//        // Sau khi ẩn/hiện, cần revalidate để Swing sắp xếp lại vị trí các nút menu cho đẹp
-//        this.revalidate();
-//        this.repaint();
-//    }
+    public void applyMenuPermissions() {
+        boolean canViewTrangChu = (UserSession.canDo(AppConst.DASHBOARD, AppConst.ACTION_VIEW) == 1);
+        btnTrangchu.setVisible(canViewTrangChu);
+
+        boolean canViewThongKe = (UserSession.canDo(AppConst.THONG_KE, AppConst.ACTION_VIEW) == 1);
+        boolean canViewDoanhSo = (UserSession.canDo(AppConst.DOANH_SO, AppConst.ACTION_VIEW) == 1);
+
+        btnArrowTrangchu.setVisible(canViewTrangChu && (canViewThongKe || canViewDoanhSo));
+        btnThongke.setVisible(isTrangChuExpanded && canViewThongKe);
+        btnDoanhSo.setVisible(isTrangChuExpanded && canViewDoanhSo);
+
+        btnBanhang.setVisible(UserSession.canDo(AppConst.BAN_HANG, AppConst.ACTION_VIEW) == 1);
+        btnSanpham.setVisible(UserSession.canDo(AppConst.QL_SAN_PHAM, AppConst.ACTION_VIEW) == 1);
+        btnKhachHang.setVisible(UserSession.canDo(AppConst.QL_KHACH_HANG, AppConst.ACTION_VIEW) == 1);
+        btnHoadon.setVisible(UserSession.canDo(AppConst.QL_DON_HANG, AppConst.ACTION_VIEW) == 1);
+        btnKhuyenmai.setVisible(UserSession.canDo(AppConst.QL_KHUYEN_MAI, AppConst.ACTION_VIEW) == 1);
+        btnTaikhoan.setVisible(UserSession.canDo(AppConst.QL_NHAN_VIEN, AppConst.ACTION_VIEW) == 1);
+        btnRole.setVisible(UserSession.canDo(AppConst.QL_PHAN_QUYEN, AppConst.ACTION_VIEW) == 1);
+
+        this.revalidate();
+        this.repaint();
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -665,8 +702,8 @@ public class AdminForm extends javax.swing.JFrame {
     private void btnArrowTrangchuMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnArrowTrangchuMouseClicked
         isTrangChuExpanded = !isTrangChuExpanded; // Đảo trạng thái
 
-        btnDoanhSo.setVisible(isTrangChuExpanded);
-        btnThongke.setVisible(isTrangChuExpanded);
+        btnDoanhSo.setVisible(isTrangChuExpanded && UserSession.canDo(AppConst.DOANH_SO, AppConst.ACTION_VIEW) == 1);
+        btnThongke.setVisible(isTrangChuExpanded && UserSession.canDo(AppConst.THONG_KE, AppConst.ACTION_VIEW) == 1);
 
         if (isTrangChuExpanded) {
             btnArrowTrangchu.setText("▼");
@@ -698,7 +735,7 @@ public class AdminForm extends javax.swing.JFrame {
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
                 // Đổi AdminForm thành LoginForm ở đây nhé
-                new AdminForm().setVisible(true);
+                new LoginForm().setVisible(true);
             }
         });
     }
@@ -792,10 +829,10 @@ public class AdminForm extends javax.swing.JFrame {
         javax.swing.ImageIcon originalLogoutIcon = new javax.swing.ImageIcon(getClass().getResource("/Resource/icons8-log-out-36.png"));
         java.awt.Image scaledImage = originalLogoutIcon.getImage().getScaledInstance(24, 24, java.awt.Image.SCALE_SMOOTH);
         javax.swing.ImageIcon scaledLogoutIcon = new javax.swing.ImageIcon(scaledImage);
-        
+
         javax.swing.ImageIcon normalLogoutIcon = tintIcon(scaledLogoutIcon, new Color(148, 163, 184)); // Slate 400
         javax.swing.ImageIcon hoverLogoutIcon = tintIcon(scaledLogoutIcon, new Color(239, 68, 68)); // Slate Red 500 (premium logout)
-        
+
         logoutBtn.setIcon(normalLogoutIcon);
         logoutBtn.setToolTipText("Đăng xuất");
         logoutBtn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
@@ -804,10 +841,12 @@ public class AdminForm extends javax.swing.JFrame {
             public void mouseClicked(java.awt.event.MouseEvent e) {
                 myButton1ActionPerformed(null);
             }
+
             @Override
             public void mouseEntered(java.awt.event.MouseEvent e) {
                 logoutBtn.setIcon(hoverLogoutIcon);
             }
+
             @Override
             public void mouseExited(java.awt.event.MouseEvent e) {
                 logoutBtn.setIcon(normalLogoutIcon);
@@ -821,15 +860,19 @@ public class AdminForm extends javax.swing.JFrame {
     }
 
     private javax.swing.ImageIcon tintIcon(javax.swing.ImageIcon originalIcon, java.awt.Color color) {
-        if (originalIcon == null) return null;
+        if (originalIcon == null) {
+            return null;
+        }
         java.awt.Image img = originalIcon.getImage();
         if (img.getWidth(null) < 0) {
             img = new javax.swing.ImageIcon(img).getImage();
         }
         int w = img.getWidth(null);
         int h = img.getHeight(null);
-        if (w <= 0 || h <= 0) return originalIcon;
-        
+        if (w <= 0 || h <= 0) {
+            return originalIcon;
+        }
+
         java.awt.image.BufferedImage bufferedImage = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
         java.awt.Graphics2D g2 = bufferedImage.createGraphics();
         g2.drawImage(img, 0, 0, null);
@@ -837,7 +880,7 @@ public class AdminForm extends javax.swing.JFrame {
         g2.setColor(color);
         g2.fillRect(0, 0, w, h);
         g2.dispose();
-        
+
         return new javax.swing.ImageIcon(bufferedImage);
     }
 

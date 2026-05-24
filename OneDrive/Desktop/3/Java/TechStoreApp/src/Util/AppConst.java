@@ -11,16 +11,16 @@ package Util;
 public class AppConst {
 
     // --- DANH SÁCH FUNCTION (Khớp 100% với SQL Insert của Huy) ---
-    public static final String DASHBOARD = "Dashboard";
+    public static final String DASHBOARD = "Trang chủ";
     public static final String THONG_KE = "Thống kê";
     public static final String DOANH_SO = "Doanh số";
     public static final String BAN_HANG = "Bán hàng tại quầy";
-    public static final String QL_SAN_PHAM = "Quản lý sản phẩm";
-    public static final String QL_DANH_MUC = "Quản lý danh mục";
-    public static final String QL_KHO = "Quản lý kho hàng";
-    public static final String QL_DON_HANG = "Quản lý đơn hàng";
-    public static final String QL_KHUYEN_MAI = "Quản lý khuyến mãi";
-    public static final String QL_TAI_KHOAN = "Quản lý tài khoản";
+    public static final String QL_SAN_PHAM = "Quản lý Sản phẩm";
+    public static final String QL_KHACH_HANG = "Quản lý Khách hàng";
+    public static final String QL_DON_HANG = "Quản lý Đơn Hàng";
+    public static final String QL_KHUYEN_MAI = "Quản lý Khuyến Mãi";
+    public static final String QL_NHAN_VIEN = "Quản lý Nhân viên";
+    public static final String QL_PHAN_QUYEN = "Quản lý Phân quyền";
 
     // --- DANH SÁCH ACTION ---
     public static final String ACTION_ADD = "ADD";

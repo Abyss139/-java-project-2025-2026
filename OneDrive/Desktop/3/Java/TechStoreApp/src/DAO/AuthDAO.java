@@ -20,9 +20,11 @@ public class AuthDAO {
     //xử lý đăng nhập
     public AccountModel checkLogin(String user, String pass) {
         String SQL = "SELECT a.ACCOUNT_ID, a.USER_ID, a.USERNAME, a.STATUS, "
-                + "u.FULL_NAME, u.USER_TYPE "
+                + "u.FULL_NAME, u.USER_TYPE, rg.ROLE_GROUP_ID, rg.NAME_ROLE_GROUP "
                 + "FROM ACCOUNT a "
                 + "JOIN APP_USER u ON a.USER_ID = u.USER_ID "
+                + "LEFT JOIN ACCOUNT_ASSIGN_ROLE_GROUP aarg ON a.ACCOUNT_ID = aarg.ACCOUNT_ID AND aarg.IS_DELETED = 0 "
+                + "LEFT JOIN ROLE_GROUP rg ON aarg.ROLE_GROUP_ID = rg.ROLE_GROUP_ID AND rg.IS_DELETED = 0 "
                 + "WHERE a.USERNAME = ? AND a.PASSWORD_HASH = ? AND a.IS_DELETED = 0 AND a.STATUS = 1";
 
         try (Connection con = ConnectionUtils.getMyConnection(); PreparedStatement ps = con.prepareStatement(SQL)) {
@@ -44,6 +46,15 @@ public class AuthDAO {
                 userInfo.setFullName(rs.getString("FULL_NAME"));
                 userInfo.setUserType(rs.getString("USER_TYPE"));
                 acc.setUserInfo(userInfo);
+
+                int roleGroupId = rs.getInt("ROLE_GROUP_ID");
+                String roleGroupName = rs.getString("NAME_ROLE_GROUP");
+                if (roleGroupName != null) {
+                    Model.RoleGroupModel rg = new Model.RoleGroupModel();
+                    rg.setRoleGroupId(roleGroupId);
+                    rg.setRoleGroupName(roleGroupName);
+                    acc.setRoleGroup(rg);
+                }
 
                 return acc;
             }

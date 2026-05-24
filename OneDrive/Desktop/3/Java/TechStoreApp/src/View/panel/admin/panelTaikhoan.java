@@ -44,6 +44,7 @@ public class panelTaikhoan extends javax.swing.JPanel {
         TableDecorate.StatusRenderer statusRenderer = new TableDecorate.StatusRenderer();
         tblAdminAccount.getColumnModel().getColumn(9).setCellRenderer(statusRenderer); //cho cột trạng thái đẹp hơn
 
+        checkPermission();
     }
 
     /**
@@ -238,7 +239,20 @@ public class panelTaikhoan extends javax.swing.JPanel {
                 .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addContainerGap())
         );
-    }// </editor-fold>//GEN-END:initComponents
+    }
+
+    public void checkPermission() {
+        String feature = Util.AppConst.QL_NHAN_VIEN;
+        if (Util.UserSession.canDo(feature, Util.AppConst.ACTION_VIEW) == 0) {
+            this.setVisible(false);
+            return;
+        }
+        btnAddAcc.setVisible(Util.UserSession.canDo(feature, Util.AppConst.ACTION_ADD) == 1);
+        btnEditAcc.setVisible(Util.UserSession.canDo(feature, Util.AppConst.ACTION_EDIT) == 1);
+        btnDeleteAcc.setVisible(Util.UserSession.canDo(feature, Util.AppConst.ACTION_DELETE) == 1);
+    }
+
+    // </editor-fold>//GEN-END:initComponents
 
     private void btnEditAccActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditAccActionPerformed
         int row = tblAdminAccount.getSelectedRow();

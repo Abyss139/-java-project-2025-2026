@@ -32,7 +32,7 @@ public class ConnectionOracle {
         // Khai báo class Driver cho DB Oracle
         // Việc này cần thiết với Java 5
         // Java6 tự động tìm kiếm Driver thích hợp.
-        // Nếu bạn dùng Java6, thì ko cần dòng này cũng được.
+        // Nếu bạn dùng Java6, thì ko cần dùng này cũng được.
         Class.forName("oracle.jdbc.driver.OracleDriver");
 
         // Cấu trúc URL Connection dành cho Oracle

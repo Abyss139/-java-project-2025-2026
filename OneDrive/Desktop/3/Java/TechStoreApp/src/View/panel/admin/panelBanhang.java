@@ -55,6 +55,13 @@ public class panelBanhang extends javax.swing.JPanel implements Runnable, Thread
         customerController.updateCustomerToComboBox(cbxCustomer);
         AutoCompleteDecorator.decorate(cbxCustomer);
         Util.ModernUIStyler.stylePanel(this);
+        checkPermission();
+    }
+
+    public void checkPermission() {
+        if (Util.UserSession.canDo(Util.AppConst.BAN_HANG, Util.AppConst.ACTION_VIEW) == 0) {
+            this.setVisible(false);
+        }
     }
 
     /**

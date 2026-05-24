@@ -49,7 +49,7 @@ public class LoginController {
                 // Nếu có userInfo, tiến hành lấy role và mở form tương ứng
                 String role = userInfo.getUserType();
 
-                if ("admin".equalsIgnoreCase(role)) {
+                if ("admin".equalsIgnoreCase(role) || "staff".equalsIgnoreCase(role)) {
                     AdminForm adminForm = new AdminForm();
                     adminForm.setVisible(true);
                 } else {
