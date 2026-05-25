@@ -34,7 +34,7 @@ public class RegisterController {
 
         String gioiTinh = "Nam";
         if (view.rbNu.isSelected()) {
-            gioiTinh = "Nữ"; // Fix JAVA-006: phải đúng dấu để khớp CHECK CONSTRAINT DB
+            gioiTinh = "Nữ";
         }
 
         String ngay = view.cboNgay.getSelectedItem().toString();
