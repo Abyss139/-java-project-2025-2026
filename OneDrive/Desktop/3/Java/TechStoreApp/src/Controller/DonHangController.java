@@ -159,9 +159,10 @@ public class DonHangController {
     private String translatePaymentStatus(String status) {
         if (status == null) return "";
         switch (status.toUpperCase()) {
-            case "PENDING": return "Chờ thanh toán";
-            case "SUCCESS": return "Thành công";
-            case "FAILED": return "Thất bại";
+            case "PENDING":  return "Chờ thanh toán";
+            case "PAID":     return "Đã thanh toán"; // Fix JAVA-013: DB lưu 'PAID', không phải 'SUCCESS'
+            case "SUCCESS":  return "Thành công";
+            case "FAILED":   return "Thất bại";
             case "REFUNDED": return "Đã hoàn tiền";
             default: return status;
         }

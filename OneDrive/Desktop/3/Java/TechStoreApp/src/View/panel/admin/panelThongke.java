@@ -146,7 +146,10 @@ public class panelThongke extends JPanel {
         btnExportReport.setFocusPainted(false);
         btnExportReport.setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
         btnExportReport.addActionListener(e -> exportToReport());
+        // Fix: Ẩn nút nếu role không có quyền Tải xuống cho chức năng Thống kê
+        btnExportReport.setVisible(Util.UserSession.canDo(Util.AppConst.THONG_KE, Util.AppConst.ACTION_DOWNLOAD) == 1);
         p.add(btnExportReport, BorderLayout.EAST);
+
 
         return p;
     }

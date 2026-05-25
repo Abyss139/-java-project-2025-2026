@@ -363,7 +363,10 @@ public class panelGiaodich extends JPanel {
         btnExportExcel.setFocusPainted(false);
         btnExportExcel.setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
         btnExportExcel.addActionListener(e -> exportToReport());
+        // Fix: Ẩn nút nếu role không có quyền Tải xuống cho chức năng Doanh thu
+        btnExportExcel.setVisible(Util.UserSession.canDo(Util.AppConst.DOANH_SO, Util.AppConst.ACTION_DOWNLOAD) == 1);
         topPanel.add(btnExportExcel, BorderLayout.EAST);
+
         card.add(topPanel, BorderLayout.NORTH);
 
         // Bảng

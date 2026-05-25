@@ -26,16 +26,21 @@ public class TokenDAO {
     }
 
     public String checkStatus(String token) {
-        String sql = "SELECT IS_REVOKED FROM ACCOUNT_TOKEN WHERE TOKEN_VALUE = ?";
+        // Fix JAVA-012: Kiểm tra cả IS_REVOKED và EXPIRES_AT để token hết hạn không vượt qua
+        String sql = "SELECT IS_REVOKED FROM ACCOUNT_TOKEN WHERE TOKEN_VALUE = ? AND EXPIRES_AT >= SYSDATE";
         try (Connection con = ConnectionUtils.getMyConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, token);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
-                return rs.getString("IS_REVOKED"); //bốc lấy giá trị thực tế trong ô đó.
+                return rs.getString("IS_REVOKED");
             }
+            // Không tìm thấy = token không tồn tại hoặc đã hết hạn -> coi là revoked
+            return "Y";
         } catch (Exception e) {
+            // Fix JAVA-018: Log lỗi nhưng trả "N" để tránh kick toàn bộ user khi DB flicker
+            System.err.println("[TokenDAO] Cảnh báo: Không thể kiểm tra token do lỗi kết nối DB: " + e.getMessage());
+            return "N"; // Giữ phiên an toàn, không đuổi user khi DB tạm thời lỗi
         }
-        return "Y";
     }
 
     // Hàm này dùng khi User chủ động bấm Đăng xuất (Khóa token lại luôn)

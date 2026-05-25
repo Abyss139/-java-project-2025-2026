@@ -232,7 +232,9 @@ public class CartDAO {
 
     public List<Model.ProductModel> getListProductInCart(int userId) {
         List<Model.ProductModel> list = new java.util.ArrayList<>();
-        String sql = "SELECT p.PRODUCT_ID, p.NAME, b.NAME AS BRAND_NAME, ci.QUANTITY, p.PRICE, ci.TOTAL "
+        // Fix JAVA-009: Dùng fn_get_product_effective_price để lấy giá đã giảm đúng với thực tế
+        String sql = "SELECT p.PRODUCT_ID, p.NAME, b.NAME AS BRAND_NAME, ci.QUANTITY, "
+                + "fn_get_product_effective_price(p.PRODUCT_ID) AS GIA_HIEN_TAI, ci.TOTAL "
                 + "FROM CART c "
                 + "JOIN CART_ITEM ci ON c.CART_ID = ci.CART_ID "
                 + "JOIN PRODUCT p ON ci.PRODUCT_ID = p.PRODUCT_ID "
@@ -247,7 +249,7 @@ public class CartDAO {
                     Model.ProductModel prod = new Model.ProductModel();
                     prod.setProductId(rs.getInt("PRODUCT_ID"));
                     prod.setName(rs.getString("NAME"));
-                    prod.setPrice(rs.getDouble("PRICE")); // Giá gốc
+                    prod.setPrice(rs.getDouble("GIA_HIEN_TAI")); // Fix JAVA-009: giá đã áp KM
                     prod.setSoldQuantity(rs.getInt("QUANTITY"));
                     prod.setDiscountAmount(rs.getDouble("TOTAL"));
 
@@ -264,10 +266,16 @@ public class CartDAO {
         return list;
     }
 
-    public boolean deleteCartItemByProduct(int productId) {
-        String sql = "DELETE FROM CART_ITEM WHERE PRODUCT_ID = ?";
+    /**
+     * Fix JAVA-011: Thêm tham số userId để chỉ xóa sản phẩm trong đúng giỏ hàng của user đó,
+     * không xóa nhầm giỏ hàng của user khác.
+     */
+    public boolean deleteCartItemByProduct(int userId, int productId) {
+        String sql = "DELETE FROM CART_ITEM WHERE PRODUCT_ID = ? "
+                + "AND CART_ID = (SELECT CART_ID FROM CART WHERE USER_ID = ? AND IS_DELETED = 0 AND ROWNUM = 1)";
         try (Connection con = ConnectionUtils.getMyConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, productId);
+            ps.setInt(2, userId);
             return ps.executeUpdate() > 0;
 
         } catch (Exception e) {
@@ -276,17 +284,23 @@ public class CartDAO {
         }
     }
 
-    public boolean updateCartItemQuantity(int productId, int thayDoiSoLuong) {
+    /**
+     * Fix JAVA-010: Thêm tham số userId để chỉ cập nhật số lượng trong đúng giỏ hàng của user đó.
+     * Sử dụng fn_get_product_effective_price để tính TOTAL theo giá đã giảm.
+     */
+    public boolean updateCartItemQuantity(int userId, int productId, int thayDoiSoLuong) {
         String sql = "UPDATE CART_ITEM c "
                 + "SET c.QUANTITY = c.QUANTITY + ?, "
-                + "    c.TOTAL = (c.QUANTITY + ?) * (SELECT p.PRICE FROM PRODUCT p WHERE p.PRODUCT_ID = c.PRODUCT_ID) "
-                + "WHERE c.PRODUCT_ID = ?";
+                + "    c.TOTAL = (c.QUANTITY + ?) * fn_get_product_effective_price(c.PRODUCT_ID) "
+                + "WHERE c.PRODUCT_ID = ? "
+                + "AND c.CART_ID = (SELECT CART_ID FROM CART WHERE USER_ID = ? AND IS_DELETED = 0 AND ROWNUM = 1)";
 
         try (Connection con = ConnectionUtils.getMyConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, thayDoiSoLuong);
             ps.setInt(2, thayDoiSoLuong);
             ps.setInt(3, productId);
+            ps.setInt(4, userId);
 
             return ps.executeUpdate() > 0;
 

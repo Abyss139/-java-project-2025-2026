@@ -14,8 +14,11 @@ public class KhuyenMaiDAO {
     private String getStatusLogicSQL() {
         return "CASE " +
                "  WHEN IS_ACTIVE = 0 THEN 'CANCELLED' " +
-               "  WHEN END_AT < TRUNC(SYSDATE) THEN 'EXPIRED' " +
-               "  WHEN START_AT > TRUNC(SYSDATE) THEN 'UPCOMING' " +
+               "  WHEN TRUNC(END_AT) < TRUNC(SYSDATE) THEN 'EXPIRED' " +
+               // Fix: dùng TRUNC(START_AT) để so sánh thuần ngày, tránh trường hợp
+               // START_AT lưu có giờ (vd: 10:19:55) lớn hơn TRUNC(SYSDATE) (00:00:00)
+               // khiến promotion ngày hôm nay vẫn hiện 'UPCOMING' thay vì 'ACTIVE'
+               "  WHEN TRUNC(START_AT) > TRUNC(SYSDATE) THEN 'UPCOMING' " +
                "  ELSE 'ACTIVE' " +
                "END";
     }

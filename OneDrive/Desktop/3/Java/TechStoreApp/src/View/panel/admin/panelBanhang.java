@@ -538,7 +538,8 @@ public class panelBanhang extends javax.swing.JPanel implements Runnable, Thread
 
         // 2. Gọi DAO tăng thêm 1 đơn vị
         DAO.CartDAO cartDao = new DAO.CartDAO();
-        if (cartDao.updateCartItemQuantity(productId, 1)) {
+        int idKhachHang = getIdKhachHangDangChon(); // Fix JAVA-010: truyền userId vào
+        if (cartDao.updateCartItemQuantity(idKhachHang, productId, 1)) {
             // 3. Tải lại bảng giỏ hàng và tính lại tổng tiền hóa đơn
             loadCartToTable();
             tinhToanLaiTongTien();
@@ -563,7 +564,8 @@ public class panelBanhang extends javax.swing.JPanel implements Runnable, Thread
 
         if (confirm == JOptionPane.YES_OPTION) {
             DAO.CartDAO cartDao = new DAO.CartDAO();
-            if (cartDao.deleteCartItemByProduct(productId)) {
+            int idKhachHang = getIdKhachHangDangChon(); // Fix JAVA-011: truyền userId vào
+            if (cartDao.deleteCartItemByProduct(idKhachHang, productId)) {
                 JOptionPane.showMessageDialog(this, "Đã xóa sản phẩm khỏi giỏ hàng!");
                 loadCartToTable();
                 tinhToanLaiTongTien();
@@ -593,14 +595,16 @@ public class panelBanhang extends javax.swing.JPanel implements Runnable, Thread
                     "Xác nhận", JOptionPane.YES_NO_OPTION);
 
             if (confirm == JOptionPane.YES_OPTION) {
-                if (cartDao.deleteCartItemByProduct(productId)) {
+                int idKhachHang = getIdKhachHangDangChon(); // Fix JAVA-011: truyền userId vào
+                if (cartDao.deleteCartItemByProduct(idKhachHang, productId)) {
                     loadCartToTable();
                     tinhToanLaiTongTien();
                 }
             }
         } else {
             // 3. Nếu số lượng > 1, tiến hành giảm đi 1 đơn vị (-1)
-            if (cartDao.updateCartItemQuantity(productId, -1)) {
+            int idKhachHang = getIdKhachHangDangChon(); // Fix JAVA-010: truyền userId vào
+            if (cartDao.updateCartItemQuantity(idKhachHang, productId, -1)) {
                 loadCartToTable();
                 tinhToanLaiTongTien();
             } else {
