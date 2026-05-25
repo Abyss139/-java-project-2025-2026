@@ -233,18 +233,6 @@ BEGIN
 END;
 /
 
---trigger 9
-CREATE OR REPLACE TRIGGER TRG_DEDUCT_STOCK_ON_ORDER
-AFTER INSERT ON ORDER_DETAIL
-FOR EACH ROW
-BEGIN
-    -- Cứ mỗi dòng sản phẩm được chèn vào hóa đơn, lập tức trừ số lượng tồn kho của sản phẩm đó
-    UPDATE PRODUCT
-    SET STOCK_QUANTITY = STOCK_QUANTITY - :NEW.QUANTITY
-    WHERE PRODUCT_ID = :NEW.PRODUCT_ID;
-END;
-/
-
 --trigger 10
 CREATE OR REPLACE TRIGGER TRG_RESTORE_STOCK_ON_CANCEL
 AFTER UPDATE OF STATUS ON ORDERS
@@ -272,22 +260,29 @@ CREATE OR REPLACE TRIGGER TRG_CHECK_STOCK_BEFORE_ORDER
 BEFORE INSERT ON ORDER_DETAIL
 FOR EACH ROW
 DECLARE
-    v_stock_quantity NUMBER;
-    v_product_name   VARCHAR2(100);
+    v_stock NUMBER;
 BEGIN
-    -- Lấy số lượng tồn kho và tên sản phẩm hiện tại
-    SELECT STOCK_QUANTITY, NAME
-    INTO v_stock_quantity, v_product_name
+    -- 1. Khóa dòng và lấy số lượng tồn kho mới nhất
+    SELECT STOCK_QUANTITY INTO v_stock
     FROM PRODUCT
-    WHERE PRODUCT_ID = :NEW.PRODUCT_ID;
+    WHERE PRODUCT_ID = :NEW.PRODUCT_ID
+    FOR UPDATE;
 
-    -- Nếu số lượng khách mua lớn hơn số lượng còn lại trong kho
-    IF :NEW.QUANTITY > NVL(v_stock_quantity, 0) THEN
-        RAISE_APPLICATION_ERROR(-20040,
-            'Thao tác thất bại: Sản phẩm "' || v_product_name || '" hiện tại trong kho đã hết hoặc không đủ số lượng bạn yêu cầu!');
+    -- 2. Kiểm tra tồn kho
+    IF v_stock < :NEW.QUANTITY THEN
+        RAISE_APPLICATION_ERROR(-20011,
+            'Lỗi: Sản phẩm ID ' || :NEW.PRODUCT_ID ||
+            ' không đủ tồn kho (Yêu cầu: ' || :NEW.QUANTITY ||
+            ', Hiện có: ' || v_stock || ').');
     END IF;
+
+    -- 3. Trực tiếp cập nhật trừ kho ngay tại đây
+    UPDATE PRODUCT
+    SET STOCK_QUANTITY = STOCK_QUANTITY - :NEW.QUANTITY
+    WHERE PRODUCT_ID = :NEW.PRODUCT_ID;
 END;
 /
+
 --trigger 12
 CREATE OR REPLACE TRIGGER TRG_PREVENT_DUPLICATE_REVIEW
 BEFORE INSERT ON REVIEW
