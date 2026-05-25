@@ -461,6 +461,35 @@ public class ThanhToanDialog extends javax.swing.JDialog {
         // 2. Thông báo cho người dùng
         JOptionPane.showMessageDialog(this, "Thanh toán thành công!");
 
+        // Xuất hóa đơn PDF cục bộ
+        reports.InvoiceReportGenerator.generateInvoice(this, this.currentOrderId);
+
+        // Gửi email xác nhận kèm file hóa đơn PDF trong luồng chạy nền (Background Thread)
+        int orderId = this.currentOrderId;
+        new Thread(() -> {
+            try {
+                java.sql.Connection conn = config.ConnectionOracle.getOracleConnection();
+                String sql = "SELECT u.EMAIL, u.FULL_NAME FROM ORDERS o "
+                           + "JOIN APP_USER u ON o.USER_ID = u.USER_ID WHERE o.ORDER_ID = ?";
+                java.sql.PreparedStatement ps = conn.prepareStatement(sql);
+                ps.setInt(1, orderId);
+                java.sql.ResultSet rs = ps.executeQuery();
+                if (rs.next()) {
+                    String email = rs.getString("EMAIL");
+                    String fullName = rs.getString("FULL_NAME");
+                    if (email != null && !email.trim().isEmpty()) {
+                        java.io.File pdfFile = new java.io.File("reports/HoaDon_" + orderId + ".pdf");
+                        Util.EmailService.sendOrderSuccessEmail(email, fullName, orderId, pdfFile);
+                    }
+                }
+                rs.close();
+                ps.close();
+                conn.close();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }).start();
+
         // 3. Dừng bộ đếm thời gian QR (Timer)
         timer.stop();
 

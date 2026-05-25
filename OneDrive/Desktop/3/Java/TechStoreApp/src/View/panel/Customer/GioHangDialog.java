@@ -679,6 +679,36 @@ public class GioHangDialog extends javax.swing.JDialog {
             } else {
                 // LUỒNG XỬ LÝ SHIP COD
                 JOptionPane.showMessageDialog(this, "Đặt hàng thành công! Đơn hàng sẽ được thanh toán khi giao hàng (COD).");
+
+                // Xuất hóa đơn PDF cục bộ
+                reports.InvoiceReportGenerator.generateInvoice(this, orderId);
+
+                // Gửi email xác nhận đặt hàng thành công kèm tệp PDF hóa đơn trong luồng nền (Background Thread)
+                int ordId = orderId;
+                new Thread(() -> {
+                    try {
+                        java.sql.Connection conn = config.ConnectionOracle.getOracleConnection();
+                        String sql = "SELECT u.EMAIL, u.FULL_NAME FROM ORDERS o "
+                                   + "JOIN APP_USER u ON o.USER_ID = u.USER_ID WHERE o.ORDER_ID = ?";
+                        java.sql.PreparedStatement ps = conn.prepareStatement(sql);
+                        ps.setInt(1, ordId);
+                        java.sql.ResultSet rs = ps.executeQuery();
+                        if (rs.next()) {
+                            String email = rs.getString("EMAIL");
+                            String fullName = rs.getString("FULL_NAME");
+                            if (email != null && !email.trim().isEmpty()) {
+                                java.io.File pdfFile = new java.io.File("reports/HoaDon_" + ordId + ".pdf");
+                                Util.EmailService.sendOrderSuccessEmail(email, fullName, ordId, pdfFile);
+                            }
+                        }
+                        rs.close();
+                        ps.close();
+                        conn.close();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }).start();
+
                 parentForm.updateCartBadge();
                 this.dispose();
             }

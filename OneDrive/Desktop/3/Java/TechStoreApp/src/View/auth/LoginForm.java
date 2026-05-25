@@ -86,6 +86,7 @@ public class LoginForm extends javax.swing.JFrame {
         forgetPassText = new javax.swing.JLabel();
         btnSignIn = new Custom_Component.MyButton();
         signUpText = new javax.swing.JLabel();
+        jCheckBox1 = new javax.swing.JCheckBox();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setBackground(new java.awt.Color(255, 153, 153));
@@ -164,6 +165,9 @@ public class LoginForm extends javax.swing.JFrame {
         });
         roundPanel1.add(signUpText, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 475, -1, -1));
 
+        jCheckBox1.setText("Ghi nhớ đăng nhập");
+        roundPanel1.add(jCheckBox1, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 350, -1, -1));
+
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
@@ -218,6 +222,7 @@ public class LoginForm extends javax.swing.JFrame {
     private Custom_Component.MyButton btnSignIn;
     private javax.swing.JLabel forgetPassText;
     private Custom_Component.ImagePanel imagePanel2;
+    private javax.swing.JCheckBox jCheckBox1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel4;

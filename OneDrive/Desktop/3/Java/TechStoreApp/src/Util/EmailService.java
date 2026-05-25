@@ -1,10 +1,16 @@
 package Util;
 
+import java.io.File;
 import java.util.Properties;
 import java.util.Random;
 import javax.mail.*;
 import javax.mail.internet.InternetAddress;
+import javax.mail.internet.MimeBodyPart;
 import javax.mail.internet.MimeMessage;
+import javax.mail.internet.MimeMultipart;
+import javax.activation.DataHandler;
+import javax.activation.DataSource;
+import javax.activation.FileDataSource;
 
 public class EmailService {
 
@@ -146,6 +152,69 @@ public class EmailService {
 
         } catch (MessagingException e) {
             System.out.println(">>> LỖI GỬI EMAIL ABANDONED CART: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // Hàm gửi email báo đặt hàng thành công kèm tệp đính kèm hóa đơn PDF
+    public static boolean sendOrderSuccessEmail(String toEmail, String customerName, int orderId, File pdfFile) {
+        Properties props = new Properties();
+        props.put("mail.smtp.auth", "true");
+        props.put("mail.smtp.starttls.enable", "true");
+        props.put("mail.smtp.host", "smtp.gmail.com");
+        props.put("mail.smtp.port", "587");
+
+        Session session = Session.getInstance(props, new MailAuthenticator());
+
+        try {
+            Message message = new MimeMessage(session);
+            message.setFrom(new InternetAddress(FROM_EMAIL));
+            message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(toEmail));
+
+            // Tiêu đề email
+            message.setSubject("[SMARTHUB] - 🛍️ XÁC NHẬN ĐẶT HÀNG THÀNH CÔNG - ĐƠN HÀNG #" + orderId);
+
+            // 1. Tạo phần thân email chứa nội dung HTML đẹp mắt
+            MimeBodyPart messageBodyPart = new MimeBodyPart();
+            String htmlContent = "<div style='font-family: Arial, sans-serif; padding: 25px; border: 1px solid #e0e0e0; border-radius: 12px; max-width: 600px; background-color: #fcfcfc;'>"
+                    + "<h2 style='color: #FF6600; margin-bottom: 5px;'>Đặt hàng thành công!</h2>"
+                    + "<p style='font-size: 15px; color: #444; line-height: 1.6;'>Cảm ơn bạn <b>" + customerName + "</b> đã tin tưởng và chọn mua sắm tại SmartHub.</p>"
+                    + "<p style='font-size: 14px; color: #555;'>Đơn hàng mang mã số <b>#" + orderId + "</b> của bạn đã được tiếp nhận thành công trên hệ thống và đang được nhân viên chuẩn bị đóng gói gửi đi.</p>"
+                    + "<p style='font-size: 14px; color: #555;'>Chi tiết biên lai mua hàng và phiếu giao nhận điện tử được **đính kèm trực tiếp** dưới email này dưới dạng file PDF.</p>"
+                    + "<div style='background-color: #f1f5f9; padding: 15px; border-radius: 8px; margin: 20px 0; font-size: 13px; line-height: 1.5; color: #334155;'>"
+                    + "  <h3 style='margin-top:0; color: #1e293b; font-size:14px;'>Thông tin hỗ trợ khách hàng:</h3>"
+                    + "  • Hotline hỗ trợ 24/7: 1900 8888<br/>"
+                    + "  • Email chăm sóc khách hàng: contact@smarthub.com<br/>"
+                    + "  • Website cửa hàng: www.smarthub.com"
+                    + "</div>"
+                    + "<hr style='border: none; border-top: 1px solid #eee; margin-top: 20px;'>"
+                    + "<p style='font-size: 11px; color: #999; text-align: center;'>Đây là email tự động từ hệ thống SmartHub, vui lòng không phản hồi trực tiếp lại email này.</p>"
+                    + "</div>";
+            messageBodyPart.setContent(htmlContent, "text/html; charset=utf-8");
+
+            // 2. Tạo MimeMultipart chứa toàn bộ các thành phần của email
+            Multipart multipart = new MimeMultipart();
+            multipart.addBodyPart(messageBodyPart);
+
+            // 3. Đính kèm tệp hóa đơn PDF
+            if (pdfFile != null && pdfFile.exists()) {
+                MimeBodyPart attachPart = new MimeBodyPart();
+                DataSource source = new FileDataSource(pdfFile);
+                attachPart.setDataHandler(new DataHandler(source));
+                attachPart.setFileName(pdfFile.getName());
+                multipart.addBodyPart(attachPart);
+            }
+
+            // 4. Thiết lập nội dung cho mail
+            message.setContent(multipart);
+
+            // 5. Thực hiện gửi mail qua SMTP
+            Transport.send(message);
+            return true;
+
+        } catch (Exception e) {
+            System.out.println(">>> LỖI GỬI EMAIL XÁC NHẬN HÓA ĐƠN ĐƠN HÀNG: " + e.getMessage());
+            e.printStackTrace();
             return false;
         }
     }
