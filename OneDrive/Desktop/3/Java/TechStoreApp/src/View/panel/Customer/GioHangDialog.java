@@ -55,6 +55,36 @@ public class GioHangDialog extends javax.swing.JDialog {
         DAO.CartDAO cartDAO = new DAO.CartDAO();
         java.util.List<Model.CartItemModel> listItems = cartDAO.getCartItems(currentUserId);
 
+        // --- BỔ SUNG: Kiểm tra sản phẩm hết hàng và tự động xóa khỏi giỏ ---
+        boolean hasOutOfStock = false;
+        java.util.List<String> outOfStockNames = new java.util.ArrayList<>();
+
+        for (Model.CartItemModel item : listItems) {
+            if (item.getProduct().getStockQuantity() <= 0) {
+                cartDAO.deleteCartItem(currentUserId, item.getProductId());
+                outOfStockNames.add(item.getProduct().getName());
+                hasOutOfStock = true;
+            }
+        }
+
+        if (hasOutOfStock) {
+            // Gom danh sách các sản phẩm đã hết hàng và thông báo cho người dùng
+            StringBuilder msg = new StringBuilder("Các sản phẩm sau đây trong giỏ hàng đã hết hàng và hệ thống tự động loại bỏ:\n");
+            for (String name : outOfStockNames) {
+                msg.append("- ").append(name).append("\n");
+            }
+            JOptionPane.showMessageDialog(this, msg.toString(), "Thông báo hết hàng", JOptionPane.WARNING_MESSAGE);
+
+            // Lấy lại danh sách giỏ hàng mới sau khi đã xóa các sản phẩm hết hàng
+            listItems = cartDAO.getCartItems(currentUserId);
+
+            // Cập nhật Badge số lượng giỏ hàng trên menu chính
+            if (parentForm != null) {
+                parentForm.updateCartBadge();
+            }
+        }
+        // ------------------------------------------------------------------
+
         tongTienHang = 0;
         DecimalFormat formatter = new java.text.DecimalFormat("###,###,###");
 

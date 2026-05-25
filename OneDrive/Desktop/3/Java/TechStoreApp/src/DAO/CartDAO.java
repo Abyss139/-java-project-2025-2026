@@ -52,7 +52,7 @@ public class CartDAO {
         return -1;
     }
 
-    public boolean addToCart(int userId, int productId, int quantity) {
+    public String addToCart(int userId, int productId, int quantity) {
         // Chỉ cần gọi ĐÚNG 1 dòng SQL này
         String sql = "{call sp_add_to_cart(?, ?, ?)}";
 
@@ -63,11 +63,28 @@ public class CartDAO {
             cstmt.setInt(3, quantity);
 
             cstmt.execute(); // Database sẽ tự làm hết mọi việc!
-            return true;
+            return "SUCCESS";
 
+        } catch (SQLException e) {
+            e.printStackTrace();
+            if (e.getErrorCode() == 20007) {
+                // Trích xuất số lượng còn lại từ thông báo lỗi Oracle (giữa dấu hai chấm cuối và dấu đóng ngoặc)
+                String msg = e.getMessage();
+                String remaining = "";
+                if (msg != null && msg.contains(":") && msg.endsWith(")")) {
+                    try {
+                        remaining = msg.substring(msg.lastIndexOf(":") + 1, msg.lastIndexOf(")")).trim();
+                    } catch (Exception ex) {}
+                }
+                if (!remaining.isEmpty()) {
+                    return "Sản phẩm này hiện tại trong kho không đủ số lượng! (Hiện còn: " + remaining + ")";
+                }
+                return "Sản phẩm này hiện tại trong kho không đủ số lượng!";
+            }
+            return "Lỗi: " + e.getMessage();
         } catch (Exception e) {
             e.printStackTrace();
-            return false;
+            return "Lỗi: " + e.getMessage();
         }
     }
 
@@ -91,7 +108,7 @@ public class CartDAO {
 
         // SQL : Gọi thẳng Function tính giá, bỏ hết các lệnh JOIN bảng Promotion
         String sql = "SELECT ci.CART_ITEM_ID, ci.CART_ID, ci.PRODUCT_ID, ci.QUANTITY, "
-                + "       p.NAME, p.IMAGE_NAME, "
+                + "       p.NAME, p.IMAGE_NAME, p.STOCK_QUANTITY, "
                 + "       fn_get_product_effective_price(p.PRODUCT_ID) AS GIA_AP_DUNG "
                 + "FROM CART c "
                 + "JOIN CART_ITEM ci ON ci.CART_ID = c.CART_ID "
@@ -115,6 +132,7 @@ public class CartDAO {
                     prod.setProductId(rs.getInt("PRODUCT_ID"));
                     prod.setName(rs.getString("NAME"));
                     prod.setImage(rs.getString("IMAGE_NAME"));
+                    prod.setStockQuantity(rs.getInt("STOCK_QUANTITY"));
 
                     // Lấy giá đã giảm trực tiếp từ Function
                     double donGiaApDung = rs.getDouble("GIA_AP_DUNG");

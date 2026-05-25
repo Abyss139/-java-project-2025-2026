@@ -192,9 +192,6 @@ public class ProductCard extends javax.swing.JPanel {
                 .addContainerGap()
                 .addGroup(roundPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(roundPanel1Layout.createSequentialGroup()
-                        .addComponent(lblTenSP, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGap(46, 46, 46))
-                    .addGroup(roundPanel1Layout.createSequentialGroup()
                         .addComponent(btnThemGio, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(btnMuaNgay, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -210,7 +207,8 @@ public class ProductCard extends javax.swing.JPanel {
                                 .addComponent(lblGiaGiam)
                                 .addGap(18, 18, 18)
                                 .addComponent(lblGiaGoc))
-                            .addComponent(pnlPhanTramGiam, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(pnlPhanTramGiam, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblTenSP, javax.swing.GroupLayout.PREFERRED_SIZE, 231, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(0, 0, Short.MAX_VALUE)))
                 .addContainerGap())
         );
@@ -228,16 +226,16 @@ public class ProductCard extends javax.swing.JPanel {
                         .addComponent(lblThuongHieu1))
                     .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblTenSP)
+                .addComponent(lblTenSP, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(roundPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblGiaGiam)
                     .addComponent(lblGiaGoc))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGap(10, 10, 10)
                 .addGroup(roundPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(btnMuaNgay, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnThemGio, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(16, 16, 16))
+                .addContainerGap())
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
@@ -270,17 +268,60 @@ public class ProductCard extends javax.swing.JPanel {
             return;
         }
 
-        boolean success = cartDAO.addToCart(activeUserId, currentProduct.getProductId(), 1);
+        int maxStock = currentProduct.getStockQuantity();
+        if (maxStock <= 0) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Sản phẩm này hiện tại đã hết hàng trong kho!", "Thông báo", javax.swing.JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
-        if (success) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Đã thêm sản phẩm " + currentProduct.getName() + " vào giỏ hàng thành công!");
+        // Tạo Panel tùy biến hiển thị tên sản phẩm, tồn kho và ô chọn số lượng
+        javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridLayout(3, 1, 5, 5));
 
-            // SỬA TẠI ĐÂY: Gọi thông qua instance parentForm (Kiểm tra thêm điều kiện null để tránh crash nếu chạy ở chế độ design)
-            if (parentForm != null) {
-                parentForm.updateCartBadge();
+        javax.swing.JLabel lblInfo = new javax.swing.JLabel(
+                "<html><strong>Sản phẩm:</strong> " + currentProduct.getName() + "<br/>"
+                + "<strong>Còn lại trong kho:</strong> <span style='color: #FF6600; font-weight: bold;'>"
+                + maxStock + "</span> sản phẩm</html>"
+        );
+        lblInfo.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 14));
+
+        javax.swing.JLabel lblPrompt = new javax.swing.JLabel("Nhập số lượng muốn thêm vào giỏ:");
+        lblPrompt.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
+
+        // JSpinner giới hạn số lượng nhập từ 1 đến maxStock
+        javax.swing.SpinnerNumberModel spinnerModel = new javax.swing.SpinnerNumberModel(1, 1, maxStock, 1);
+        javax.swing.JSpinner spinner = new javax.swing.JSpinner(spinnerModel);
+        spinner.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 14));
+
+        panel.add(lblInfo);
+        panel.add(lblPrompt);
+        panel.add(spinner);
+
+        int option = javax.swing.JOptionPane.showConfirmDialog(
+                this,
+                panel,
+                "Chọn số lượng thêm vào giỏ",
+                javax.swing.JOptionPane.OK_CANCEL_OPTION,
+                javax.swing.JOptionPane.PLAIN_MESSAGE
+        );
+
+        if (option == javax.swing.JOptionPane.OK_OPTION) {
+            int quantitySelected = (int) spinner.getValue();
+            String result = cartDAO.addToCart(activeUserId, currentProduct.getProductId(), quantitySelected);
+
+            if ("SUCCESS".equals(result)) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Đã thêm " + quantitySelected + " sản phẩm " + currentProduct.getName() + " vào giỏ hàng thành công!");
+
+                // Gọi thông qua instance parentForm để nhảy số Badge
+                if (parentForm != null) {
+                    parentForm.updateCartBadge();
+                }
+            } else {
+                if (result != null && result.contains("không đủ số lượng")) {
+                    javax.swing.JOptionPane.showMessageDialog(this, result, "Thông báo", javax.swing.JOptionPane.WARNING_MESSAGE);
+                } else {
+                    javax.swing.JOptionPane.showMessageDialog(this, "Có lỗi xảy ra khi thêm vào giỏ hàng!", "Lỗi hệ thống", javax.swing.JOptionPane.ERROR_MESSAGE);
+                }
             }
-        } else {
-            javax.swing.JOptionPane.showMessageDialog(this, "Có lỗi xảy ra khi thêm vào giỏ hàng!", "Lỗi hệ thống", javax.swing.JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnThemGioActionPerformed
 
@@ -296,16 +337,20 @@ public class ProductCard extends javax.swing.JPanel {
         }
 
         // 1. Thêm sản phẩm vào giỏ hàng dưới Database Oracle
-        boolean success = cartDAO.addToCart(activeUserId, currentProduct.getProductId(), 1);
+        String result = cartDAO.addToCart(activeUserId, currentProduct.getProductId(), 1);
 
-        if (success) {
+        if ("SUCCESS".equals(result)) {
             // 2. Cập nhật lại số lượng badge trên thanh menu Form cha
             parentForm.updateCartBadge();
 
             // 3. Kích hoạt mở luôn cửa sổ nhỏ Giỏ hàng lên bằng hàm public vừa tạo ở Bước 2
             parentForm.openGioHangPopup();
         } else {
-            JOptionPane.showMessageDialog(this, "Có lỗi xảy ra, vui lòng thử lại!");
+            if (result != null && result.contains("không đủ số lượng")) {
+                JOptionPane.showMessageDialog(this, result, "Thông báo", JOptionPane.WARNING_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(this, "Có lỗi xảy ra, vui lòng thử lại!");
+            }
         }
     }//GEN-LAST:event_btnMuaNgayActionPerformed
 
@@ -325,8 +370,8 @@ public class ProductCard extends javax.swing.JPanel {
         }
         java.awt.Window parentWindow = javax.swing.SwingUtilities.getWindowAncestor(this);
         View.dialog.ChiTietSanPhamDialog dialog = new View.dialog.ChiTietSanPhamDialog(
-            parentWindow instanceof java.awt.Frame ? (java.awt.Frame) parentWindow : null, 
-            true
+                parentWindow instanceof java.awt.Frame ? (java.awt.Frame) parentWindow : null,
+                true
         );
         dialog.setReadOnlyMode(true);
 
@@ -340,15 +385,15 @@ public class ProductCard extends javax.swing.JPanel {
         String stockQty = String.valueOf(currentProduct.getStockQuantity());
 
         dialog.fillData(
-            currentProduct.getProductId(),
-            currentProduct.getName(),
-            formattedPrice,
-            categoryName,
-            brandName,
-            description,
-            statusText,
-            currentProduct.getImage(),
-            stockQty
+                currentProduct.getProductId(),
+                currentProduct.getName(),
+                formattedPrice,
+                categoryName,
+                brandName,
+                description,
+                statusText,
+                currentProduct.getImage(),
+                stockQty
         );
 
         dialog.setLocationRelativeTo(parentWindow);

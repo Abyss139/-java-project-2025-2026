@@ -1200,37 +1200,37 @@ public class CustomerForm extends javax.swing.JFrame {
     }//GEN-LAST:event_AllCatMouseClicked
 
     private void LaptopCatMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_LaptopCatMouseClicked
-        loadDanhSachSanPham(8);
+        loadDanhSachSanPham(1);
         setActiveCategoryLabel(LaptopCat);
     }//GEN-LAST:event_LaptopCatMouseClicked
 
     private void SmartPhoneCatMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_SmartPhoneCatMouseClicked
-        loadDanhSachSanPham(1);
+        loadDanhSachSanPham(2);
         setActiveCategoryLabel(SmartPhoneCat);
     }//GEN-LAST:event_SmartPhoneCatMouseClicked
 
     private void HeadphoneCatMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_HeadphoneCatMouseClicked
-        loadDanhSachSanPham(2);
+        loadDanhSachSanPham(3);
         setActiveCategoryLabel(HeadphoneCat);
     }//GEN-LAST:event_HeadphoneCatMouseClicked
 
     private void ScreenCatMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_ScreenCatMouseClicked
-        loadDanhSachSanPham(3);
+        loadDanhSachSanPham(4);
         setActiveCategoryLabel(ScreenCat);
     }//GEN-LAST:event_ScreenCatMouseClicked
 
     private void SmartWatchCatMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_SmartWatchCatMouseClicked
-        loadDanhSachSanPham(4);
+        loadDanhSachSanPham(5);
         setActiveCategoryLabel(SmartWatchCat);
     }//GEN-LAST:event_SmartWatchCatMouseClicked
 
     private void GamingCatMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_GamingCatMouseClicked
-        loadDanhSachSanPham(5);
+        loadDanhSachSanPham(6);
         setActiveCategoryLabel(GamingCat);
     }//GEN-LAST:event_GamingCatMouseClicked
 
     private void PhuKienCatMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_PhuKienCatMouseClicked
-        loadDanhSachSanPham(6);
+        loadDanhSachSanPham(7);
         setActiveCategoryLabel(PhuKienCat);
     }//GEN-LAST:event_PhuKienCatMouseClicked
 

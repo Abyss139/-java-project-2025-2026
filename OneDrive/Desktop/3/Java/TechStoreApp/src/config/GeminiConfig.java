@@ -12,9 +12,10 @@ package config;
  * @author HUY0406
  */
 public class GeminiConfig {
-
+//AIzaSyBoxIls2TYyPNP23eu21KED5Bjy8EqhPfQ
     // ĐẶT API KEY CỦA BẠN TẠI ĐÂY ĐỂ CHẠY CHATBOT
-    public static final String GEMINI_API_KEY = "AIzaSyAhp-VtlCdiQ4oEFB1P3yFUx9lwAe_9l1E";
+
+    public static final String GEMINI_API_KEY = "";
 
     // Model Gemini tối ưu nhất cho chatbot hội thoại nhanh và thông minh
     public static final String GEMINI_MODEL = "gemini-2.5-flash";
