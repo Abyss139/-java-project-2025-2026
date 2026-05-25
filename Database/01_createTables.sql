@@ -292,22 +292,7 @@ commit;
 
 
 
--- --xóa sequence
--- BEGIN
---     FOR s IN (SELECT sequence_name FROM user_sequences) LOOP
---         BEGIN
---             EXECUTE IMMEDIATE 'DROP SEQUENCE ' || s.sequence_name;
---         EXCEPTION
---             WHEN OTHERS THEN
---                 -- Nếu đụng phải sequence hệ thống cứng đầu, đoạn này sẽ ép xóa luôn
---                 NULL;
---         END;
---     END LOOP;
--- END;
--- /
---
--- -- Xóa triệt để cả thùng rác hệ thống một lần nữa cho chắc chắn
--- PURGE RECYCLEBIN;
+
 
 
 
@@ -364,3 +349,20 @@ INSERT INTO ACCOUNT_ASSIGN_ROLE_GROUP (ACCOUNT_ID, ROLE_GROUP_ID) VALUES (25, 1)
 
 COMMIT;
 
+
+-- --xóa sequence
+-- BEGIN
+--     FOR s IN (SELECT sequence_name FROM user_sequences) LOOP
+--         BEGIN
+--             EXECUTE IMMEDIATE 'DROP SEQUENCE ' || s.sequence_name;
+--         EXCEPTION
+--             WHEN OTHERS THEN
+--                 -- Nếu đụng phải sequence hệ thống cứng đầu, đoạn này sẽ ép xóa luôn
+--                 NULL;
+--         END;
+--     END LOOP;
+-- END;
+-- /
+--
+-- -- Xóa triệt để cả thùng rác hệ thống một lần nữa cho chắc chắn
+-- PURGE RECYCLEBIN;
