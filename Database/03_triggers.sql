@@ -356,3 +356,6 @@ BEGIN
 END;
 /
 
+select * from review;
+
+select * from PRODUCT;
