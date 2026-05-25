@@ -12,6 +12,7 @@ import Util.AbandonedCartScheduler;
 import Util.TokenMonitorManager;
 import Util.UserSession;
 import View.auth.LoginForm;
+import View.panel.Customer.ChatbotDialog;
 import View.panel.Customer.DonHangCuaToiDialog;
 import View.panel.Customer.GioHangDialog;
 import View.panel.Customer.HangThanhVienDialog;
@@ -32,6 +33,7 @@ public class CustomerForm extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(CustomerForm.class.getName());
     private int currentCategoryId = 0;
     private CartDAO cartDAO = new CartDAO();
+    private Custom_Component.MyButton btnAI;
 
     private JLabel currentSelectedLabel = null;
     private final Color COLOR_NORMAL = Color.WHITE;
@@ -158,6 +160,7 @@ public class CustomerForm extends javax.swing.JFrame {
         txtSearch = new Custom_Component.MyTextField();
         Cart = new Custom_Component.MyButton();
         MyAccount = new Custom_Component.MyButton();
+        btnAI = new Custom_Component.MyButton();
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
@@ -284,6 +287,19 @@ public class CustomerForm extends javax.swing.JFrame {
         });
         MyAccount.addActionListener(this::MyAccountActionPerformed);
 
+        btnAI.setBackground(new java.awt.Color(23, 37, 84));
+        btnAI.setForeground(new java.awt.Color(255, 255, 255));
+        btnAI.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Resource/icons8-chat-32.png"))); // NOI18N
+        btnAI.setText("Trợ lý AI");
+        btnAI.setFont(new java.awt.Font("Segoe UI", 1, 14));
+        btnAI.setColorClick(new java.awt.Color(23, 37, 84));
+        btnAI.setColorHover(new java.awt.Color(255, 102, 0));
+        btnAI.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAIActionPerformed(evt);
+            }
+        });
+
         jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(255, 255, 255));
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -348,6 +364,8 @@ public class CustomerForm extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 70, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 197, Short.MAX_VALUE)
+                .addComponent(btnAI, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(MyAccount, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -377,6 +395,7 @@ public class CustomerForm extends javax.swing.JFrame {
                         .addGap(16, 16, 16))
                     .addGroup(pnlHeaderLayout.createSequentialGroup()
                         .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(btnAI, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                                 .addComponent(MyAccount, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
                                 .addComponent(Cart, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -1237,6 +1256,11 @@ public class CustomerForm extends javax.swing.JFrame {
         HangThanhVienDialog tierDialog = new HangThanhVienDialog(this, true);
         tierDialog.setVisible(true);
     }//GEN-LAST:event_menuRankActionPerformed
+
+    private void btnAIActionPerformed(java.awt.event.ActionEvent evt) {
+        ChatbotDialog chatbot = new ChatbotDialog(this);
+        chatbot.setVisible(true);
+    }
 
     /**
      * @param args the command line arguments
