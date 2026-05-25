@@ -62,12 +62,18 @@ FOR EACH ROW
 DECLARE
     v_current_stock NUMBER;
 BEGIN
-    SELECT STOCK_QUANTITY INTO v_current_stock
-    FROM PRODUCT
-    WHERE PRODUCT_ID = :NEW.PRODUCT_ID;
+    -- Thêm Exception phòng hờ không tìm thấy sản phẩm
+    BEGIN
+        SELECT STOCK_QUANTITY INTO v_current_stock
+        FROM PRODUCT
+        WHERE PRODUCT_ID = :NEW.PRODUCT_ID;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            v_current_stock := 0;
+    END;
 
     IF :NEW.QUANTITY > NVL(v_current_stock, 0) THEN
-        RAISE_APPLICATION_ERROR(-20007, 'Sản phẩm này hiện tại trong kho không đủ số lượng bạn yêu cầu!');
+        RAISE_APPLICATION_ERROR(-20007, 'Sản phẩm này hiện tại trong kho không đủ số lượng bạn yêu cầu! (Hiện còn: ' || NVL(v_current_stock, 0) || ')');
     END IF;
 END;
 /
@@ -186,12 +192,12 @@ BEGIN
         v_tier_info := fn_get_user_loyalty_tier(:NEW.USER_ID);
 
         -- Xác định hệ số nhân dựa trên từ khóa hạng chứa trong chuỗi kết quả trả về
-         v_multiplier := CASE v_tier_info
-                            WHEN 'KIM CƯƠNG' THEN 3.0
-                            WHEN 'VÀNG'      THEN 2.0
-                            WHEN 'BẠC'       THEN 1.5
-                            ELSE                  1.0
-                        END;
+        v_multiplier := CASE
+                    WHEN v_tier_info LIKE 'KIM CƯƠNG%' THEN 3.0
+                    WHEN v_tier_info LIKE 'VÀNG%'      THEN 2.0
+                    WHEN v_tier_info LIKE 'BẠC%'       THEN 1.5
+                    ELSE                                    1.0
+                END;
 
         -- Tính toán số điểm thực tế nhận được sau khi nhân hệ số và tổng điểm mới
         v_final_points := FLOOR(v_base_points * v_multiplier);
@@ -219,7 +225,26 @@ BEFORE INSERT ON ORDERS
 FOR EACH ROW
 DECLARE
     v_order_count_10min NUMBER;
+    v_user_name         VARCHAR2(255);
 BEGIN
+    BEGIN
+        SELECT FULL_NAME
+        INTO   v_user_name
+        FROM   APP_USER
+        WHERE  USER_ID = :NEW.USER_ID;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            v_user_name := 'UNKNOWN';
+    END;
+
+    IF (:NEW.SHIPPING_ADDRESS IS NOT NULL AND UPPER(:NEW.SHIPPING_ADDRESS) LIKE '%TẠI QUẦY%')
+       OR UPPER(v_user_name) LIKE '%KHÁCH VÃNG LAI%'
+       OR UPPER(v_user_name) LIKE '%KHÁCH LẺ%'
+    THEN
+        RETURN; -- Thoát trigger sớm, không chặn giao dịch tại quầy
+    END IF;
+
+    -- 3. Áp dụng cơ chế đếm số đơn hàng chống spam đối với khách mua online thông thường
     SELECT COUNT(*)
     INTO   v_order_count_10min
     FROM   ORDERS
@@ -259,30 +284,26 @@ BEGIN
 END;
 /
 --trigger 11
-CREATE OR REPLACE TRIGGER TRG_CHECK_STOCK_BEFORE_ORDER
-BEFORE INSERT ON ORDER_DETAIL
+CREATE OR REPLACE TRIGGER TRG_RESTORE_STOCK_ON_CANCEL
+AFTER UPDATE OF STATUS ON ORDERS
 FOR EACH ROW
-DECLARE
-    v_stock NUMBER;
 BEGIN
-    -- 1. Khóa dòng và lấy số lượng tồn kho mới nhất
-    SELECT STOCK_QUANTITY INTO v_stock
-    FROM PRODUCT
-    WHERE PRODUCT_ID = :NEW.PRODUCT_ID
-    FOR UPDATE;
+    -- Chỉ hoàn kho khi trạng thái đơn hàng chuyển thành CANCELLED
+    IF :NEW.STATUS = 'CANCELLED' AND :OLD.STATUS <> 'CANCELLED' THEN
 
-    -- 2. Kiểm tra tồn kho
-    IF v_stock < :NEW.QUANTITY THEN
-        RAISE_APPLICATION_ERROR(-20011,
-            'Lỗi: Sản phẩm ID ' || :NEW.PRODUCT_ID ||
-            ' không đủ tồn kho (Yêu cầu: ' || :NEW.QUANTITY ||
-            ', Hiện có: ' || v_stock || ').');
+        -- Dùng vòng lặp cập nhật từng sản phẩm trong đơn để tối ưu hiệu năng và an toàn đồng thời
+        FOR item IN (
+            SELECT PRODUCT_ID, QUANTITY
+            FROM ORDER_DETAIL
+            WHERE ORDER_ID = :NEW.ORDER_ID
+        ) LOOP
+            UPDATE PRODUCT
+            SET STOCK_QUANTITY = STOCK_QUANTITY + item.QUANTITY,
+                UPDATED_AT = SYSDATE
+            WHERE PRODUCT_ID = item.PRODUCT_ID;
+        END LOOP;
+
     END IF;
-
-    -- 3. Trực tiếp cập nhật trừ kho ngay tại đây
-    UPDATE PRODUCT
-    SET STOCK_QUANTITY = STOCK_QUANTITY - :NEW.QUANTITY
-    WHERE PRODUCT_ID = :NEW.PRODUCT_ID;
 END;
 /
 

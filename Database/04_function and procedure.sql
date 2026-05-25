@@ -318,9 +318,7 @@ BEGIN
     END LOOP;
 END;
 /
---procedure 7
---thay đổi
-DROP PROCEDURE sp_place_order;
+--procedure 7 (thay đổi)
 CREATE OR REPLACE PROCEDURE sp_place_order (
     p_user_id          IN NUMBER,
     p_receiver_name    IN VARCHAR2,
@@ -343,9 +341,14 @@ CREATE OR REPLACE PROCEDURE sp_place_order (
     v_pay_status      VARCHAR2(20);
 BEGIN
     -- 1. Lấy mã giỏ hàng đang hoạt động
-    SELECT CART_ID INTO v_cart_id FROM CART WHERE USER_ID = p_user_id AND IS_DELETED = 0;
+    SELECT CART_ID INTO v_cart_id
+    FROM CART
+    WHERE USER_ID = p_user_id
+      AND STATUS = 'ACTIVE'
+      AND IS_DELETED = 0
+      AND ROWNUM = 1;
 
-    -- 2. Tính tổng tiền hàng theo giá đã giảm của sản phẩm (giá thời gian thực)
+    -- 2. Tính tổng tiền hàng theo giá đã giảm của sản phẩm
     SELECT SUM(ci.QUANTITY * fn_get_product_effective_price(ci.PRODUCT_ID))
     INTO v_subtotal
     FROM CART_ITEM ci
@@ -369,7 +372,6 @@ BEGIN
 
     -- 4. TỰ TÍNH ĐIỂM THÔNG MINH TRONG PROCEDURE
     IF p_use_loyalty_flag = 1 THEN
-        -- Lấy tổng điểm hiện có trong ví của khách
         BEGIN
             SELECT TOTAL_POINTS INTO v_total_points
             FROM LOYALTY_POINT
@@ -380,18 +382,13 @@ BEGIN
         END;
 
         IF v_total_points IS NOT NULL AND v_total_points > 0 THEN
-            -- Quy đổi toàn bộ điểm thành tiền tạm tính (Ví dụ: 600 điểm = 600,000đ)
             v_points_discount := v_total_points * v_exchange_rate;
-
-            -- Khống chế: Tiền giảm từ điểm tối đa chỉ bằng số tiền còn lại sau khi áp Coupon (Ví dụ: Đơn còn 500k thì chỉ giảm 500k)
             v_points_discount := LEAST(v_points_discount, v_subtotal - v_coupon_discount);
-
-            -- Chia ngược lại để biết thực tế cần trừ bao nhiêu điểm (Ví dụ: 500,000 / 1,000 = 500 điểm)
             v_points_spent    := CEIL(v_points_discount / v_exchange_rate);
         END IF;
     END IF;
 
-    -- 5. Tính tổng tiền cuối cùng đơn hàng phải trả sau khi áp cả 2 loại giảm giá
+    -- 5. Tính tổng tiền cuối cùng đơn hàng phải trả
     p_out_total  := GREATEST(v_subtotal - v_coupon_discount - v_points_discount, 0);
     v_pay_status := 'PENDING';
 
@@ -412,10 +409,10 @@ BEGIN
            fn_get_product_effective_price(ci.PRODUCT_ID),
            (ci.QUANTITY * fn_get_product_effective_price(ci.PRODUCT_ID))
     FROM CART_ITEM ci
-    WHERE ci.CART_ID = v_cart_id;
+    WHERE ci.CART_ID = v_cart_id
+    ORDER BY ci.PRODUCT_ID ASC;
 
-    -- 8. CẬP NHẬT VÍ ĐIỂM: Chỉ trừ số điểm thực tế cần dùng, trả lại điểm thừa cho khách!
-    -- Ví dụ khách có 600 điểm, tiêu 500 điểm -> trừ 500, ví tự động còn nguyên 100 điểm dư.
+    -- 8. CẬP NHẬT VÍ ĐIỂM
     IF v_points_spent > 0 THEN
         UPDATE LOYALTY_POINT
         SET TOTAL_POINTS = TOTAL_POINTS - v_points_spent,
@@ -430,13 +427,11 @@ BEGIN
         p_out_order_id, p_payment_method, p_out_total, v_pay_status, SYSDATE
     );
 
-    -- 10. Xóa sản phẩm khỏi giỏ hàng nếu chọn thanh toán COD
-    IF p_payment_method = 'COD' THEN
-        DELETE FROM CART_ITEM WHERE CART_ID = v_cart_id;
-    END IF;
+    -- 10. Xóa sản phẩm khỏi giỏ hàng khi đặt hàng thành công
+    DELETE FROM CART_ITEM WHERE CART_ID = v_cart_id;
 
     COMMIT;
-    EXCEPTION
+EXCEPTION
     WHEN OTHERS THEN
         ROLLBACK;
         RAISE;
