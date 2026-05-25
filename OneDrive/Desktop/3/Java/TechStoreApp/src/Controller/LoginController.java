@@ -38,6 +38,22 @@ public class LoginController {
         AccountModel acc = service.executeLogin(username, passwordHash);
 
         if (acc != null) {
+            // Lưu hoặc xóa thông tin đăng nhập theo trạng thái của checkbox Ghi nhớ đăng nhập
+            try {
+                java.util.prefs.Preferences prefs = java.util.prefs.Preferences.userNodeForPackage(View.auth.LoginForm.class);
+                if (view.isRememberSelected()) {
+                    prefs.put("username", username);
+                    prefs.put("password", password); // Lưu mật khẩu thô ban đầu để điền hộ lần sau
+                    prefs.putBoolean("remember", true);
+                } else {
+                    prefs.remove("username");
+                    prefs.remove("password");
+                    prefs.putBoolean("remember", false);
+                }
+            } catch (Exception e) {
+                System.err.println("Không thể lưu cấu hình Ghi nhớ đăng nhập: " + e.getMessage());
+            }
+
             JOptionPane optionPane = new JOptionPane("Đăng nhập thành công", JOptionPane.INFORMATION_MESSAGE);
             JDialog dialog = optionPane.createDialog("Thành công");
             dialog.setAlwaysOnTop(true);

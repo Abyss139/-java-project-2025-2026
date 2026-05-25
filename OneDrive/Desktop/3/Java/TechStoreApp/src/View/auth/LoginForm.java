@@ -63,6 +63,27 @@ public class LoginForm extends javax.swing.JFrame {
         };
         backgroundLayer.add(oldContentPane);
         this.setContentPane(backgroundLayer);
+
+        // Load Ghi nhớ đăng nhập nếu có
+        try {
+            java.util.prefs.Preferences prefs = java.util.prefs.Preferences.userNodeForPackage(LoginForm.class);
+            boolean remember = prefs.getBoolean("remember", false);
+            if (remember) {
+                userNameField.setText(prefs.get("username", ""));
+                passwordField.setText(prefs.get("password", ""));
+                jCheckBox1.setSelected(true);
+            }
+        } catch (Exception e) {
+            logger.log(java.util.logging.Level.WARNING, "Không thể tải cấu hình Ghi nhớ đăng nhập", e);
+        }
+    }
+
+    public boolean isRememberSelected() {
+        return jCheckBox1.isSelected();
+    }
+
+    public void setRememberSelected(boolean selected) {
+        jCheckBox1.setSelected(selected);
     }
 
     /**
