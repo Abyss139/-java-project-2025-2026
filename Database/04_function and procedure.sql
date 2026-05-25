@@ -118,6 +118,8 @@ EXCEPTION
 END;
 
 --Procedure
+
+--procedure 1
 CREATE OR REPLACE PROCEDURE sp_get_product_detail  (
     p_product_id IN NUMBER
 )
@@ -140,7 +142,7 @@ BEGIN
 END;
 /
 
-
+--procedure 2
 CREATE OR REPLACE PROCEDURE sp_clear_cart_item (
     p_cart_id IN NUMBER
 )
@@ -162,7 +164,7 @@ BEGIN
 END;
 /
 
-
+--procedure 3
 CREATE OR REPLACE PROCEDURE sp_get_top_selling_product (
     p_TopCount IN NUMBER
 )
@@ -195,7 +197,7 @@ BEGIN
 END;
 /
 
-
+--procedure 4
 CREATE OR REPLACE PROCEDURE sp_get_top_selling_product_by_month (
     p_Month IN NUMBER,
     p_Year IN NUMBER,
@@ -232,7 +234,7 @@ BEGIN
 END;
 /
 
---Sửa
+--procedure 5 ( sửa )
 CREATE OR REPLACE PROCEDURE sp_add_to_cart (
     p_user_id    IN NUMBER,
     p_product_id IN NUMBER,
@@ -278,10 +280,7 @@ BEGIN
 END;
 /
 
-
-
-
-
+--procedure 6
 CREATE OR REPLACE PROCEDURE sp_get_user_order_history (
     p_user_id IN NUMBER
 ) IS
@@ -319,7 +318,8 @@ BEGIN
     END LOOP;
 END;
 /
---thay đổi (ĐÃ DEMO ĐƯỢC)
+--procedure 7
+--thay đổi
 DROP PROCEDURE sp_place_order;
 CREATE OR REPLACE PROCEDURE sp_place_order (
     p_user_id          IN NUMBER,
@@ -444,8 +444,7 @@ END;
 /
 
 
-
-
+--procedure 8
 CREATE OR REPLACE PROCEDURE sp_print_order_info (
     p_order_id IN NUMBER
 )
