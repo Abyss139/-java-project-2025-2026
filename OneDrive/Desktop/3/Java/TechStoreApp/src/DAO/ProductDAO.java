@@ -225,6 +225,68 @@ public class ProductDAO {
         return list;
     }
 
+    public List<ProductModel> getAllProductsActive() {
+        List<ProductModel> list = new ArrayList<>();
+        String sql = "SELECT p.PRODUCT_ID, p.NAME AS PRO_NAME, p.PRICE, p.STOCK_QUANTITY, "
+                + "p.IMAGE_NAME, p.WARRANTY_MONTH, p.DESCRIPTION, p.STATUS, "
+                + "p.CATEGORY_ID, p.BRAND_ID, "
+                + "c.NAME AS CAT_NAME, b.NAME AS BRAND_NAME, "
+                + "/* Subquery lấy số tiền giảm giá lớn nhất của chiến dịch đang kích hoạt */ "
+                + "COALESCE(("
+                + "    SELECT MAX(pm.DISCOUNT_VALUE) "
+                + "    FROM PROMOTION_PRODUCT pm "
+                + "    INNER JOIN PROMOTION pr ON pm.PROMOTION_ID = pr.PROMOTION_ID "
+                + "    WHERE pm.PRODUCT_ID = p.PRODUCT_ID "
+                + "      AND pr.IS_ACTIVE = 1 "
+                + "      AND pr.IS_DELETED = 0 "
+                + "      AND SYSDATE BETWEEN pr.START_AT AND pr.END_AT"
+                + "), 0) AS DISCOUNT_AMOUNT, "
+                + "(SELECT COALESCE(SUM(od.QUANTITY), 0) FROM ORDER_DETAIL od WHERE od.PRODUCT_ID = p.PRODUCT_ID) AS SOLD_QUANTITY "
+                + "FROM PRODUCT p "
+                + "INNER JOIN CATEGORY c ON p.CATEGORY_ID = c.CATEGORY_ID "
+                + "INNER JOIN BRAND b ON p.BRAND_ID = b.BRAND_ID "
+                + "WHERE p.STATUS = 1 "
+                + "ORDER BY p.PRODUCT_ID DESC";
+
+        try (Connection con = ConnectionUtils.getMyConnection(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                ProductModel p = new ProductModel();
+
+                //Đổ dữ liệu sản phẩm cơ bản
+                p.setProductId(rs.getInt("PRODUCT_ID"));
+                p.setName(rs.getString("PRO_NAME"));
+                p.setPrice(rs.getDouble("PRICE")); // Đây là giá gốc
+                p.setStockQuantity(rs.getInt("STOCK_QUANTITY"));
+                p.setImage(rs.getString("IMAGE_NAME"));
+                p.setWarrantyMonth(rs.getInt("WARRANTY_MONTH"));
+                p.setDescription(rs.getString("DESCRIPTION"));
+                p.setStatus(rs.getInt("STATUS"));
+                p.setSoldQuantity(rs.getInt("SOLD_QUANTITY"));
+                p.setDiscountAmount(rs.getDouble("DISCOUNT_AMOUNT"));
+
+                // Đóng gói Category (Danh mục)
+                CategoryModel cat = new CategoryModel();
+                cat.setCategoryId(rs.getInt("CATEGORY_ID"));
+                cat.setName(rs.getString("CAT_NAME"));
+                p.setCategory(cat);
+
+                // Đóng gói Brand (Thương hiệu)
+                BrandModel brand = new BrandModel();
+                brand.setBrandId(rs.getInt("BRAND_ID"));
+                brand.setName(rs.getString("BRAND_NAME"));
+                p.setBrand(brand);
+
+                // Thêm đối tượng vào danh sách kết quả
+                list.add(p);
+            }
+        } catch (Exception e) {
+            System.err.println("Lỗi tại getAllProductsActive: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return list;
+    }
+
     public List<ProductModel> getProductsByCategory(int categoryId) {
         List<ProductModel> list = new ArrayList<>();
         String sql = "SELECT p.PRODUCT_ID, p.NAME AS PRO_NAME, p.PRICE, p.STOCK_QUANTITY, "
@@ -244,7 +306,8 @@ public class ProductDAO {
                 + "FROM PRODUCT p "
                 + "INNER JOIN CATEGORY c ON p.CATEGORY_ID = c.CATEGORY_ID "
                 + "INNER JOIN BRAND b ON p.BRAND_ID = b.BRAND_ID "
-                + "WHERE p.CATEGORY_ID = ? /* Lọc đúng ID danh mục được chọn */ "
+                + "WHERE p.CATEGORY_ID = ? "
+                + "AND p.STATUS = 1 "
                 + "ORDER BY p.PRODUCT_ID DESC";
 
         try (Connection con = ConnectionUtils.getMyConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
@@ -407,6 +470,7 @@ public class ProductDAO {
                 + "INNER JOIN CATEGORY c ON p.CATEGORY_ID = c.CATEGORY_ID "
                 + "INNER JOIN BRAND b ON p.BRAND_ID = b.BRAND_ID "
                 + "WHERE (UPPER(p.NAME) LIKE UPPER(?) OR UPPER(p.DESCRIPTION) LIKE UPPER(?)) "
+                + "AND p.STATUS = 1 "
                 + "ORDER BY p.PRODUCT_ID DESC";
 
         try (Connection con = ConnectionUtils.getMyConnection(); PreparedStatement ps = con.prepareStatement(sql)) {

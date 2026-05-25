@@ -34,6 +34,7 @@ public class CustomerForm extends javax.swing.JFrame {
     private int currentCategoryId = 0;
     private CartDAO cartDAO = new CartDAO();
     private Custom_Component.MyButton btnAI;
+    private Custom_Component.MyButton btnRefresh;
 
     private JLabel currentSelectedLabel = null;
     private final Color COLOR_NORMAL = Color.WHITE;
@@ -45,8 +46,8 @@ public class CustomerForm extends javax.swing.JFrame {
     public CustomerForm() {
         initComponents();
         //chạy abandon cart
-        AbandonedCartScheduler scheduler = new Util.AbandonedCartScheduler();
-        scheduler.startAutoReminder();
+//        AbandonedCartScheduler scheduler = new Util.AbandonedCartScheduler();
+//        scheduler.startAutoReminder();
         //set full màn hình
         this.setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
         //lăn chuột nhanh
@@ -56,6 +57,12 @@ public class CustomerForm extends javax.swing.JFrame {
         updateCartBadge();
         loadDanhSachSanPham(0);
         btnSearch.addActionListener(e -> searchProducts(txtSearch.getText()));
+        btnRefresh.addActionListener(e -> {
+            txtSearch.setText("");
+            loadDanhSachSanPham(0);
+            setActiveCategoryLabel(AllCat);
+            updateCartBadge();
+        });
 
     }
 
@@ -65,7 +72,7 @@ public class CustomerForm extends javax.swing.JFrame {
 
         // 1. Kiểm tra tham số để quyết định lấy tất cả hay lọc theo danh mục
         if (categoryId == 0) {
-            dsSanPham = dao.getAllProducts(); // Hàm lấy tất cả sản phẩm gốc của bạn
+            dsSanPham = dao.getAllProductsActive(); // Lấy tất cả sản phẩm đang kinh doanh (STATUS = 1)
         } else {
             dsSanPham = dao.getProductsByCategory(categoryId); // Hàm lọc theo danh mục mới viết độc lập
         }
@@ -165,6 +172,7 @@ public class CustomerForm extends javax.swing.JFrame {
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         btnSearch = new Custom_Component.MyButton();
+        btnRefresh = new Custom_Component.MyButton();
         roundPanel2 = new Custom_Component.RoundPanel();
         lblCartCount = new javax.swing.JLabel();
         BtnLogout = new Custom_Component.MyButton();
@@ -318,6 +326,11 @@ public class CustomerForm extends javax.swing.JFrame {
         btnSearch.setBackground(new java.awt.Color(255, 102, 51));
         btnSearch.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Resource/icons8-search-18 (1).png"))); // NOI18N
 
+        btnRefresh.setBackground(new java.awt.Color(255, 102, 51));
+        btnRefresh.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Resource/icons8-reload-24.png"))); // NOI18N
+        btnRefresh.setColorClick(new java.awt.Color(204, 82, 0));
+        btnRefresh.setColorHover(new java.awt.Color(255, 128, 51));
+
         roundPanel2.setBackground(new java.awt.Color(255, 102, 0));
 
         lblCartCount.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
@@ -363,7 +376,9 @@ public class CustomerForm extends javax.swing.JFrame {
                 .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 707, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 70, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 197, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnRefresh, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 146, Short.MAX_VALUE)
                 .addComponent(btnAI, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
@@ -388,7 +403,8 @@ public class CustomerForm extends javax.swing.JFrame {
                         .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                                 .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(btnSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(btnSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(btnRefresh, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                                 .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))

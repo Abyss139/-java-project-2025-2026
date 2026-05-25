@@ -41,6 +41,25 @@ public class KhuyenMaiPromotionDialog extends javax.swing.JPanel {
         productController.updateDataCategoryCbx(cbxCategory);
         currentList = productDAO.getAllProducts();
 
+        // Lọc bỏ những sản phẩm đã thuộc chương trình khuyến mãi khác (chưa bị xóa)
+        java.util.Set<Integer> assignedProductIds = new java.util.HashSet<>();
+        try (java.sql.Connection conn = config.ConnectionOracle.getOracleConnection();
+             java.sql.PreparedStatement ps = conn.prepareStatement(
+                 "SELECT DISTINCT pp.PRODUCT_ID FROM PROMOTION_PRODUCT pp " +
+                 "JOIN PROMOTION p ON pp.PROMOTION_ID = p.PROMOTION_ID " +
+                 "WHERE p.IS_DELETED = 0"
+             );
+             java.sql.ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                assignedProductIds.add(rs.getInt("PRODUCT_ID"));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        if (currentList != null) {
+            currentList.removeIf(p -> assignedProductIds.contains(p.getProductId()));
+        }
+
         executeFilter();
         setupTableListener(); // Đổi tên hàm cho chuẩn vì giờ ta lắng nghe cả cột 2 và 3
         Util.ModernUIStyler.stylePanel(this);

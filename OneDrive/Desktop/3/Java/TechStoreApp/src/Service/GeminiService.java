@@ -44,7 +44,7 @@ public class GeminiService {
      */
     private String getProductsContext() {
         try {
-            List<ProductModel> products = productDAO.getAllProducts();
+            List<ProductModel> products = productDAO.getAllProductsActive();
             if (products == null || products.isEmpty()) {
                 return "Hiện tại cửa hàng chưa cập nhật sản phẩm nào trên cơ sở dữ liệu.";
             }
