@@ -309,6 +309,9 @@ commit;
 -- -- Xóa triệt để cả thùng rác hệ thống một lần nữa cho chắc chắn
 -- PURGE RECYCLEBIN;
 
+
+
+
 INSERT INTO APP_USER (USER_ID, FULL_NAME, PHONE_NUMBER, EMAIL, ADDRESS, USER_TYPE)
 VALUES (999, 'Khách Vãng Lai', '0000000000', 'khachvanglai@smarthub.com', 'Tại Quầy', 'CUSTOMER');
 INSERT INTO CART (USER_ID, STATUS) VALUES (999, 'ACTIVE');
