@@ -79,12 +79,17 @@ FOR EACH ROW
 DECLARE
     v_count NUMBER;
 BEGIN
+    -- Chỉ chặn khi sản phẩm đang nằm trong 1 chương trình KM khác đang có hiệu lực
     SELECT COUNT(*) INTO v_count
-    FROM PROMOTION_PRODUCT
-    WHERE PRODUCT_ID = :NEW.PRODUCT_ID;
+    FROM PROMOTION_PRODUCT pp
+    JOIN PROMOTION p ON pp.PROMOTION_ID = p.PROMOTION_ID
+    WHERE pp.PRODUCT_ID = :NEW.PRODUCT_ID
+      AND p.IS_ACTIVE = 1
+      AND p.IS_DELETED = 0
+      AND SYSDATE BETWEEN p.START_AT AND p.END_AT;
 
     IF v_count > 0 THEN
-        RAISE_APPLICATION_ERROR(-20003, 'Thao tác thất bại: Sản phẩm này đã được áp dụng ở một chương trình khuyến mãi khác!');
+        RAISE_APPLICATION_ERROR(-20003, 'Thao tác thất bại: Sản phẩm này đang được áp dụng ở một chương trình khuyến mãi active khác!');
     END IF;
 END;
 /
@@ -96,16 +101,14 @@ FOR EACH ROW
 DECLARE
     v_birth_date DATE;
 BEGIN
-    -- 1. Lấy ngày sinh (BIRTH) của User từ bảng APP_USER
     SELECT BIRTH INTO v_birth_date
     FROM APP_USER
     WHERE USER_ID = :NEW.USER_ID;
 
-    -- 2. Kiểm tra điều kiện logic: Sinh ra rồi mới được đặt hàng!
-    -- Chặn khi: Ngày đặt hàng (CREATED_AT) NHỎ HƠN HOẶC BẰNG Ngày sinh (BIRTH)
+    -- Đổi <= sang < để cho phép đặt hàng vào đúng ngày sinh nhật
     IF v_birth_date IS NOT NULL THEN
-        IF TRUNC(NVL(:NEW.CREATED_AT, SYSDATE)) <= TRUNC(v_birth_date) THEN
-            RAISE_APPLICATION_ERROR(-20015, 'Lỗi nghiệp vụ: Ngày đặt hàng không thể diễn ra trước hoặc cùng ngày sinh của khách hàng!');
+        IF TRUNC(NVL(:NEW.CREATED_AT, SYSDATE)) < TRUNC(v_birth_date) THEN
+            RAISE_APPLICATION_ERROR(-20015, 'Lỗi nghiệp vụ: Ngày đặt hàng không thể diễn ra trước ngày sinh của khách hàng!');
         END IF;
     END IF;
 
@@ -183,11 +186,11 @@ BEGIN
         v_tier_info := fn_get_user_loyalty_tier(:NEW.USER_ID);
 
         -- Xác định hệ số nhân dựa trên từ khóa hạng chứa trong chuỗi kết quả trả về
-        v_multiplier := CASE
-                            WHEN v_tier_info LIKE 'KIM CƯƠNG%' THEN 3.0
-                            WHEN v_tier_info LIKE 'VÀNG%'      THEN 2.0
-                            WHEN v_tier_info LIKE 'BẠC%'       THEN 1.5
-                            ELSE                                    1.0
+         v_multiplier := CASE v_tier_info
+                            WHEN 'KIM CƯƠNG' THEN 3.0
+                            WHEN 'VÀNG'      THEN 2.0
+                            WHEN 'BẠC'       THEN 1.5
+                            ELSE                  1.0
                         END;
 
         -- Tính toán số điểm thực tế nhận được sau khi nhân hệ số và tổng điểm mới
@@ -241,13 +244,13 @@ BEGIN
     -- Nếu đơn hàng bị chuyển trạng thái thành CANCELLED
     IF :NEW.STATUS = 'CANCELLED' AND :OLD.STATUS <> 'CANCELLED' THEN
 
-        -- Duyệt qua các món trong đơn và cộng trả lại kho
+        -- Duyệt qua các món trong đơn và cộng trả lại kho an toàn
         UPDATE PRODUCT p
-        SET p.STOCK_QUANTITY = p.STOCK_QUANTITY + (
+        SET p.STOCK_QUANTITY = p.STOCK_QUANTITY + NVL((
             SELECT od.QUANTITY
             FROM ORDER_DETAIL od
             WHERE od.PRODUCT_ID = p.PRODUCT_ID AND od.ORDER_ID = :NEW.ORDER_ID
-        )
+        ), 0)
         WHERE p.PRODUCT_ID IN (
             SELECT od.PRODUCT_ID FROM ORDER_DETAIL od WHERE od.ORDER_ID = :NEW.ORDER_ID
         );
@@ -289,7 +292,18 @@ BEFORE INSERT ON REVIEW
 FOR EACH ROW
 DECLARE
     v_count NUMBER;
+    v_status VARCHAR2(30);
 BEGIN
+    -- 1. Kiểm tra trạng thái đơn hàng
+    SELECT STATUS INTO v_status
+    FROM ORDERS
+    WHERE ORDER_ID = :NEW.ORDER_ID;
+
+    IF v_status <> 'DELIVERED' THEN
+        RAISE_APPLICATION_ERROR(-20056, 'Thao tác thất bại: Bạn chỉ có thể đánh giá sản phẩm sau khi đơn hàng đã được giao thành công!');
+    END IF;
+
+    -- 2. Kiểm tra trùng lặp đánh giá
     SELECT COUNT(*) INTO v_count
     FROM REVIEW
     WHERE USER_ID   = :NEW.USER_ID
@@ -309,99 +323,35 @@ CREATE OR REPLACE TRIGGER TRG_AUTO_DEACTIVATE_EXPIRED_COUPON
 BEFORE INSERT OR UPDATE ON COUPON
 FOR EACH ROW
 BEGIN
-    -- Nếu coupon đã hết hạn, tự động tắt IS_ACTIVE dù admin quên không set
-    IF :NEW.END_AT < SYSDATE THEN
-        :NEW.IS_ACTIVE := 0;
-    END IF;
-
-    -- Ngăn kích hoạt lại coupon đã hết hạn
+    -- 1. Ngăn kích hoạt lại coupon đã hết hạn (Báo lỗi cho admin biết)
     IF :NEW.IS_ACTIVE = 1 AND :NEW.END_AT < SYSDATE THEN
         RAISE_APPLICATION_ERROR(-20070,
             'Không thể kích hoạt mã giảm giá "' || :NEW.CODE ||
             '"! Mã này đã hết hạn từ ngày ' ||
             TO_CHAR(:NEW.END_AT, 'DD/MM/YYYY') || '.');
     END IF;
-END;
-/
---trigger 14
-CREATE OR REPLACE TRIGGER TRG_LOCK_ACCOUNT_ON_CANCEL_ABUSE
-AFTER UPDATE OF STATUS ON ORDERS
-FOR EACH ROW
-DECLARE
-    v_cancel_count   NUMBER;
-    v_account_id     NUMBER(10);
-    v_username       VARCHAR2(50);
-BEGIN
-    -- Chỉ xử lý khi đơn vừa bị hủy (không phải từ DELIVERED, vì đó là hoàn trả hàng)
-    IF :NEW.STATUS = 'CANCELLED'
-       AND :OLD.STATUS NOT IN ('DELIVERED', 'CANCELLED') THEN
 
-        -- 1. Đếm số đơn bị hủy trong 5 ngày gần nhất của user này
-        SELECT COUNT(*)
-        INTO   v_cancel_count
-        FROM   ORDERS
-        WHERE  USER_ID    = :NEW.USER_ID
-          AND  IS_DELETED = 0
-          AND  STATUS     = 'CANCELLED'
-          AND  UPDATED_AT >= SYSDATE - 5;
-
-        -- 2. Nếu vượt ngưỡng 5 đơn hủy → khóa tài khoản
-        IF v_cancel_count >= 5 THEN
-
-            -- Lấy thông tin tài khoản để khóa
-            BEGIN
-                SELECT ACCOUNT_ID, USERNAME
-                INTO   v_account_id, v_username
-                FROM   ACCOUNT
-                WHERE  USER_ID    = :NEW.USER_ID
-                  AND  IS_DELETED = 0
-                  AND  ROWNUM     = 1;
-            EXCEPTION
-                WHEN NO_DATA_FOUND THEN RETURN; -- Không có account thì bỏ qua
-            END;
-
-            -- Khóa tài khoản (STATUS = 0)
-            UPDATE ACCOUNT
-            SET    STATUS     = 0,
-                   UPDATED_AT = SYSDATE
-            WHERE  ACCOUNT_ID = v_account_id;
-
-            -- Ghi log vào bảng token: thu hồi toàn bộ phiên đăng nhập hiện tại
-            UPDATE ACCOUNT_TOKEN
-            SET    IS_REVOKED = 'Y'
-            WHERE  ACCOUNT_ID  = v_account_id
-              AND  IS_REVOKED  = 'N'
-              AND  EXPIRES_AT  >= SYSDATE;
-
-            -- Raise thông báo để hệ thống backend bắt được
-            RAISE_APPLICATION_ERROR(-20100,
-                'Tài khoản "' || v_username || '" đã bị khóa tạm thời do hủy ' ||
-                v_cancel_count || ' đơn hàng trong thời gian ngắn. ' ||
-                'Vui lòng liên hệ hỗ trợ để được mở khóa.');
-        END IF;
-
+    -- 2. Tự động tắt kích hoạt nếu coupon hết hạn tự nhiên
+    IF :NEW.END_AT < SYSDATE THEN
+        :NEW.IS_ACTIVE := 0;
     END IF;
 END;
 /
 
 -- Trigger 16: Tự động cập nhật trạng thái sản phẩm khi hết hàng --> tránh hiển thị sản phẩm
 CREATE OR REPLACE TRIGGER TRG_AUTO_DISABLE_OUT_OF_STOCK_PRODUCT
-AFTER UPDATE OF STOCK_QUANTITY ON PRODUCT
+BEFORE UPDATE OF STOCK_QUANTITY ON PRODUCT
 FOR EACH ROW
 BEGIN
-    -- Khi tồn kho về 0 → tự động ẩn sản phẩm khỏi gian hàng
+    -- Khi tồn kho về 0 → tự động ẩn sản phẩm
     IF :NEW.STOCK_QUANTITY = 0 AND :OLD.STOCK_QUANTITY > 0 THEN
-        UPDATE PRODUCT
-        SET    STATUS     = 0,
-               UPDATED_AT = SYSDATE
-        WHERE  PRODUCT_ID = :NEW.PRODUCT_ID;
+        :NEW.STATUS     := 0;
+        :NEW.UPDATED_AT := SYSDATE;
 
     -- Khi nhập kho trở lại (từ 0 lên > 0) → tự động mở bán lại
     ELSIF :NEW.STOCK_QUANTITY > 0 AND :OLD.STOCK_QUANTITY = 0 THEN
-        UPDATE PRODUCT
-        SET    STATUS     = 1,
-               UPDATED_AT = SYSDATE
-        WHERE  PRODUCT_ID = :NEW.PRODUCT_ID;
+        :NEW.STATUS     := 1;
+        :NEW.UPDATED_AT := SYSDATE;
     END IF;
 END;
 /
