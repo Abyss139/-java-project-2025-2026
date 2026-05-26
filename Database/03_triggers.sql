@@ -126,8 +126,7 @@ BEGIN
     -- Khi trạng thái thanh toán chuyển sang 'PAID'
     IF :NEW.PAYMENT_STATUS = 'PAID' AND :OLD.PAYMENT_STATUS <> 'PAID' THEN
 
-        -- KIỂM TRA: Nếu là thanh toán Online (Banking, Ví điện tử,... không phải COD)
-        -- thì mới chuyển đơn hàng sang CONFIRMED.
+        -- KIỂM TRA: Nếu là thanh toán Online thì mới chuyển đơn hàng sang CONFIRMED.
         IF UPPER(:NEW.PAYMENT_METHOD) <> 'COD' THEN
             UPDATE ORDERS
             SET STATUS = 'CONFIRMED',
@@ -231,7 +230,6 @@ BEGIN
     FROM APP_USER
     WHERE USER_ID = :NEW.USER_ID;
 
-    -- Đổi <= sang < để cho phép đặt hàng vào đúng ngày sinh nhật
     IF v_birth_date IS NOT NULL THEN
         IF TRUNC(NVL(:NEW.CREATED_AT, SYSDATE)) < TRUNC(v_birth_date) THEN
             RAISE_APPLICATION_ERROR(-20015, 'Lỗi nghiệp vụ: Ngày đặt hàng không thể diễn ra trước ngày sinh của khách hàng!');
@@ -252,9 +250,7 @@ FOR EACH ROW
 DECLARE
     v_active_order_count NUMBER;
 BEGIN
-    -- Chỉ kiểm tra khi giá thực sự thay đổi
     IF :NEW.PRICE <> :OLD.PRICE THEN
-
         -- Đếm số đơn hàng đang hoạt động có chứa sản phẩm này
         SELECT COUNT(*)
         INTO   v_active_order_count
@@ -302,10 +298,9 @@ BEGIN
        OR UPPER(v_user_name) LIKE '%KHÁCH VÃNG LAI%'
        OR UPPER(v_user_name) LIKE '%KHÁCH LẺ%'
     THEN
-        RETURN; -- Thoát trigger sớm, không chặn giao dịch tại quầy
+        RETURN;
     END IF;
 
-    -- 3. Áp dụng cơ chế đếm số đơn hàng chống spam đối với khách mua online thông thường
     SELECT COUNT(*)
     INTO   v_order_count_10min
     FROM   ORDERS
@@ -327,7 +322,6 @@ CREATE OR REPLACE TRIGGER TRG_RESTORE_STOCK_ON_CANCEL
 AFTER UPDATE OF STATUS ON ORDERS
 FOR EACH ROW
 BEGIN
-    -- Nếu đơn hàng bị chuyển trạng thái thành CANCELLED
     IF :NEW.STATUS = 'CANCELLED' AND :OLD.STATUS <> 'CANCELLED' THEN
 
         -- Duyệt qua các món trong đơn và cộng trả lại kho an toàn
@@ -351,13 +345,11 @@ FOR EACH ROW
 DECLARE
     v_stock NUMBER;
 BEGIN
-    -- 1. Khóa dòng và lấy số lượng tồn kho mới nhất
     SELECT STOCK_QUANTITY INTO v_stock
     FROM PRODUCT
     WHERE PRODUCT_ID = :NEW.PRODUCT_ID
     FOR UPDATE;
 
-    -- 2. Kiểm tra tồn kho
     IF v_stock < :NEW.QUANTITY THEN
         RAISE_APPLICATION_ERROR(-20011,
             'Lỗi: Sản phẩm ID ' || :NEW.PRODUCT_ID ||
@@ -365,7 +357,6 @@ BEGIN
             ', Hiện có: ' || v_stock || ').');
     END IF;
 
-    -- 3. Trực tiếp cập nhật trừ kho ngay tại đây
     UPDATE PRODUCT
     SET STOCK_QUANTITY = STOCK_QUANTITY - :NEW.QUANTITY
     WHERE PRODUCT_ID = :NEW.PRODUCT_ID;
@@ -380,7 +371,6 @@ DECLARE
     v_count NUMBER;
     v_status VARCHAR2(30);
 BEGIN
-    -- 1. Kiểm tra trạng thái đơn hàng
     SELECT STATUS INTO v_status
     FROM ORDERS
     WHERE ORDER_ID = :NEW.ORDER_ID;
@@ -389,7 +379,6 @@ BEGIN
         RAISE_APPLICATION_ERROR(-20056, 'Thao tác thất bại: Bạn chỉ có thể đánh giá sản phẩm sau khi đơn hàng đã được giao thành công!');
     END IF;
 
-    -- 2. Kiểm tra trùng lặp đánh giá
     SELECT COUNT(*) INTO v_count
     FROM REVIEW
     WHERE USER_ID   = :NEW.USER_ID
@@ -409,7 +398,6 @@ CREATE OR REPLACE TRIGGER TRG_AUTO_DEACTIVATE_EXPIRED_COUPON
 BEFORE INSERT OR UPDATE ON COUPON
 FOR EACH ROW
 BEGIN
-    -- 1. Ngăn kích hoạt lại coupon đã hết hạn (Báo lỗi cho admin biết)
     IF :NEW.IS_ACTIVE = 1 AND :NEW.END_AT < SYSDATE THEN
         RAISE_APPLICATION_ERROR(-20070,
             'Không thể kích hoạt mã giảm giá "' || :NEW.CODE ||
@@ -417,7 +405,6 @@ BEGIN
             TO_CHAR(:NEW.END_AT, 'DD/MM/YYYY') || '.');
     END IF;
 
-    -- 2. Tự động tắt kích hoạt nếu coupon hết hạn tự nhiên
     IF :NEW.END_AT < SYSDATE THEN
         :NEW.IS_ACTIVE := 0;
     END IF;
