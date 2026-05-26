@@ -284,26 +284,30 @@ BEGIN
 END;
 /
 --trigger 11
-CREATE OR REPLACE TRIGGER TRG_RESTORE_STOCK_ON_CANCEL
-AFTER UPDATE OF STATUS ON ORDERS
+CREATE OR REPLACE TRIGGER TRG_CHECK_STOCK_BEFORE_ORDER
+BEFORE INSERT ON ORDER_DETAIL
 FOR EACH ROW
+DECLARE
+    v_stock NUMBER;
 BEGIN
-    -- Chỉ hoàn kho khi trạng thái đơn hàng chuyển thành CANCELLED
-    IF :NEW.STATUS = 'CANCELLED' AND :OLD.STATUS <> 'CANCELLED' THEN
+    -- 1. Khóa dòng và lấy số lượng tồn kho mới nhất
+    SELECT STOCK_QUANTITY INTO v_stock
+    FROM PRODUCT
+    WHERE PRODUCT_ID = :NEW.PRODUCT_ID
+    FOR UPDATE;
 
-        -- Dùng vòng lặp cập nhật từng sản phẩm trong đơn để tối ưu hiệu năng và an toàn đồng thời
-        FOR item IN (
-            SELECT PRODUCT_ID, QUANTITY
-            FROM ORDER_DETAIL
-            WHERE ORDER_ID = :NEW.ORDER_ID
-        ) LOOP
-            UPDATE PRODUCT
-            SET STOCK_QUANTITY = STOCK_QUANTITY + item.QUANTITY,
-                UPDATED_AT = SYSDATE
-            WHERE PRODUCT_ID = item.PRODUCT_ID;
-        END LOOP;
-
+    -- 2. Kiểm tra tồn kho
+    IF v_stock < :NEW.QUANTITY THEN
+        RAISE_APPLICATION_ERROR(-20011,
+            'Lỗi: Sản phẩm ID ' || :NEW.PRODUCT_ID ||
+            ' không đủ tồn kho (Yêu cầu: ' || :NEW.QUANTITY ||
+            ', Hiện có: ' || v_stock || ').');
     END IF;
+
+    -- 3. Trực tiếp cập nhật trừ kho ngay tại đây
+    UPDATE PRODUCT
+    SET STOCK_QUANTITY = STOCK_QUANTITY - :NEW.QUANTITY
+    WHERE PRODUCT_ID = :NEW.PRODUCT_ID;
 END;
 /
 

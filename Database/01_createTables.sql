@@ -248,27 +248,7 @@ CREATE TABLE LOYALTY_POINT (
     UPDATED_AT   DATE DEFAULT SYSDATE
 );
 
---INSERT DỮ LIỆU
-INSERT INTO FUNCTION (NAME_FUNCTION) VALUES ('Trang chủ');
-INSERT INTO FUNCTION (NAME_FUNCTION) VALUES ('Bán hàng tại quầy');
-INSERT INTO FUNCTION (NAME_FUNCTION) VALUES ('Quản lý Sản phẩm');
-INSERT INTO FUNCTION (NAME_FUNCTION) VALUES ('Quản lý Khách hàng');
-INSERT INTO FUNCTION (NAME_FUNCTION) VALUES ('Quản lý Đơn Hàng');
-INSERT INTO FUNCTION (NAME_FUNCTION) VALUES ('Quản lý Khuyến Mãi');
-INSERT INTO FUNCTION (NAME_FUNCTION) VALUES ('Quản lý Nhân viên');
-INSERT INTO FUNCTION (NAME_FUNCTION) VALUES ('Quản lý Phân quyền');
-INSERT INTO FUNCTION (NAME_FUNCTION) VALUES ('Thống kê');
-INSERT INTO FUNCTION (NAME_FUNCTION) VALUES ('Doanh thu');
-commit;
---Category
-INSERT INTO CATEGORY (NAME) VALUES (N'Laptop');
-INSERT INTO CATEGORY (NAME) VALUES (N'Điện thoại');
-INSERT INTO CATEGORY (NAME) VALUES (N'Tai nghe');
-INSERT INTO CATEGORY (NAME) VALUES (N'Màn hình');
-INSERT INTO CATEGORY (NAME) VALUES (N'Đồng hồ thông minh');
-INSERT INTO CATEGORY (NAME) VALUES (N'Máy chơi game');
-INSERT INTO CATEGORY (NAME) VALUES (N'Phụ kiện');
-commit;
+
 
 
 --UNIQUE INDEX dành cho is_deleted
@@ -298,14 +278,6 @@ VALUES (
     0                             -- IS_DELETED: 0 = Chưa xóa
 );
 
-INSERT INTO APP_USER (FULL_NAME, PHONE_NUMBER, EMAIL, ADDRESS, BIRTH, GENDER, USER_TYPE)
-VALUES ('Super Administrator', '0987654321', 'admin@system.com', 'Hồ Chí Minh, Việt Nam', TO_DATE('1995-01-01', 'YYYY-MM-DD'), 'Nam', 'ADMIN');
-
--- Bước 2: Tạo tài khoản đăng nhập (Giả định USER_ID vừa sinh ra là 1)
--- Mật khẩu mặc định trong ví dụ này đang để text thô là 'Admin@123', thực tế bạn nên hash chuỗi này trước khi insert
-INSERT INTO ACCOUNT (USER_ID, USERNAME, PASSWORD_HASH, STATUS)
-VALUES (1, 'superadmin', 'Admin@123', 1);
-
 -- Bước 3: Tạo Nhóm Quyền
 INSERT INTO ROLE_GROUP (NAME_ROLE_GROUP) VALUES ('Super Admin Group');
 
@@ -334,11 +306,9 @@ INSERT INTO ROLE_GROUP_ASSIGN_ROLE (ROLE_GROUP_ID, ROLE_ID) VALUES (1, 9);
 INSERT INTO ROLE_GROUP_ASSIGN_ROLE (ROLE_GROUP_ID, ROLE_ID) VALUES (1, 10);
 
 -- Bước 6: Gán tài khoản vào nhóm quyền thay số 25 bằng ID của account
-INSERT INTO ACCOUNT_ASSIGN_ROLE_GROUP (ACCOUNT_ID, ROLE_GROUP_ID) VALUES (25, 1);
+INSERT INTO ACCOUNT_ASSIGN_ROLE_GROUP (ACCOUNT_ID, ROLE_GROUP_ID) VALUES (3, 1);
 
 COMMIT;
-
-
 
 
 

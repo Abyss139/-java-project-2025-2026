@@ -8,6 +8,7 @@
     <file url="file://$PROJECT_DIR$/Database/02_constraints_FK.sql" dialect="Oracle" />
     <file url="file://$PROJECT_DIR$/Database/03_triggers.sql" dialect="Oracle" />
     <file url="file://$PROJECT_DIR$/Database/04_function and procedure.sql" dialect="Oracle" />
+    <file url="file://$PROJECT_DIR$/Database/test_data.sql" dialect="Oracle" />
     <file url="file://$USER_HOME$/Downloads/DB_StudentManagement.sql" dialect="Oracle" />
     <file url="file://$USER_HOME$/OneDrive/Desktop/Assignment_24520684.sql" dialect="Oracle" />
     <file url="PROJECT" dialect="Oracle" />
