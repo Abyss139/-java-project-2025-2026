@@ -30,7 +30,6 @@ public class TaiKhoanAdminDialog extends javax.swing.JDialog {
     public TaiKhoanAdminDialog(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-        Util.ModernUIStyler.styleDialog(this);
     }
 
     public void setAddMode() {

@@ -1,13 +1,7 @@
 package config;
 
 /**
- * Lớp cấu hình cho dịch vụ Google Gemini AI.
  *
- * HƯỚNG DẪN LẤY API KEY MIỄN PHÍ TRONG 1 PHÚT: 1. Truy cập trang web:
- * https://aistudio.google.com/ 2. Đăng nhập bằng tài khoản Gmail/Google của
- * bạn. 3. Nhấp vào nút "Get API Key" ở góc trên bên trái. 4. Nhấp tiếp vào
- * "Create API Key" -> Chọn dự án mặc định và tạo key. 5. Copy chuỗi khóa vừa
- * tạo và dán thay thế cho chuỗi "YOUR_GEMINI_API_KEY" bên dưới.
  *
  * @author HUY0406
  */

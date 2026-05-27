@@ -381,11 +381,11 @@ public class panelDonhang extends javax.swing.JPanel {
         }
 
         cbxDonhang.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
-        cbxDonhang.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "PENDING", "CONFIRMED", "PROCESSING", "SHIPPING", "DELIVERED", "CANCELLED" }));
+        cbxDonhang.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Chờ xử lý", "Đã xác nhận", "Đang chuẩn bị", "Đang giao hàng", "Đã giao", "Đã hủy" }));
         cbxDonhang.addActionListener(this::cbxDonhangActionPerformed);
 
         cbxThanhtoan.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
-        cbxThanhtoan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "SUCCESS", "FAILED", "PENDING", "REFUNDED" }));
+        cbxThanhtoan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Thành công", "Thất bại", "Chờ thanh toán", "Đã hoàn tiền" }));
         cbxThanhtoan.addActionListener(this::cbxThanhtoanActionPerformed);
 
         btnExcel.setBackground(new java.awt.Color(0, 204, 51));

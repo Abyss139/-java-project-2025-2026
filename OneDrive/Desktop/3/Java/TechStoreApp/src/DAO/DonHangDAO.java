@@ -59,7 +59,11 @@ public class DonHangDAO {
             sql.append("AND o.STATUS = ? ");
         }
         if (!payment.equals("All")) {
-            sql.append("AND NVL(p.PAYMENT_STATUS, 'PENDING') = ? ");
+            if ("PAID_OR_SUCCESS".equals(payment)) {
+                sql.append("AND NVL(p.PAYMENT_STATUS, 'PENDING') IN ('PAID', 'SUCCESS') ");
+            } else {
+                sql.append("AND NVL(p.PAYMENT_STATUS, 'PENDING') = ? ");
+            }
         }
 
         sql.append("ORDER BY o.CREATED_AT DESC");
@@ -75,20 +79,19 @@ public class DonHangDAO {
             if (!status.equals("All")) {
                 ps.setString(idx++, status);
             }
-            if (!payment.equals("All")) {
+            if (!payment.equals("All") && !"PAID_OR_SUCCESS".equals(payment)) {
                 ps.setString(idx++, payment);
             }
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    // Dùng index 4 (cột o.TOTAL) thay vì "TOTAL_AMOUNT" để tránh lỗi SQL
                     String tongTienStr = String.format("%,.0f VNĐ", rs.getDouble(4));
                     
                     list.add(new Object[]{
                         "ORD" + rs.getString(1),
                         rs.getString(2),
                         rs.getDate(3),
-                        tongTienStr, // Đưa chuỗi VNĐ vào
+                        tongTienStr,
                         rs.getString(5),
                         rs.getString(6), // PAYMENT_STATUS
                         rs.getString(7)  // PAYMENT_METHOD
@@ -152,6 +155,7 @@ public class DonHangDAO {
             }
         }
     }
+
     // Lấy thông tin khách hàng và tổng tiền của 1 đơn hàng cụ thể
     public Object[] getOrderInfoForDialog(int orderId) {
         Object[] info = null;
@@ -259,7 +263,11 @@ public class DonHangDAO {
             sql.append("AND o.STATUS = ? ");
         }
         if (!payment.equals("All")) {
-            sql.append("AND NVL(p.PAYMENT_STATUS, 'PENDING') = ? ");
+            if ("PAID_OR_SUCCESS".equals(payment)) {
+                sql.append("AND NVL(p.PAYMENT_STATUS, 'PENDING') IN ('PAID', 'SUCCESS') ");
+            } else {
+                sql.append("AND NVL(p.PAYMENT_STATUS, 'PENDING') = ? ");
+            }
         }
 
         sql.append("ORDER BY o.CREATED_AT DESC, o.ORDER_ID DESC");
@@ -275,7 +283,7 @@ public class DonHangDAO {
             if (!status.equals("All")) {
                 ps.setString(idx++, status);
             }
-            if (!payment.equals("All")) {
+            if (!payment.equals("All") && !"PAID_OR_SUCCESS".equals(payment)) {
                 ps.setString(idx++, payment);
             }
 

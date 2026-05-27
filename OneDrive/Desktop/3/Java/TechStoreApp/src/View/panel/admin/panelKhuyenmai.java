@@ -463,7 +463,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         }
 
         cbxKhuyenmai.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        cbxKhuyenmai.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "ACTIVE", "CANCELLED", "EXPIRED", "UPCOMING" }));
+        cbxKhuyenmai.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Đang hoạt động", "Đã hủy", "Đã hết hạn", "Sắp diễn ra" }));
         cbxKhuyenmai.addActionListener(this::cbxKhuyenmaiActionPerformed);
 
         btnAdd.setBackground(new java.awt.Color(0, 51, 204));
@@ -622,7 +622,7 @@ public class panelKhuyenmai extends javax.swing.JPanel {
         }
 
         cbxKhuyenmai1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        cbxKhuyenmai1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "ACTIVE", "CANCELLED", "EXPIRED", "UPCOMING" }));
+        cbxKhuyenmai1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Đang hoạt động", "Đã hủy", "Đã hết hạn", "Sắp diễn ra" }));
         cbxKhuyenmai1.addActionListener(this::cbxKhuyenmai1ActionPerformed);
 
         btnAddPro.setBackground(new java.awt.Color(0, 51, 204));

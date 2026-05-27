@@ -299,7 +299,7 @@ public class DonHangController {
     private String translatePaymentStatusViToEn(String statusVi) {
         if (statusVi == null) return "All";
         switch (statusVi) {
-            case "Thành công": return "SUCCESS";
+            case "Thành công": return "PAID_OR_SUCCESS";
             case "Thất bại": return "FAILED";
             case "Chờ thanh toán": return "PENDING";
             case "Đã hoàn tiền": return "REFUNDED";
