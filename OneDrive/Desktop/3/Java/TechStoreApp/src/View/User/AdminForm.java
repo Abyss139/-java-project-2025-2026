@@ -44,7 +44,7 @@ public class AdminForm extends javax.swing.JFrame {
 
         // Cấu hình thanh Menu phong cách hiện đại với tông màu cam thương hiệu
         Menu.setBackground(Color.WHITE);
-        title.setText("SMARTHUB"); // Đổi tên thành SMARTHUB theo ảnh tham khảo
+        title.setText("SMARTHUB"); // Đổi tên thành SMARTHUB 
         title.setForeground(new Color(255, 102, 0)); // Chữ SMARTHUB màu cam
         Title2.setForeground(new Color(15, 23, 42)); // Chữ Quản lý màu slate tối
         jPanel3.setBackground(new Color(241, 245, 249)); // Đường phân cách màu xám nhạt

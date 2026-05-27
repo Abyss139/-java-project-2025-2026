@@ -263,19 +263,19 @@
                               <Component id="btnHuyGiaoDich" alignment="0" max="32767" attributes="0"/>
                               <Group type="102" alignment="0" attributes="0">
                                   <Group type="103" groupAlignment="1" max="-2" attributes="0">
-                                      <Component id="lblTongKhuyenMai" max="32767" attributes="0"/>
+                                      <Component id="lblTongKhuyenMai1" max="32767" attributes="0"/>
                                       <Component id="lblTienHang" pref="118" max="32767" attributes="0"/>
                                   </Group>
                                   <EmptySpace min="95" max="32767" attributes="0"/>
                                   <Group type="103" groupAlignment="0" attributes="0">
                                       <Component id="lblTongTienHang" alignment="1" min="-2" max="-2" attributes="0"/>
-                                      <Component id="lblGiamGia" alignment="1" min="-2" max="-2" attributes="0"/>
+                                      <Component id="lblTongKhuyenMai" alignment="1" min="-2" max="-2" attributes="0"/>
                                   </Group>
                               </Group>
                               <Group type="102" alignment="1" attributes="0">
-                                  <Component id="lblTongThanhToan" min="-2" max="-2" attributes="0"/>
+                                  <Component id="lblTongThanhToan1" min="-2" max="-2" attributes="0"/>
                                   <EmptySpace max="32767" attributes="0"/>
-                                  <Component id="lblTongTienQR" min="-2" pref="186" max="-2" attributes="0"/>
+                                  <Component id="lblTongThanhToan" min="-2" pref="186" max="-2" attributes="0"/>
                               </Group>
                               <Component id="btnThanhToanTC" alignment="0" max="32767" attributes="0"/>
                           </Group>
@@ -298,13 +298,13 @@
                   </Group>
                   <EmptySpace type="unrelated" max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="3" attributes="0">
+                      <Component id="lblTongKhuyenMai1" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="lblTongKhuyenMai" alignment="3" min="-2" max="-2" attributes="0"/>
-                      <Component id="lblGiamGia" alignment="3" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace type="unrelated" max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="3" attributes="0">
+                      <Component id="lblTongThanhToan1" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="lblTongThanhToan" alignment="3" min="-2" max="-2" attributes="0"/>
-                      <Component id="lblTongTienQR" alignment="3" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace type="unrelated" max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="3" attributes="0">
@@ -346,7 +346,7 @@
             <Property name="text" type="java.lang.String" value="99999999999999999 &#x111;"/>
           </Properties>
         </Component>
-        <Component class="javax.swing.JLabel" name="lblTongKhuyenMai">
+        <Component class="javax.swing.JLabel" name="lblTongKhuyenMai1">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="14" style="0"/>
@@ -354,7 +354,7 @@
             <Property name="text" type="java.lang.String" value="T&#x1ed5;ng khuy&#x1ebf;n m&#xe3;i:"/>
           </Properties>
         </Component>
-        <Component class="javax.swing.JLabel" name="lblGiamGia">
+        <Component class="javax.swing.JLabel" name="lblTongKhuyenMai">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="14" style="0"/>
@@ -363,7 +363,7 @@
             <Property name="text" type="java.lang.String" value="99999999999999999 &#x111;"/>
           </Properties>
         </Component>
-        <Component class="javax.swing.JLabel" name="lblTongThanhToan">
+        <Component class="javax.swing.JLabel" name="lblTongThanhToan1">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="18" style="1"/>
@@ -371,7 +371,7 @@
             <Property name="text" type="java.lang.String" value="T&#x1ed5;ng thanh to&#xe1;n:"/>
           </Properties>
         </Component>
-        <Component class="javax.swing.JLabel" name="lblTongTienQR">
+        <Component class="javax.swing.JLabel" name="lblTongThanhToan">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="18" style="0"/>

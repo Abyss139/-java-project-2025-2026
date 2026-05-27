@@ -75,8 +75,8 @@ public class ThanhToanDialog extends javax.swing.JDialog {
 
         // Đổ dữ liệu thực tế lên giao diện (Thay thế đống số 999999... mẫu của bạn)
         lblTongTienHang.setText(String.format("%,.0f đ", tongTienHangGoc));
-        lblTongKhuyenMai.setText(String.format("%,.0f đ", khuyenMai));
-        lblTongThanhToan.setText(String.format("%,.0f đ", thanhToan));
+        lblTongKhuyenMai1.setText(String.format("%,.0f đ", khuyenMai));
+        lblTongThanhToan1.setText(String.format("%,.0f đ", thanhToan));
 
         // Tính điểm thưởng gợi ý dựa trên số tiền thực trả (100k = 1 điểm)
         int diemThuongDuKien = (int) Math.floor(thanhToan / 100000);
@@ -107,10 +107,10 @@ public class ThanhToanDialog extends javax.swing.JDialog {
         jLabel10 = new javax.swing.JLabel();
         lblTienHang = new javax.swing.JLabel();
         lblTongTienHang = new javax.swing.JLabel();
+        lblTongKhuyenMai1 = new javax.swing.JLabel();
         lblTongKhuyenMai = new javax.swing.JLabel();
-        lblGiamGia = new javax.swing.JLabel();
+        lblTongThanhToan1 = new javax.swing.JLabel();
         lblTongThanhToan = new javax.swing.JLabel();
-        lblTongTienQR = new javax.swing.JLabel();
         btnHuyGiaoDich = new Custom_Component.MyButton();
         roundPanel4 = new Custom_Component.RoundPanel();
         jLabel9 = new javax.swing.JLabel();
@@ -249,19 +249,19 @@ public class ThanhToanDialog extends javax.swing.JDialog {
         lblTongTienHang.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         lblTongTienHang.setText("99999999999999999 đ");
 
+        lblTongKhuyenMai1.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblTongKhuyenMai1.setText("Tổng khuyến mãi:");
+
         lblTongKhuyenMai.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        lblTongKhuyenMai.setText("Tổng khuyến mãi:");
+        lblTongKhuyenMai.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblTongKhuyenMai.setText("99999999999999999 đ");
 
-        lblGiamGia.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        lblGiamGia.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        lblGiamGia.setText("99999999999999999 đ");
+        lblTongThanhToan1.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        lblTongThanhToan1.setText("Tổng thanh toán:");
 
-        lblTongThanhToan.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        lblTongThanhToan.setText("Tổng thanh toán:");
-
-        lblTongTienQR.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblTongTienQR.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        lblTongTienQR.setText("99999999999 đ");
+        lblTongThanhToan.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        lblTongThanhToan.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblTongThanhToan.setText("99999999999 đ");
 
         btnHuyGiaoDich.setBackground(new java.awt.Color(231, 76, 60));
         btnHuyGiaoDich.setForeground(new java.awt.Color(255, 255, 255));
@@ -355,16 +355,16 @@ public class ThanhToanDialog extends javax.swing.JDialog {
                             .addComponent(btnHuyGiaoDich, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addGroup(javax.swing.GroupLayout.Alignment.LEADING, roundPanel2Layout.createSequentialGroup()
                                 .addGroup(roundPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                    .addComponent(lblTongKhuyenMai, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(lblTongKhuyenMai1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addComponent(lblTienHang, javax.swing.GroupLayout.DEFAULT_SIZE, 118, Short.MAX_VALUE))
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addGroup(roundPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(lblTongTienHang, javax.swing.GroupLayout.Alignment.TRAILING)
-                                    .addComponent(lblGiamGia, javax.swing.GroupLayout.Alignment.TRAILING)))
+                                    .addComponent(lblTongKhuyenMai, javax.swing.GroupLayout.Alignment.TRAILING)))
                             .addGroup(roundPanel2Layout.createSequentialGroup()
-                                .addComponent(lblTongThanhToan)
+                                .addComponent(lblTongThanhToan1)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(lblTongTienQR, javax.swing.GroupLayout.PREFERRED_SIZE, 186, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(lblTongThanhToan, javax.swing.GroupLayout.PREFERRED_SIZE, 186, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addComponent(btnThanhToanTC, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                         .addGap(18, 18, 18))))
         );
@@ -380,12 +380,12 @@ public class ThanhToanDialog extends javax.swing.JDialog {
                     .addComponent(lblTongTienHang, javax.swing.GroupLayout.Alignment.TRAILING))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(roundPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblTongKhuyenMai)
-                    .addComponent(lblGiamGia))
+                    .addComponent(lblTongKhuyenMai1)
+                    .addComponent(lblTongKhuyenMai))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(roundPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblTongThanhToan)
-                    .addComponent(lblTongTienQR))
+                    .addComponent(lblTongThanhToan1)
+                    .addComponent(lblTongThanhToan))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(roundPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lbltenGG1)
@@ -433,7 +433,7 @@ public class ThanhToanDialog extends javax.swing.JDialog {
 
                 orderDAO.updateOrderStatus(this.currentOrderId, "CANCELLED");
 
-                JOptionPane.showMessageDialog(this, "Đã hủy giao dịch thành công. Các món hàng vẫn được giữ lại trong giỏ hàng của bạn.");
+                JOptionPane.showMessageDialog(this, "Đã hủy giao dịch thành công");
 
                 // 3. Đóng màn hình QR hiện tại
                 this.dispose();
@@ -470,7 +470,7 @@ public class ThanhToanDialog extends javax.swing.JDialog {
             try {
                 java.sql.Connection conn = config.ConnectionOracle.getOracleConnection();
                 String sql = "SELECT u.EMAIL, u.FULL_NAME FROM ORDERS o "
-                           + "JOIN APP_USER u ON o.USER_ID = u.USER_ID WHERE o.ORDER_ID = ?";
+                        + "JOIN APP_USER u ON o.USER_ID = u.USER_ID WHERE o.ORDER_ID = ?";
                 java.sql.PreparedStatement ps = conn.prepareStatement(sql);
                 ps.setInt(1, orderId);
                 java.sql.ResultSet rs = ps.executeQuery();
@@ -556,13 +556,13 @@ public class ThanhToanDialog extends javax.swing.JDialog {
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JLabel lblDiemThuongNhan;
-    private javax.swing.JLabel lblGiamGia;
     private javax.swing.JLabel lblTienHang;
     private javax.swing.JLabel lblTime;
     private javax.swing.JLabel lblTongKhuyenMai;
+    private javax.swing.JLabel lblTongKhuyenMai1;
     private javax.swing.JLabel lblTongThanhToan;
+    private javax.swing.JLabel lblTongThanhToan1;
     private javax.swing.JLabel lblTongTienHang;
-    private javax.swing.JLabel lblTongTienQR;
     private javax.swing.JLabel lbltenGG1;
     private Custom_Component.RoundPanel roundPanel1;
     private Custom_Component.RoundPanel roundPanel2;
