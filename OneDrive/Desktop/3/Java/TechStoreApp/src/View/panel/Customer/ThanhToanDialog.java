@@ -75,8 +75,8 @@ public class ThanhToanDialog extends javax.swing.JDialog {
 
         // Đổ dữ liệu thực tế lên giao diện (Thay thế đống số 999999... mẫu của bạn)
         lblTongTienHang.setText(String.format("%,.0f đ", tongTienHangGoc));
-        lblTongKhuyenMai1.setText(String.format("%,.0f đ", khuyenMai));
-        lblTongThanhToan1.setText(String.format("%,.0f đ", thanhToan));
+        lblTongKhuyenMai.setText(String.format("%,.0f đ", khuyenMai));
+        lblTongThanhToan.setText(String.format("%,.0f đ", thanhToan));
 
         // Tính điểm thưởng gợi ý dựa trên số tiền thực trả (100k = 1 điểm)
         int diemThuongDuKien = (int) Math.floor(thanhToan / 100000);
