@@ -64,6 +64,149 @@ public class CustomerForm extends javax.swing.JFrame {
             updateCartBadge();
         });
 
+        // Listener cho nút "Mua ngay" ở banner - Cuộn xuống xem sản phẩm
+        myButton4.addActionListener(e -> {
+            javax.swing.SwingUtilities.invokeLater(() -> {
+                int y = pnlProductGrid.getY();
+                scrollPaneMain.getViewport().setViewPosition(new java.awt.Point(0, y));
+            });
+        });
+
+        // Listener cho nút "Xem khuyến mãi" ở banner - Hiện danh sách chương trình khuyến mãi hoạt động
+        myButton5.addActionListener(e -> {
+            try {
+                Service.KhuyenMaiService kmService = new Service.KhuyenMaiService();
+                List<Object[]> activePromotions = kmService.searchPro("", "ACTIVE");
+
+                if (activePromotions == null || activePromotions.isEmpty()) {
+                    javax.swing.JOptionPane.showMessageDialog(this, 
+                        "Hiện tại cửa hàng chưa có chương trình khuyến mãi nào đang diễn ra. Xin quý khách vui lòng quay lại sau!", 
+                        "Thông báo", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                    return;
+                }
+
+                java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("dd/MM/yyyy");
+
+                // Nếu chỉ có duy nhất 1 chương trình đang diễn ra, hiển thị trực tiếp chi tiết
+                if (activePromotions.size() == 1) {
+                    Object[] promo = activePromotions.get(0);
+                    String proCode = promo[0].toString();
+                    String tenCT = promo[1].toString();
+                    String ngayBatDau = (promo[2] instanceof java.util.Date) ? df.format((java.util.Date) promo[2]) : promo[2].toString();
+                    String ngayKetThuc = (promo[3] instanceof java.util.Date) ? df.format((java.util.Date) promo[3]) : promo[3].toString();
+                    int promoId = Integer.parseInt(proCode.replace("PRO", ""));
+
+                    List<Object[]> danhSachSP = kmService.getProductsInPromotion(promoId);
+
+                    View.dialog.ChiTietCtrinhKMDialog dialog = new View.dialog.ChiTietCtrinhKMDialog(this, true);
+                    dialog.fillData(tenCT, ngayBatDau, ngayKetThuc, danhSachSP);
+                    dialog.setLocationRelativeTo(this);
+                    dialog.setVisible(true);
+                } else {
+                    // Nếu có nhiều chương trình, hiển thị danh sách để lựa chọn
+                    javax.swing.JDialog listDialog = new javax.swing.JDialog(this, "Danh Sách Chương Trình Khuyến Mãi", true);
+                    listDialog.setSize(700, 450);
+                    listDialog.setLayout(new java.awt.BorderLayout(10, 10));
+
+                    // Panel tiêu đề
+                    javax.swing.JPanel pnlHeaderKM = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER));
+                    pnlHeaderKM.setBackground(new java.awt.Color(255, 102, 0));
+                    javax.swing.JLabel lblHeaderKM = new javax.swing.JLabel("CHƯƠNG TRÌNH KHUYẾN MÃI ĐANG DIỄN RA");
+                    lblHeaderKM.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 18));
+                    lblHeaderKM.setForeground(java.awt.Color.WHITE);
+                    pnlHeaderKM.add(lblHeaderKM);
+                    listDialog.add(pnlHeaderKM, java.awt.BorderLayout.NORTH);
+
+                    // Bảng dữ liệu
+                    String[] columns = {"Mã CT", "Tên Chương Trình", "Ngày Bắt Đầu", "Ngày Kết Thúc"};
+                    javax.swing.table.DefaultTableModel model = new javax.swing.table.DefaultTableModel(columns, 0) {
+                        @Override
+                        public boolean isCellEditable(int row, int column) {
+                            return false;
+                        }
+                    };
+
+                    for (Object[] row : activePromotions) {
+                        String startStr = (row[2] instanceof java.util.Date) ? df.format((java.util.Date) row[2]) : row[2].toString();
+                        String endStr = (row[3] instanceof java.util.Date) ? df.format((java.util.Date) row[3]) : row[3].toString();
+                        model.addRow(new Object[]{
+                            row[0],
+                            row[1],
+                            startStr,
+                            endStr
+                        });
+                    }
+
+                    javax.swing.JTable table = new javax.swing.JTable(model);
+                    table.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 14));
+                    table.setRowHeight(30);
+                    table.getTableHeader().setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 14));
+                    table.getTableHeader().setReorderingAllowed(false);
+
+                    javax.swing.JScrollPane scrollPane = new javax.swing.JScrollPane(table);
+                    listDialog.add(scrollPane, java.awt.BorderLayout.CENTER);
+
+                    // Panel nút bấm
+                    javax.swing.JPanel pnlButtons = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 15, 10));
+                    javax.swing.JButton btnView = new javax.swing.JButton("Xem Chi Tiết Sản Phẩm");
+                    javax.swing.JButton btnClose = new javax.swing.JButton("Đóng");
+                    btnView.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
+                    btnClose.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
+
+                    pnlButtons.add(btnView);
+                    pnlButtons.add(btnClose);
+                    listDialog.add(pnlButtons, java.awt.BorderLayout.SOUTH);
+
+                    Util.ModernUIStyler.styleDialog(listDialog);
+
+                    // Xử lý sự kiện
+                    btnClose.addActionListener(evt -> listDialog.dispose());
+
+                    Runnable openDetailAction = () -> {
+                        int selectedRow = table.getSelectedRow();
+                        if (selectedRow == -1) {
+                            javax.swing.JOptionPane.showMessageDialog(listDialog, 
+                                "Vui lòng chọn một chương trình khuyến mãi trên bảng để xem!", 
+                                "Thông báo", javax.swing.JOptionPane.WARNING_MESSAGE);
+                            return;
+                        }
+
+                        String proCode = table.getValueAt(selectedRow, 0).toString();
+                        String tenCT = table.getValueAt(selectedRow, 1).toString();
+                        String startStr = table.getValueAt(selectedRow, 2).toString();
+                        String endStr = table.getValueAt(selectedRow, 3).toString();
+                        int promoId = Integer.parseInt(proCode.replace("PRO", ""));
+
+                        List<Object[]> danhSachSP = kmService.getProductsInPromotion(promoId);
+
+                        View.dialog.ChiTietCtrinhKMDialog detailDialog = new View.dialog.ChiTietCtrinhKMDialog(this, true);
+                        detailDialog.fillData(tenCT, startStr, endStr, danhSachSP);
+                        detailDialog.setLocationRelativeTo(listDialog);
+                        detailDialog.setVisible(true);
+                    };
+
+                    btnView.addActionListener(evt -> openDetailAction.run());
+
+                    table.addMouseListener(new java.awt.event.MouseAdapter() {
+                        @Override
+                        public void mouseClicked(java.awt.event.MouseEvent evt) {
+                            if (evt.getClickCount() == 2) {
+                                openDetailAction.run();
+                            }
+                        }
+                    });
+
+                    listDialog.setLocationRelativeTo(this);
+                    listDialog.setVisible(true);
+                }
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                javax.swing.JOptionPane.showMessageDialog(this, 
+                    "Có lỗi xảy ra khi truy vấn dữ liệu khuyến mãi: " + ex.getMessage(), 
+                    "Lỗi hệ thống", javax.swing.JOptionPane.ERROR_MESSAGE);
+            }
+        });
+
     }
 
     public void loadDanhSachSanPham(int categoryId) {
@@ -78,7 +221,7 @@ public class CustomerForm extends javax.swing.JFrame {
         }
 
         // 2. Setup khung lưới tàng hình WrapLayout và dọn dẹp thẻ cũ
-        pnlGrid.setLayout(new WrapLayout(FlowLayout.LEFT, 20, 20));
+        pnlGrid.setLayout(new WrapLayout(FlowLayout.CENTER, 20, 20));
         pnlGrid.removeAll();
 
         // 3. Đúc thẻ, bơm dữ liệu và ném vào lưới
@@ -104,7 +247,7 @@ public class CustomerForm extends javax.swing.JFrame {
         ProductDAO dao = new ProductDAO();
         List<ProductModel> dsSanPham = dao.searchProducts(keyword.trim());
 
-        pnlGrid.setLayout(new WrapLayout(FlowLayout.LEFT, 20, 20));
+        pnlGrid.setLayout(new WrapLayout(FlowLayout.CENTER, 20, 20));
         pnlGrid.removeAll();
 
         for (ProductModel sp : dsSanPham) {
