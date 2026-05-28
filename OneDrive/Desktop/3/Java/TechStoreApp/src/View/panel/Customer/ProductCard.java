@@ -115,6 +115,7 @@ public class ProductCard extends javax.swing.JPanel {
         lblGiaGoc = new javax.swing.JLabel();
         pnlPhanTramGiam = new Custom_Component.RoundPanel();
         lblPhanTramGiam = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
 
         setMaximumSize(new java.awt.Dimension(248, 373));
         setMinimumSize(new java.awt.Dimension(248, 373));
@@ -183,6 +184,9 @@ public class ProductCard extends javax.swing.JPanel {
                 .addContainerGap())
         );
 
+        jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Resource/star_filled.png"))); // NOI18N
+
         javax.swing.GroupLayout roundPanel1Layout = new javax.swing.GroupLayout(roundPanel1);
         roundPanel1.setLayout(roundPanel1Layout);
         roundPanel1Layout.setHorizontalGroup(
@@ -200,15 +204,17 @@ public class ProductCard extends javax.swing.JPanel {
                         .addGap(3, 3, 3)
                         .addComponent(lblThuongHieu, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(roundPanel1Layout.createSequentialGroup()
+                        .addComponent(lblGiaGiam)
+                        .addGap(18, 18, 18)
+                        .addComponent(lblGiaGoc)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(roundPanel1Layout.createSequentialGroup()
                         .addGroup(roundPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(roundPanel1Layout.createSequentialGroup()
-                                .addComponent(lblGiaGiam)
-                                .addGap(18, 18, 18)
-                                .addComponent(lblGiaGoc))
-                            .addComponent(pnlPhanTramGiam, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblTenSP, javax.swing.GroupLayout.PREFERRED_SIZE, 231, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(lblTenSP, javax.swing.GroupLayout.PREFERRED_SIZE, 231, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(pnlPhanTramGiam, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(0, 0, Short.MAX_VALUE)))
                 .addContainerGap())
         );
@@ -218,19 +224,25 @@ public class ProductCard extends javax.swing.JPanel {
                 .addContainerGap()
                 .addComponent(pnlPhanTramGiam, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblImage, javax.swing.GroupLayout.DEFAULT_SIZE, 197, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(roundPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(roundPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(lblThuongHieu)
-                        .addComponent(lblThuongHieu1))
+                    .addGroup(roundPanel1Layout.createSequentialGroup()
+                        .addComponent(lblImage, javax.swing.GroupLayout.DEFAULT_SIZE, 197, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(roundPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(lblThuongHieu)
+                            .addComponent(lblThuongHieu1)))
+                    .addGroup(roundPanel1Layout.createSequentialGroup()
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(11, 11, 11)
+                .addGroup(roundPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(roundPanel1Layout.createSequentialGroup()
+                        .addComponent(lblTenSP, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(roundPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(lblGiaGiam)
+                            .addComponent(lblGiaGoc)))
                     .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblTenSP, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(roundPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblGiaGiam)
-                    .addComponent(lblGiaGoc))
                 .addGap(10, 10, 10)
                 .addGroup(roundPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(btnMuaNgay, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -362,6 +374,14 @@ public class ProductCard extends javax.swing.JPanel {
                 showProductDetails();
             }
         });
+
+        jLabel2.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        jLabel2.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                showProductReviews();
+            }
+        });
     }
 
     private void showProductDetails() {
@@ -400,10 +420,153 @@ public class ProductCard extends javax.swing.JPanel {
         dialog.setVisible(true);
     }
 
+    private void showProductReviews() {
+        if (currentProduct == null) {
+            return;
+        }
+
+        DAO.ProductDAO dao = new DAO.ProductDAO();
+        java.util.List<Object[]> reviews = dao.getProductReviews(currentProduct.getProductId());
+
+        if (reviews == null || reviews.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, 
+                "Sản phẩm '" + currentProduct.getName() + "' chưa có đánh giá nào từ khách hàng.", 
+                "Đánh giá sản phẩm", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        // Tạo JDialog để hiển thị danh sách đánh giá
+        java.awt.Window parentWindow = javax.swing.SwingUtilities.getWindowAncestor(this);
+        javax.swing.JDialog dialog = new javax.swing.JDialog(
+            parentWindow instanceof java.awt.Frame ? (java.awt.Frame) parentWindow : null,
+            "Đánh Giá Sản Phẩm - " + currentProduct.getName(),
+            true
+        );
+        dialog.setSize(600, 480);
+        dialog.setLayout(new java.awt.BorderLayout());
+        dialog.getContentPane().setBackground(java.awt.Color.WHITE);
+
+        // Header Panel
+        javax.swing.JPanel pnlHeader = new javax.swing.JPanel(new java.awt.BorderLayout());
+        pnlHeader.setBackground(new java.awt.Color(255, 102, 0));
+        pnlHeader.setBorder(javax.swing.BorderFactory.createEmptyBorder(15, 15, 15, 15));
+
+        javax.swing.JLabel lblTitle = new javax.swing.JLabel("ĐÁNH GIÁ TỪ KHÁCH HÀNG");
+        lblTitle.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 16));
+        lblTitle.setForeground(java.awt.Color.WHITE);
+        pnlHeader.add(lblTitle, java.awt.BorderLayout.NORTH);
+
+        javax.swing.JLabel lblSub = new javax.swing.JLabel(currentProduct.getName());
+        lblSub.setFont(new java.awt.Font("Segoe UI", java.awt.Font.ITALIC, 13));
+        lblSub.setForeground(new java.awt.Color(255, 230, 210));
+        pnlHeader.add(lblSub, java.awt.BorderLayout.SOUTH);
+
+        dialog.add(pnlHeader, java.awt.BorderLayout.NORTH);
+
+        // List Panel chứa các dòng review
+        javax.swing.JPanel pnlList = new javax.swing.JPanel();
+        pnlList.setLayout(new javax.swing.BoxLayout(pnlList, javax.swing.BoxLayout.Y_AXIS));
+        pnlList.setBackground(java.awt.Color.WHITE);
+
+        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm");
+
+        for (Object[] rev : reviews) {
+            int rating = (int) rev[0];
+            String content = (rev[1] != null) ? rev[1].toString() : "Không có nội dung đánh giá.";
+            String dateStr = "";
+            if (rev[2] != null) {
+                dateStr = sdf.format((java.util.Date) rev[2]);
+            }
+            String fullName = (rev[3] != null) ? rev[3].toString() : "Khách hàng ẩn danh";
+
+            // Card Panel cho từng review
+            javax.swing.JPanel pnlCard = new javax.swing.JPanel(new java.awt.BorderLayout(5, 5));
+            pnlCard.setBackground(java.awt.Color.WHITE);
+            pnlCard.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(230, 230, 230)),
+                javax.swing.BorderFactory.createEmptyBorder(12, 15, 12, 15)
+            ));
+
+            // Dòng 1: Tên & Ngày tháng & Số sao
+            javax.swing.JPanel pnlRow1 = new javax.swing.JPanel(new java.awt.BorderLayout());
+            pnlRow1.setOpaque(false);
+
+            javax.swing.JLabel lblName = new javax.swing.JLabel(fullName);
+            lblName.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 14));
+            pnlRow1.add(lblName, java.awt.BorderLayout.WEST);
+
+            // Panel bên phải chứa Ngày + Sao
+            javax.swing.JPanel pnlRight = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 10, 0));
+            pnlRight.setOpaque(false);
+
+            javax.swing.JLabel lblDate = new javax.swing.JLabel(dateStr);
+            lblDate.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 12));
+            lblDate.setForeground(java.awt.Color.GRAY);
+            pnlRight.add(lblDate);
+
+            // Vẽ sao bằng cách lấy icon từ Resource
+            javax.swing.JPanel pnlStars = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 2, 0));
+            pnlStars.setOpaque(false);
+            try {
+                javax.swing.ImageIcon originalIcon = new javax.swing.ImageIcon(getClass().getResource("/Resource/star_filled.png"));
+                java.awt.Image scaledImage = originalIcon.getImage().getScaledInstance(14, 14, java.awt.Image.SCALE_SMOOTH);
+                javax.swing.ImageIcon starIcon = new javax.swing.ImageIcon(scaledImage);
+                for (int i = 0; i < rating; i++) {
+                    pnlStars.add(new javax.swing.JLabel(starIcon));
+                }
+            } catch (Exception ex) {
+                // Hỗ trợ dự phòng ký tự Unicode an toàn (không bị tofu) nếu lỗi tải ảnh
+                for (int i = 0; i < rating; i++) {
+                    pnlStars.add(new javax.swing.JLabel("★"));
+                }
+            }
+            pnlRight.add(pnlStars);
+
+            pnlRow1.add(pnlRight, java.awt.BorderLayout.EAST);
+            pnlCard.add(pnlRow1, java.awt.BorderLayout.NORTH);
+
+            // Dòng 2: Nội dung đánh giá
+            javax.swing.JTextArea txtContent = new javax.swing.JTextArea(content);
+            txtContent.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
+            txtContent.setLineWrap(true);
+            txtContent.setWrapStyleWord(true);
+            txtContent.setEditable(false);
+            txtContent.setOpaque(false);
+            txtContent.setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 0, 5, 0));
+            pnlCard.add(txtContent, java.awt.BorderLayout.CENTER);
+
+            pnlList.add(pnlCard);
+        }
+
+        // Bọc JScrollPane
+        javax.swing.JScrollPane scrollPane = new javax.swing.JScrollPane(pnlList);
+        scrollPane.setBorder(null);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(12);
+        dialog.add(scrollPane, java.awt.BorderLayout.CENTER);
+
+        // Nút Đóng
+        javax.swing.JPanel pnlFooter = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 15, 10));
+        pnlFooter.setBackground(new java.awt.Color(250, 250, 250));
+        pnlFooter.setBorder(javax.swing.BorderFactory.createMatteBorder(1, 0, 0, 0, new java.awt.Color(230, 230, 230)));
+
+        javax.swing.JButton btnClose = new javax.swing.JButton("Đóng");
+        btnClose.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
+        btnClose.addActionListener(evt -> dialog.dispose());
+        pnlFooter.add(btnClose);
+
+        dialog.add(pnlFooter, java.awt.BorderLayout.SOUTH);
+
+        // Styler & hiển thị
+        Util.ModernUIStyler.styleDialog(dialog);
+        dialog.setLocationRelativeTo(parentWindow);
+        dialog.setVisible(true);
+    }
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private Custom_Component.MyButton btnMuaNgay;
     private Custom_Component.MyButton btnThemGio;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel lblGiaGiam;
     private javax.swing.JLabel lblGiaGoc;
     private javax.swing.JLabel lblImage;

@@ -70,10 +70,10 @@
                   <Component id="lblHinhAnh" min="-2" max="-2" attributes="0"/>
                   <EmptySpace max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="0" attributes="0">
-                      <Component id="lblTenSP" alignment="0" min="-2" pref="278" max="-2" attributes="0"/>
-                      <Component id="lblExtraItems" alignment="0" min="-2" max="-2" attributes="0"/>
+                      <Component id="lblExtraItems" min="-2" max="-2" attributes="0"/>
+                      <Component id="lblTenSP" min="-2" pref="547" max="-2" attributes="0"/>
                   </Group>
-                  <EmptySpace pref="299" max="32767" attributes="0"/>
+                  <EmptySpace pref="30" max="32767" attributes="0"/>
                   <Component id="lblSoLuong" min="-2" pref="18" max="-2" attributes="0"/>
                   <EmptySpace type="unrelated" max="-2" attributes="0"/>
                   <Component id="lblGiaSP" min="-2" pref="163" max="-2" attributes="0"/>

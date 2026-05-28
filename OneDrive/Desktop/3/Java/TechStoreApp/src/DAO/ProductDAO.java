@@ -511,4 +511,30 @@ public class ProductDAO {
         return list;
     }
 
+    public java.util.List<Object[]> getProductReviews(int productId) {
+        java.util.List<Object[]> list = new java.util.ArrayList<>();
+        String sql = "SELECT r.RATING, r.CONTENT, r.CREATED_AT, u.FULL_NAME "
+                + "FROM REVIEW r "
+                + "JOIN APP_USER u ON r.USER_ID = u.USER_ID "
+                + "WHERE r.PRODUCT_ID = ? AND r.IS_DELETED = 0 "
+                + "ORDER BY r.CREATED_AT DESC";
+        try (java.sql.Connection con = config.ConnectionUtils.getMyConnection(); 
+             java.sql.PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, productId);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new Object[]{
+                        rs.getInt("RATING"),
+                        rs.getString("CONTENT"),
+                        rs.getTimestamp("CREATED_AT"),
+                        rs.getString("FULL_NAME")
+                    });
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
 }
