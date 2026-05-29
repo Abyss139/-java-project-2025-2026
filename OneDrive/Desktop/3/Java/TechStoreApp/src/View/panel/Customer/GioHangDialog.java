@@ -684,6 +684,45 @@ public class GioHangDialog extends javax.swing.JDialog {
         // Bạn hãy thay "chkSuDungDiem" bằng đúng tên linh kiện JCheckBox/JRadioButton tính điểm trên giao diện của bạn nhé
         int useLoyaltyFlag = chkSuDungDiem.isSelected() ? 1 : 0;
 
+        // --- BỔ SUNG: Kiểm tra sản phẩm hết/hủy khuyến mãi trước khi đặt hàng ---
+        DAO.CartDAO cartDAOInstance = new DAO.CartDAO();
+        int currentUserId = UserSession.getCurrentUserId();
+        java.util.List<Object[]> expiredPromos = cartDAOInstance.getExpiredPromotionItems(currentUserId);
+        
+        if (!expiredPromos.isEmpty()) {
+            StringBuilder sb = new StringBuilder("Một số sản phẩm trong giỏ hàng đã hết chương trình khuyến mãi và quay lại giá gốc:\n\n");
+            java.text.DecimalFormat df = new java.text.DecimalFormat("###,###,###");
+            for (Object[] item : expiredPromos) {
+                String prodName = (String) item[1];
+                double giaOld = (double) item[2];
+                double giaNew = (double) item[3];
+                sb.append("- ").append(prodName)
+                  .append(": Giá KM cũ: ").append(df.format(giaOld)).append("đ")
+                  .append(" -> Giá gốc hiện tại: ").append(df.format(giaNew)).append("đ\n");
+            }
+            sb.append("\nQuý khách có muốn tiếp tục mua hàng với giá gốc mới không?");
+            
+            int confirm = JOptionPane.showConfirmDialog(
+                    this, 
+                    sb.toString(), 
+                    "Thông báo hết khuyến mãi", 
+                    JOptionPane.YES_NO_OPTION, 
+                    JOptionPane.WARNING_MESSAGE
+            );
+            
+            if (confirm == JOptionPane.YES_OPTION) {
+                // Người dùng đồng ý mua tiếp với giá gốc -> Cập nhật giỏ hàng sang giá mới và nạp lại bảng
+                cartDAOInstance.updateCartPricesToCurrent(currentUserId);
+                loadCartToTable();
+                JOptionPane.showMessageDialog(this, "Đã cập nhật giá gốc thành công. Vui lòng kiểm tra lại tổng tiền mới trước khi bấm ĐẶT HÀNG lần nữa.");
+                return; // Dừng đặt hàng để khách hàng nhìn lại giỏ hàng và tổng tiền mới
+            } else {
+                // Người dùng từ chối -> Hủy bỏ luồng đặt hàng
+                return;
+            }
+        }
+        // ----------------------------------------------------------------------
+
         // 2. Gọi procedure thông qua hàm DAO mới (Đã bổ sung thêm tham số flag tính điểm)
         double[] checkoutData = orderDAO.placeOrderTransaction(
                 UserSession.getCurrentUserId(), name, phone, address, paymentMethod, coupon, useLoyaltyFlag

@@ -257,11 +257,14 @@ public class KhuyenMaiDAO {
         String idStr = proCode.replace("PRO", ""); // Cắt chữ PRO đi để lấy số
         
         if (isCancelled) {
-            sql = "UPDATE PROMOTION SET IS_ACTIVE = 0, " +
-                  "END_AT = CASE WHEN SYSDATE < START_AT THEN START_AT + (1/24) ELSE SYSDATE END " +
-                  "WHERE PROMOTION_ID = ?";
+            // Khi hủy, chỉ cần đặt IS_ACTIVE = 0 để dừng ngay lập tức mà không làm mất ngày kết thúc gốc
+            sql = "UPDATE PROMOTION SET IS_ACTIVE = 0 WHERE PROMOTION_ID = ?";
         } else {
-            sql = "UPDATE PROMOTION SET IS_ACTIVE = 1 WHERE PROMOTION_ID = ?";
+            // Khi kích hoạt lại, đặt IS_ACTIVE = 1. 
+            // Nếu ngày kết thúc cũ đã bị trôi về quá khứ (do hủy ở phiên bản cũ), tự động gia hạn thêm 7 ngày.
+            sql = "UPDATE PROMOTION SET IS_ACTIVE = 1, " +
+                  "END_AT = CASE WHEN END_AT <= SYSDATE THEN SYSDATE + 7 ELSE END_AT END " +
+                  "WHERE PROMOTION_ID = ?";
         }
         try (java.sql.Connection conn = config.ConnectionOracle.getOracleConnection();
              java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {

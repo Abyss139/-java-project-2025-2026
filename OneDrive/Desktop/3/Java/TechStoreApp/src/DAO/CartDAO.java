@@ -327,4 +327,67 @@ public class CartDAO {
             return false;
         }
     }
+
+    /**
+     * Lấy danh sách các sản phẩm trong giỏ hàng đã bị hết/hủy khuyến mãi và tăng giá so với lúc thêm vào giỏ
+     */
+    public List<Object[]> getExpiredPromotionItems(int userId) {
+        List<Object[]> expiredList = new ArrayList<>();
+        String sql = "SELECT p.PRODUCT_ID, p.NAME, p.PRICE AS GIA_GOC, ci.TOTAL, ci.QUANTITY, "
+                + "       fn_get_product_effective_price(p.PRODUCT_ID) AS GIA_HIEN_TAI "
+                + "FROM CART c "
+                + "JOIN CART_ITEM ci ON c.CART_ID = ci.CART_ID "
+                + "JOIN PRODUCT p ON ci.PRODUCT_ID = p.PRODUCT_ID "
+                + "WHERE c.USER_ID = ? "
+                + "  AND c.STATUS = 'ACTIVE' "
+                + "  AND c.IS_DELETED = 0 "
+                + "  AND p.IS_DELETED = 0";
+
+        try (Connection conn = ConnectionUtils.getMyConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    int qty = rs.getInt("QUANTITY");
+                    double total = rs.getDouble("TOTAL");
+                    double giaGoc = rs.getDouble("GIA_GOC");
+                    double giaHienTai = rs.getDouble("GIA_HIEN_TAI");
+                    
+                    double giaLucThem = qty > 0 ? (total / qty) : giaGoc;
+
+                    // Nếu lúc thêm có khuyến mãi (giá lúc thêm nhỏ hơn giá gốc)
+                    // và hiện tại giá đã tăng lên (do hết khuyến mãi/admin tắt khuyến mãi)
+                    if (giaLucThem < giaGoc && giaHienTai > giaLucThem) {
+                        expiredList.add(new Object[]{
+                            rs.getInt("PRODUCT_ID"),
+                            rs.getString("NAME"),
+                            giaLucThem,
+                            giaHienTai,
+                            giaGoc
+                        });
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return expiredList;
+    }
+
+    /**
+     * Cập nhật lại giá tiền trong giỏ hàng (cột TOTAL) theo giá thực tế hiện tại
+     */
+    public boolean updateCartPricesToCurrent(int userId) {
+        String sql = "UPDATE CART_ITEM ci "
+                + "SET ci.TOTAL = ci.QUANTITY * fn_get_product_effective_price(ci.PRODUCT_ID) "
+                + "WHERE ci.CART_ID = (SELECT CART_ID FROM CART WHERE USER_ID = ? AND IS_DELETED = 0 AND STATUS = 'ACTIVE')";
+
+        try (Connection conn = ConnectionUtils.getMyConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            return ps.executeUpdate() >= 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 }
+
