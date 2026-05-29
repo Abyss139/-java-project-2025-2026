@@ -46,8 +46,8 @@ public class CustomerForm extends javax.swing.JFrame {
     public CustomerForm() {
         initComponents();
         //chạy abandon cart
-//        AbandonedCartScheduler scheduler = new Util.AbandonedCartScheduler();
-//        scheduler.startAutoReminder();
+        AbandonedCartScheduler scheduler = new Util.AbandonedCartScheduler();
+        scheduler.startAutoReminder();
         //set full màn hình
         this.setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
         //lăn chuột nhanh
@@ -79,9 +79,9 @@ public class CustomerForm extends javax.swing.JFrame {
                 List<Object[]> activePromotions = kmService.searchPro("", "ACTIVE");
 
                 if (activePromotions == null || activePromotions.isEmpty()) {
-                    javax.swing.JOptionPane.showMessageDialog(this, 
-                        "Hiện tại cửa hàng chưa có chương trình khuyến mãi nào đang diễn ra. Xin quý khách vui lòng quay lại sau!", 
-                        "Thông báo", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                    javax.swing.JOptionPane.showMessageDialog(this,
+                            "Hiện tại cửa hàng chưa có chương trình khuyến mãi nào đang diễn ra. Xin quý khách vui lòng quay lại sau!",
+                            "Thông báo", javax.swing.JOptionPane.INFORMATION_MESSAGE);
                     return;
                 }
 
@@ -165,9 +165,9 @@ public class CustomerForm extends javax.swing.JFrame {
                     Runnable openDetailAction = () -> {
                         int selectedRow = table.getSelectedRow();
                         if (selectedRow == -1) {
-                            javax.swing.JOptionPane.showMessageDialog(listDialog, 
-                                "Vui lòng chọn một chương trình khuyến mãi trên bảng để xem!", 
-                                "Thông báo", javax.swing.JOptionPane.WARNING_MESSAGE);
+                            javax.swing.JOptionPane.showMessageDialog(listDialog,
+                                    "Vui lòng chọn một chương trình khuyến mãi trên bảng để xem!",
+                                    "Thông báo", javax.swing.JOptionPane.WARNING_MESSAGE);
                             return;
                         }
 
@@ -201,9 +201,9 @@ public class CustomerForm extends javax.swing.JFrame {
                 }
             } catch (Exception ex) {
                 ex.printStackTrace();
-                javax.swing.JOptionPane.showMessageDialog(this, 
-                    "Có lỗi xảy ra khi truy vấn dữ liệu khuyến mãi: " + ex.getMessage(), 
-                    "Lỗi hệ thống", javax.swing.JOptionPane.ERROR_MESSAGE);
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Có lỗi xảy ra khi truy vấn dữ liệu khuyến mãi: " + ex.getMessage(),
+                        "Lỗi hệ thống", javax.swing.JOptionPane.ERROR_MESSAGE);
             }
         });
 

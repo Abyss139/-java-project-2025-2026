@@ -401,7 +401,8 @@ public class ProductCard extends javax.swing.JPanel {
         String categoryName = currentProduct.getCategory() != null ? currentProduct.getCategory().getName() : "";
         String brandName = currentProduct.getBrand() != null ? currentProduct.getBrand().getName() : "";
         String description = currentProduct.getDescription() != null ? currentProduct.getDescription() : "Không có mô tả";
-        String statusText = currentProduct.getStatus() == 1 ? "Đang bán" : "Ngừng kinh doanh";
+        String statusText = (currentProduct.getStockQuantity() == 0) ? "Hết hàng"
+                : (currentProduct.getStatus() == 1 ? "Đang bán" : "Ngừng kinh doanh");
         String stockQty = String.valueOf(currentProduct.getStockQuantity());
 
         dialog.fillData(

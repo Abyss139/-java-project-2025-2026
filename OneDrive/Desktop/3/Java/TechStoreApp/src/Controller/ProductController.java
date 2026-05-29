@@ -127,8 +127,8 @@ public class ProductController {
 
         if (list != null && !list.isEmpty()) {
             for (ProductModel p : list) {
-                String trangThaiText = (p.getStatus() == 0) ? "Ngừng kinh doanh"
-                        : (p.getStockQuantity() > 0 ? "Đang bán" : "Hết hàng");
+                String trangThaiText = (p.getStockQuantity() == 0) ? "Hết hàng"
+                        : (p.getStatus() == 0 ? "Ngừng kinh doanh" : "Đang bán");
 
                 model.addRow(new Object[]{
                     p.getProductId(),
@@ -168,7 +168,7 @@ public class ProductController {
                     || (p.getCategory() != null && p.getCategory().getName().equals(categoryName));
 
             // 3. Kiểm tra Trạng thái (Hiện hết nếu là dòng mặc định)
-            String pStatus = (p.getStatus() == 0) ? "Ngừng kinh doanh" : (p.getStockQuantity() > 0 ? "Đang bán" : "Hết hàng");
+            String pStatus = (p.getStockQuantity() == 0) ? "Hết hàng" : (p.getStatus() == 0 ? "Ngừng kinh doanh" : "Đang bán");
             boolean matchesStatus = statusText.equals("--Lọc theo trạng thái--")
                     || pStatus.equals(statusText);
 

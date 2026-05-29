@@ -33,6 +33,7 @@ public class RegisterForm extends javax.swing.JFrame {
         AutoCompleteDecorator.decorate(cboNgay);
         AutoCompleteDecorator.decorate(cboThang);
         AutoCompleteDecorator.decorate(cboNam);
+        this.setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
         this.setSize(1100, 650);
         this.setResizable(true);
         this.setLocationRelativeTo(null);

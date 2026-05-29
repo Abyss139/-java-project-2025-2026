@@ -27,6 +27,7 @@ public class LoginForm extends javax.swing.JFrame {
     public LoginForm() {
         initComponents();
         LoginController controller = new LoginController(this);
+        this.setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
         this.setSize(1100, 650);
         this.setResizable(true);
         this.setLocationRelativeTo(null);
