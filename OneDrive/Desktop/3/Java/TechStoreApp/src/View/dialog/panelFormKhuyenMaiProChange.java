@@ -64,6 +64,28 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
         dateStart.setDate(start);
         dateEnd.setDate(end);
 
+        // Lọc bỏ sản phẩm đã thuộc chương trình KM KHÁC đang active (giữ SP của KM hiện tại)
+        java.util.Set<Integer> assignedProductIds = new java.util.HashSet<>();
+        try (java.sql.Connection conn = config.ConnectionOracle.getOracleConnection();
+             java.sql.PreparedStatement ps = conn.prepareStatement(
+                 "SELECT DISTINCT pp.PRODUCT_ID FROM PROMOTION_PRODUCT pp " +
+                 "JOIN PROMOTION p ON pp.PROMOTION_ID = p.PROMOTION_ID " +
+                 "WHERE p.IS_DELETED = 0 AND p.IS_ACTIVE = 1 AND SYSDATE <= p.END_AT " +
+                 "AND pp.PROMOTION_ID <> ?"
+             )) {
+            ps.setInt(1, promoId);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    assignedProductIds.add(rs.getInt("PRODUCT_ID"));
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        if (currentList != null) {
+            currentList.removeIf(p -> assignedProductIds.contains(p.getProductId()));
+        }
+
         if (currentProducts != null) {
             this.selectedProductsMap.putAll(currentProducts);
 
@@ -72,6 +94,17 @@ public class panelFormKhuyenMaiProChange extends javax.swing.JPanel {
             if (inferredPercent > 0) {
                 txtPercent.setText(String.format("%.0f", inferredPercent));
             }
+        }
+
+        // Sắp xếp các sản phẩm đã được chọn lên đầu danh sách để hiển thị ở đầu bảng
+        if (currentList != null && !selectedProductsMap.isEmpty()) {
+            currentList.sort((p1, p2) -> {
+                boolean c1 = selectedProductsMap.containsKey(p1.getProductId());
+                boolean c2 = selectedProductsMap.containsKey(p2.getProductId());
+                if (c1 && !c2) return -1;
+                if (!c1 && c2) return 1;
+                return 0;
+            });
         }
 
         executeFilter();

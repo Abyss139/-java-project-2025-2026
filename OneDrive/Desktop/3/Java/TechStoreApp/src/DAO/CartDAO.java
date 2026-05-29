@@ -52,40 +52,90 @@ public class CartDAO {
         return -1;
     }
 
-    public String addToCart(int userId, int productId, int quantity) {
-        // Chỉ cần gọi ĐÚNG 1 dòng SQL này
+    public synchronized String addToCart(int userId, int productId, int quantity) {
         String sql = "{call sp_add_to_cart(?, ?, ?)}";
+        int maxRetries = 3;
+        int attempt = 0;
 
-        try (Connection conn = ConnectionUtils.getMyConnection(); CallableStatement cstmt = conn.prepareCall(sql)) {
+        while (attempt < maxRetries) {
+            attempt++;
+            Connection conn = null;
+            CallableStatement cstmt = null;
+            try {
+                conn = ConnectionUtils.getMyConnection();
+                if (conn == null) {
+                    return "Lỗi: Không thể kết nối cơ sở dữ liệu";
+                }
+                conn.setAutoCommit(false);
+                conn.setTransactionIsolation(Connection.TRANSACTION_SERIALIZABLE);
 
-            cstmt.setInt(1, userId);
-            cstmt.setInt(2, productId);
-            cstmt.setInt(3, quantity);
+                cstmt = conn.prepareCall(sql);
+                cstmt.setInt(1, userId);
+                cstmt.setInt(2, productId);
+                cstmt.setInt(3, quantity);
 
-            cstmt.execute(); // Database sẽ tự làm hết mọi việc!
-            return "SUCCESS";
+                cstmt.execute();
+                conn.commit();
+                return "SUCCESS";
 
-        } catch (SQLException e) {
-            e.printStackTrace();
-            if (e.getErrorCode() == 20007) {
-                // Trích xuất số lượng còn lại từ thông báo lỗi Oracle (giữa dấu hai chấm cuối và dấu đóng ngoặc)
-                String msg = e.getMessage();
-                String remaining = "";
-                if (msg != null && msg.contains(":") && msg.endsWith(")")) {
+            } catch (SQLException e) {
+                if (conn != null) {
                     try {
-                        remaining = msg.substring(msg.lastIndexOf(":") + 1, msg.lastIndexOf(")")).trim();
-                    } catch (Exception ex) {}
+                        conn.rollback();
+                    } catch (SQLException ex) {
+                        ex.printStackTrace();
+                    }
                 }
-                if (!remaining.isEmpty()) {
-                    return "Sản phẩm này hiện tại trong kho không đủ số lượng! (Hiện còn: " + remaining + ")";
+                e.printStackTrace();
+
+                // ORA-08177: cannot serialize access for this transaction
+                if (e.getErrorCode() == 8177) {
+                    if (attempt < maxRetries) {
+                        try {
+                            Thread.sleep(100); // Đợi 100ms trước khi thử lại
+                        } catch (InterruptedException ie) {
+                            Thread.currentThread().interrupt();
+                        }
+                        continue; // Thực hiện thử lại vòng lặp
+                    }
+                    return "Lỗi: Xung đột giao dịch đồng thời (hệ thống bận), vui lòng thử lại!";
                 }
-                return "Sản phẩm này hiện tại trong kho không đủ số lượng!";
+
+                if (e.getErrorCode() == 20007) {
+                    String msg = e.getMessage();
+                    String remaining = "";
+                    if (msg != null && msg.contains(":") && msg.endsWith(")")) {
+                        try {
+                            remaining = msg.substring(msg.lastIndexOf(":") + 1, msg.lastIndexOf(")")).trim();
+                        } catch (Exception ex) {}
+                    }
+                    if (!remaining.isEmpty()) {
+                        return "Sản phẩm này hiện tại trong kho không đủ số lượng! (Hiện còn: " + remaining + ")";
+                    }
+                    return "Sản phẩm này hiện tại trong kho không đủ số lượng!";
+                }
+                return "Lỗi: " + e.getMessage();
+            } catch (Exception e) {
+                e.printStackTrace();
+                return "Lỗi: " + e.getMessage();
+            } finally {
+                if (cstmt != null) {
+                    try {
+                        cstmt.close();
+                    } catch (SQLException ex) {
+                        ex.printStackTrace();
+                    }
+                }
+                if (conn != null) {
+                    try {
+                        conn.close();
+                    } catch (SQLException ex) {
+                        ex.printStackTrace();
+                    }
+                }
             }
-            return "Lỗi: " + e.getMessage();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return "Lỗi: " + e.getMessage();
         }
+        return "Lỗi: Hệ thống bận, vui lòng thử lại sau!";
     }
 
     public int countItemsInCart(int userId) {

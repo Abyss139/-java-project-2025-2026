@@ -55,7 +55,7 @@ public class KhuyenMaiPromotionDialog extends javax.swing.JPanel {
              java.sql.PreparedStatement ps = conn.prepareStatement(
                  "SELECT DISTINCT pp.PRODUCT_ID FROM PROMOTION_PRODUCT pp " +
                  "JOIN PROMOTION p ON pp.PROMOTION_ID = p.PROMOTION_ID " +
-                 "WHERE p.IS_DELETED = 0"
+                 "WHERE p.IS_DELETED = 0 AND IS_ACTIVE = 1 AND SYSDATE <= END_AT"
              );
              java.sql.ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {

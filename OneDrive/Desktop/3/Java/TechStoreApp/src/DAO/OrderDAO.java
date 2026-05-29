@@ -11,51 +11,98 @@ import java.util.List;
 
 public class OrderDAO {
 
-    public double[] placeOrderTransaction(int userId, String receiverName, String receiverPhone,
+    public synchronized double[] placeOrderTransaction(int userId, String receiverName, String receiverPhone,
             String address, String paymentMethod, String couponCode, int useLoyaltyFlag) {
 
         double[] result = new double[]{-1, 0}; // result[0] = orderId, result[1] = tongTien
-
-        // Đã tăng lên thành 9 tham số (7 tham số IN, 2 tham số OUT) để khớp với Procedure mới
         String sql = "{call sp_place_order(?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        int maxRetries = 3;
+        int attempt = 0;
 
-        try (Connection conn = ConnectionUtils.getMyConnection(); CallableStatement cstmt = conn.prepareCall(sql)) {
+        while (attempt < maxRetries) {
+            attempt++;
+            Connection conn = null;
+            CallableStatement cstmt = null;
+            try {
+                conn = ConnectionUtils.getMyConnection();
+                if (conn == null) {
+                    return result;
+                }
+                conn.setAutoCommit(false);
+                conn.setTransactionIsolation(Connection.TRANSACTION_SERIALIZABLE);
 
-            // 1. Truyền 7 biến số đầu vào (INPUT)
-            cstmt.setInt(1, userId);
-            cstmt.setString(2, receiverName);
-            cstmt.setString(3, receiverPhone);
-            cstmt.setString(4, address);
-            cstmt.setString(5, paymentMethod); // "COD" hoặc "QRCODE"
+                cstmt = conn.prepareCall(sql);
+                cstmt.setInt(1, userId);
+                cstmt.setString(2, receiverName);
+                cstmt.setString(3, receiverPhone);
+                cstmt.setString(4, address);
+                cstmt.setString(5, paymentMethod); // "COD" hoặc "QRCODE"
 
-            if (couponCode == null || couponCode.trim().isEmpty()) {
-                cstmt.setNull(6, java.sql.Types.VARCHAR);
-            } else {
-                cstmt.setString(6, couponCode);
+                if (couponCode == null || couponCode.trim().isEmpty()) {
+                    cstmt.setNull(6, java.sql.Types.VARCHAR);
+                } else {
+                    cstmt.setString(6, couponCode);
+                }
+
+                cstmt.setInt(7, useLoyaltyFlag);
+                cstmt.registerOutParameter(8, java.sql.Types.NUMERIC); // p_out_order_id
+                cstmt.registerOutParameter(9, java.sql.Types.NUMERIC); // p_out_total
+
+                cstmt.execute();
+                result[0] = cstmt.getInt(8);
+                result[1] = cstmt.getDouble(9);
+
+                conn.commit();
+                return result;
+
+            } catch (SQLException e) {
+                if (conn != null) {
+                    try {
+                        conn.rollback();
+                    } catch (SQLException ex) {
+                        ex.printStackTrace();
+                    }
+                }
+                System.err.println("Lỗi SQL tại placeOrderTransaction (Lần thử " + attempt + "): " + e.getMessage());
+                e.printStackTrace();
+
+                // ORA-08177: cannot serialize access for this transaction
+                if (e.getErrorCode() == 8177) {
+                    if (attempt < maxRetries) {
+                        try {
+                            Thread.sleep(150); // Đợi 150ms trước khi thử lại
+                        } catch (InterruptedException ie) {
+                            Thread.currentThread().interrupt();
+                        }
+                        continue; // Thử lại
+                    }
+                }
+                break; // Gặp lỗi khác hoặc đã hết lượt thử
+            } catch (Exception e) {
+                System.err.println("Lỗi không mong muốn tại placeOrderTransaction: " + e.getMessage());
+                e.printStackTrace();
+                break;
+            } finally {
+                if (cstmt != null) {
+                    try {
+                        cstmt.close();
+                    } catch (SQLException ex) {
+                        ex.printStackTrace();
+                    }
+                }
+                if (conn != null) {
+                    try {
+                        conn.close();
+                    } catch (SQLException ex) {
+                        ex.printStackTrace();
+                    }
+                }
             }
-
-            // Tham số số 7: Cờ hiệu sử dụng điểm tích lũy (1: Có dùng hết, 0: Không dùng)
-            cstmt.setInt(7, useLoyaltyFlag);
-
-            // 2. Đăng ký 2 biến đầu ra (OUTPUT) từ Procedure (Đẩy xuống index 8 và 9)
-            cstmt.registerOutParameter(8, java.sql.Types.NUMERIC); // p_out_order_id (Tham số số 8)
-            cstmt.registerOutParameter(9, java.sql.Types.NUMERIC); // p_out_total    (Tham số số 9)
-
-            // 3. Thực thi gọi vào Database
-            cstmt.execute();
-
-            // 4. Bốc kết quả từ hộp OUT gán vào mảng trả về cho Java Swing
-            result[0] = cstmt.getInt(8);    // Lấy Order ID từ tham số số 8
-            result[1] = cstmt.getDouble(9); // Lấy số tiền thanh toán cuối cùng từ tham số số 9
-
-        } catch (Exception e) {
-            System.err.println("Lỗi khi thực thi đặt hàng tại placeOrderTransaction:");
-            e.printStackTrace();
         }
         return result;
     }
 
-    public boolean updateOrderStatus(int orderId, String status) {
+    public synchronized boolean updateOrderStatus(int orderId, String status) {
         String sql = "UPDATE ORDERS SET STATUS = ? WHERE ORDER_ID = ?";
 
         try (Connection conn = ConnectionUtils.getMyConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
